@@ -1,7 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { forceDisconnectSockets } from '../config/socket';
+import {
+  COOKIE_SESSION_SENTINEL,
+  persistBrowserAccessToken,
+  useCookieHttpAuth,
+} from '../config/authTransport';
 import { clearChatCaches } from '../app/chat/chatMessageCache';
 import { clearPushAuthSession, syncPushAuthSession } from '../services/pushAuthSession';
+import { logoutSession } from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -15,20 +21,26 @@ function parseStoredUser(value) {
 }
 
 function getStoredAuthSnapshot() {
-  const sessionToken = sessionStorage.getItem('token');
-  if (sessionToken) {
+  const sessionUser = parseStoredUser(sessionStorage.getItem('user'));
+  if (sessionUser) {
+    const rawToken = sessionStorage.getItem('token');
     return {
-      token: sessionToken,
-      user: parseStoredUser(sessionStorage.getItem('user')),
+      token: persistBrowserAccessToken()
+        ? rawToken
+        : (sessionUser ? COOKIE_SESSION_SENTINEL : null),
+      user: sessionUser,
       profileId: sessionStorage.getItem('profileId') || null,
       mode: 'session',
     };
   }
 
-  const localToken = localStorage.getItem('token');
+  const localUser = parseStoredUser(localStorage.getItem('user'));
+  const rawToken = localStorage.getItem('token');
   return {
-    token: localToken || null,
-    user: parseStoredUser(localStorage.getItem('user')),
+    token: persistBrowserAccessToken()
+      ? rawToken
+      : (localUser ? COOKIE_SESSION_SENTINEL : null),
+    user: localUser,
     profileId: localStorage.getItem('profileId') || null,
     mode: 'local',
   };
@@ -48,9 +60,17 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getStoredAuthSnapshot().user);
   const [profileId, setProfileId] = useState(() => getStoredAuthSnapshot().profileId);
 
+  useEffect(() => {
+    // Phase 6: drop any legacy JWT left in web storage when cookie HTTP auth is on.
+    if (!persistBrowserAccessToken()) {
+      localStorage.removeItem('token');
+      sessionStorage.removeItem('token');
+    }
+  }, []);
+
   /**
    * Call after a successful signup or login.
-   * @param {string} accessToken  JWT returned by the backend
+   * @param {string} accessToken  JWT returned by the backend (may be empty in cookie mode)
    * @param {object} userData     Safe user object (no passwordHash)
    * @param {string} [pid]        profileId returned by the signup endpoints
    */
@@ -63,7 +83,14 @@ export function AuthProvider({ children }) {
     otherStorage.removeItem('user');
     otherStorage.removeItem('profileId');
 
-    storage.setItem('token', accessToken);
+    if (persistBrowserAccessToken() && accessToken) {
+      storage.setItem('token', accessToken);
+      setToken(accessToken);
+    } else {
+      storage.removeItem('token');
+      setToken(userData ? COOKIE_SESSION_SENTINEL : null);
+    }
+
     storage.setItem('user', JSON.stringify(userData));
     if (pid) {
       storage.setItem('profileId', pid);
@@ -73,18 +100,16 @@ export function AuthProvider({ children }) {
       setProfileId(null);
     }
 
-    setToken(accessToken);
     setUser(userData);
-    void syncPushAuthSession({
-      token: accessToken,
-      profileId: pid || null,
-    });
+    void syncPushAuthSession();
   }
 
   function logout() {
-    // Cut sockets before clearing auth so peers get chat:presence offline immediately.
     forceDisconnectSockets();
     clearChatCaches();
+    if (useCookieHttpAuth()) {
+      void logoutSession().catch(() => {});
+    }
     clearAuthStorage();
     void clearPushAuthSession();
     setToken(null);
@@ -93,20 +118,17 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    void syncPushAuthSession({
-      token: token || null,
-      profileId: profileId || null,
-    });
+    void syncPushAuthSession();
   }, [token, profileId]);
 
   useEffect(() => {
-    // Do NOT force-disconnect sockets on pagehide — mobile app-switch / bfcache
-    // would kill presence + notification sockets and cause reconnect + refetch storms.
-    // Only clear admin sessions on unload (security); sockets die with logout().
     const onPageHide = () => {
       const snapshot = getStoredAuthSnapshot();
       if (snapshot?.user?.role === 'ADMIN') {
         forceDisconnectSockets();
+        if (useCookieHttpAuth()) {
+          void logoutSession().catch(() => {});
+        }
         clearAuthStorage();
         void clearPushAuthSession();
       }
@@ -118,8 +140,10 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  const isAuthenticated = useCookieHttpAuth() ? !!user : !!token;
+
   return (
-    <AuthContext.Provider value={{ token, user, profileId, login, logout, isAuthenticated: !!token }}>
+    <AuthContext.Provider value={{ token, user, profileId, login, logout, isAuthenticated }}>
       {children}
     </AuthContext.Provider>
   );

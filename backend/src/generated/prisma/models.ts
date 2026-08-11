@@ -9,9 +9,11 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User'
+export type * from './models/AuthSession'
 export type * from './models/SearchFilterPreset'
 export type * from './models/UserSettings'
 export type * from './models/AccountClosureEvent'
+export type * from './models/ConsentRecord'
 export type * from './models/Profile'
 export type * from './models/BiodataImport'
 export type * from './models/BiodataImportEvent'
@@ -61,4 +63,5 @@ export type * from './models/ProfileEditPermission'
 export type * from './models/GeoCountry'
 export type * from './models/GeoState'
 export type * from './models/GeoCity'
+export type * from './models/PlayEarlyAccessRequest'
 export type * from './commonInputTypes'

@@ -322,6 +322,15 @@ export const FeedbackStatus = {
 export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus]
 
 
+export const PlayEarlyAccessStatus = {
+  PENDING: 'PENDING',
+  INVITED: 'INVITED',
+  DECLINED: 'DECLINED'
+} as const
+
+export type PlayEarlyAccessStatus = (typeof PlayEarlyAccessStatus)[keyof typeof PlayEarlyAccessStatus]
+
+
 export const ProfileVerificationStatus = {
   DOCUMENT_PENDING: 'DOCUMENT_PENDING',
   PENDING_REVIEW: 'PENDING_REVIEW',

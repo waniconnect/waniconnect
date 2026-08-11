@@ -11,6 +11,7 @@ import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { AuthService } from '../auth/auth.service';
+import { AuthSessionService } from '../auth/auth-session.service';
 import { hashOtpCode, otpCodesMatch, OTP_MAX_ATTEMPTS } from '../auth/otp-security';
 import { PrismaService } from '../prisma/prisma.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
@@ -31,6 +32,7 @@ export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly authService: AuthService,
+    private readonly authSessions: AuthSessionService,
     private readonly whatsAppService: WhatsAppService,
     private readonly uploadService: UploadService,
   ) {}
@@ -774,6 +776,7 @@ export class SettingsService {
         tokenVersion: { increment: 1 },
       },
     });
+    await this.authSessions.revokeAllForUser(user.id);
 
     return {
       success: true,

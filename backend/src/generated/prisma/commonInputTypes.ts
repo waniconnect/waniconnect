@@ -952,6 +952,23 @@ export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
 }
 
+export type EnumPlayEarlyAccessStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PlayEarlyAccessStatus | Prisma.EnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel> | $Enums.PlayEarlyAccessStatus
+}
+
+export type EnumPlayEarlyAccessStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PlayEarlyAccessStatus | Prisma.EnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPlayEarlyAccessStatusWithAggregatesFilter<$PrismaModel> | $Enums.PlayEarlyAccessStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1825,6 +1842,23 @@ export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatFilter<$PrismaModel>
   _min?: Prisma.NestedFloatFilter<$PrismaModel>
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PlayEarlyAccessStatus | Prisma.EnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel> | $Enums.PlayEarlyAccessStatus
+}
+
+export type NestedEnumPlayEarlyAccessStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PlayEarlyAccessStatus | Prisma.EnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PlayEarlyAccessStatus[] | Prisma.ListEnumPlayEarlyAccessStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPlayEarlyAccessStatusWithAggregatesFilter<$PrismaModel> | $Enums.PlayEarlyAccessStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel>
 }
 
 

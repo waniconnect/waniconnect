@@ -22,6 +22,8 @@ import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
 import { AllowDesktop } from '../security/allow-desktop.decorator';
 import { Throttle } from '@nestjs/throttler';
+import type { Request as ExpressRequest } from 'express';
+import { sessionMetaFromRequest } from '../auth/session-meta';
 
 @Controller('community')
 export class CommunityManagerController {
@@ -342,7 +344,8 @@ export class CommunityManagerController {
 	referralSignup(
 		@Param('slug') slug: string,
 		@Body() dto: ReferralSignupDto,
+		@Request() req: ExpressRequest,
 	) {
-		return this.service.referralSignup(slug, dto);
+		return this.service.referralSignup(slug, dto, sessionMetaFromRequest(req));
 	}
 }

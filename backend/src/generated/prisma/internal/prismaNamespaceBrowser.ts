@@ -52,9 +52,11 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  AuthSession: 'AuthSession',
   SearchFilterPreset: 'SearchFilterPreset',
   UserSettings: 'UserSettings',
   AccountClosureEvent: 'AccountClosureEvent',
+  ConsentRecord: 'ConsentRecord',
   Profile: 'Profile',
   BiodataImport: 'BiodataImport',
   BiodataImportEvent: 'BiodataImportEvent',
@@ -103,7 +105,8 @@ export const ModelName = {
   ProfileEditPermission: 'ProfileEditPermission',
   GeoCountry: 'GeoCountry',
   GeoState: 'GeoState',
-  GeoCity: 'GeoCity'
+  GeoCity: 'GeoCity',
+  PlayEarlyAccessRequest: 'PlayEarlyAccessRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -156,6 +159,22 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const AuthSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  refreshTokenHash: 'refreshTokenHash',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  label: 'label',
+  createdAt: 'createdAt',
+  lastSeenAt: 'lastSeenAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
 
 
 export const SearchFilterPresetScalarFieldEnum = {
@@ -216,6 +235,19 @@ export const AccountClosureEventScalarFieldEnum = {
 } as const
 
 export type AccountClosureEventScalarFieldEnum = (typeof AccountClosureEventScalarFieldEnum)[keyof typeof AccountClosureEventScalarFieldEnum]
+
+
+export const ConsentRecordScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  purpose: 'purpose',
+  policyVersion: 'policyVersion',
+  source: 'source',
+  acceptedAt: 'acceptedAt',
+  withdrawnAt: 'withdrawnAt'
+} as const
+
+export type ConsentRecordScalarFieldEnum = (typeof ConsentRecordScalarFieldEnum)[keyof typeof ConsentRecordScalarFieldEnum]
 
 
 export const ProfileScalarFieldEnum = {
@@ -439,6 +471,10 @@ export const ProfilePhotoScalarFieldEnum = {
   profileId: 'profileId',
   storageKey: 'storageKey',
   url: 'url',
+  cardUrl: 'cardUrl',
+  cardStorageKey: 'cardStorageKey',
+  thumbUrl: 'thumbUrl',
+  thumbStorageKey: 'thumbStorageKey',
   caption: 'caption',
   sortOrder: 'sortOrder',
   isPrimary: 'isPrimary',
@@ -1160,6 +1196,21 @@ export const GeoCityScalarFieldEnum = {
 } as const
 
 export type GeoCityScalarFieldEnum = (typeof GeoCityScalarFieldEnum)[keyof typeof GeoCityScalarFieldEnum]
+
+
+export const PlayEarlyAccessRequestScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  status: 'status',
+  source: 'source',
+  userAgent: 'userAgent',
+  adminNotes: 'adminNotes',
+  invitedAt: 'invitedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlayEarlyAccessRequestScalarFieldEnum = (typeof PlayEarlyAccessRequestScalarFieldEnum)[keyof typeof PlayEarlyAccessRequestScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -30,6 +30,17 @@ import {
 	SIGNUP_PROOF_TTL_MS,
 	SignupProofPayload,
 } from './otp-security';
+import {
+	ACCESS_TOKEN_COOKIE_NAME,
+	REFRESH_TOKEN_COOKIE_NAME,
+	shouldIssueAuthCookie,
+} from './auth-cookie';
+import type { Request } from 'express';
+import {
+	AuthSessionService,
+	type SessionRequestMeta,
+} from './auth-session.service';
+import { sessionMetaFromRequest } from './session-meta';
 
 /** Privacy / DPDP policy version stamped into consent_records on signup. */
 export const CURRENT_POLICY_VERSION = '2026-08-09';
@@ -136,9 +147,10 @@ export class AuthService {
 		private readonly jwtService: JwtService,
 		private readonly emailService: EmailService,
 		private readonly whatsAppService: WhatsAppService,
+		private readonly authSessions: AuthSessionService,
 	) {}
 
-	async signupSelf(dto: SignupSelfDto, options: { requireProofs?: boolean } = {}) {
+	async signupSelf(dto: SignupSelfDto, options: { requireProofs?: boolean; meta?: SessionRequestMeta } = {}) {
 		const email = this.normalizeEmail(dto.email);
 		const phone = this.normalizePhone(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
@@ -207,11 +219,11 @@ export class AuthService {
 		return {
 			user: this.safeUser(result.user),
 			profileId: result.profile.id,
-			accessToken: await this.signToken(result.user),
+			...(await this.issueTokens(result.user, options.meta)),
 		};
 	}
 
-	async signupCreator(dto: SignupCreatorDto) {
+	async signupCreator(dto: SignupCreatorDto, meta: SessionRequestMeta = {}) {
 		// The creator verifies only their own WhatsApp during signup. Candidate
 		// ownership happens later through the WhatsApp invite flow.
 		const result = await this.createCreatorSignupWithInvite(dto, {
@@ -223,11 +235,11 @@ export class AuthService {
 			user: this.safeUser(result.creator),
 			profileId: result.profile.id,
 			inviteToken: result.invite.token,
-			accessToken: await this.signToken(result.creator),
+			...(await this.issueTokens(result.creator, meta)),
 		};
 	}
 
-	async login(dto: LoginDto) {
+	async login(dto: LoginDto, meta: SessionRequestMeta = {}) {
 		const identifier = dto.identifier?.trim();
 		if (!identifier || !dto.password) {
 			throw new BadRequestException('Identifier and password are required');
@@ -299,7 +311,7 @@ export class AuthService {
 		return {
 			user: this.safeUser(user!),
 			profileId,
-			accessToken: await this.signToken(user!),
+			...(await this.issueTokens(user!, meta)),
 		};
 	}
 
@@ -367,7 +379,7 @@ export class AuthService {
 		}
 	}
 
-	async verifyWhatsAppLoginOtp(dto: WhatsAppLoginVerifyDto) {
+	async verifyWhatsAppLoginOtp(dto: WhatsAppLoginVerifyDto, meta: SessionRequestMeta = {}) {
 		const phoneValues = this.phoneLookupValues(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
 		const code = String(dto.code || '').replace(/\D/g, '');
@@ -420,7 +432,7 @@ export class AuthService {
 		return {
 			user: this.safeUser({ ...user, phone, phoneCountryCode, phoneVerified: true }),
 			profileId,
-			accessToken: await this.signToken(user),
+			...(await this.issueTokens(user, meta)),
 		};
 	}
 
@@ -485,7 +497,7 @@ export class AuthService {
 		}
 	}
 
-	async verifyEmailLoginOtp(dto: EmailLoginVerifyDto) {
+	async verifyEmailLoginOtp(dto: EmailLoginVerifyDto, meta: SessionRequestMeta = {}) {
 		if (!dto.email?.trim() || !dto.email.includes('@')) {
 			throw new BadRequestException('Enter a valid email address');
 		}
@@ -526,19 +538,19 @@ export class AuthService {
 		return {
 			user: this.safeUser(user),
 			profileId,
-			accessToken: await this.signToken(user),
+			...(await this.issueTokens(user, meta)),
 		};
 	}
 
-	async adminLogin(dto: LoginDto) {
-		return this.loginWithExpectedRole(dto, Role.ADMIN);
+	async adminLogin(dto: LoginDto, meta: SessionRequestMeta = {}) {
+		return this.loginWithExpectedRole(dto, Role.ADMIN, meta);
 	}
 
-	async staffLogin(dto: LoginDto) {
-		return this.loginWithExpectedRole(dto, Role.STAFF);
+	async staffLogin(dto: LoginDto, meta: SessionRequestMeta = {}) {
+		return this.loginWithExpectedRole(dto, Role.STAFF, meta);
 	}
 
-	async communityManagerLogin(dto: LoginDto) {
+	async communityManagerLogin(dto: LoginDto, meta: SessionRequestMeta = {}) {
 		const identifier = dto.identifier?.trim();
 		if (!identifier || !dto.password) {
 			throw new BadRequestException('Identifier and password are required');
@@ -591,11 +603,15 @@ export class AuthService {
 		return {
 			user: this.safeUser(user),
 			profileId: null,
-			accessToken: await this.signToken(user),
+			...(await this.issueTokens(user, meta)),
 		};
 	}
 
-	private async loginWithExpectedRole(dto: LoginDto, expectedRole: Role) {
+	private async loginWithExpectedRole(
+		dto: LoginDto,
+		expectedRole: Role,
+		meta: SessionRequestMeta = {},
+	) {
 		const identifier = dto.identifier?.trim();
 		if (!identifier || !dto.password) {
 			throw new BadRequestException('Identifier and password are required');
@@ -633,7 +649,7 @@ export class AuthService {
 		return {
 			user: this.safeUser(user),
 			profileId,
-			accessToken: await this.signToken(user),
+			...(await this.issueTokens(user, meta)),
 		};
 	}
 
@@ -1062,18 +1078,19 @@ export class AuthService {
 		});
 
 		const passwordHash = await bcrypt.hash(dto.newPassword, 10);
-		await this.prisma.user.update({
+		const updated = await this.prisma.user.update({
 			where: { id: user.id },
 			data: {
 				passwordHash,
 				tokenVersion: { increment: 1 },
 			},
 		});
+		await this.authSessions.revokeAllForUser(updated.id);
 
 		return { success: true, message: 'Password reset successfully' };
 	}
 
-	async createStaffUser(dto: CreateStaffDto) {
+	async createStaffUser(dto: CreateStaffDto, meta: SessionRequestMeta = {}) {
 		if (!dto.email && !dto.phone) {
 			throw new BadRequestException('Either email or phone is required');
 		}
@@ -1096,7 +1113,7 @@ export class AuthService {
 
 		return {
 			user: this.safeUser(user),
-			accessToken: await this.signToken(user),
+			...(await this.issueTokens(user, meta)),
 		};
 	}
 
@@ -1382,12 +1399,103 @@ export class AuthService {
 		}
 	}
 
-	private async signToken(user: User): Promise<string> {
-		return this.jwtService.signAsync({
-			sub: user.id,
-			role: user.role,
-			tv: user.tokenVersion ?? 0,
-		});
+	private async issueTokens(user: User, meta: SessionRequestMeta = {}) {
+		return this.authSessions.issueSessionTokens(this.jwtService, user, meta);
+	}
+
+	async refreshSession(req: Request) {
+		if (!shouldIssueAuthCookie()) {
+			throw new UnauthorizedException('Refresh is not available.');
+		}
+		const raw = req.cookies?.[REFRESH_TOKEN_COOKIE_NAME];
+		if (typeof raw !== 'string' || !raw.trim()) {
+			throw new UnauthorizedException('Session expired. Please sign in again.');
+		}
+
+		let payload: { sub?: string; typ?: string; tv?: number; sid?: string };
+		try {
+			payload = await this.jwtService.verifyAsync(raw, {
+				secret: process.env.JWT_SECRET,
+			});
+		} catch {
+			throw new UnauthorizedException('Session expired. Please sign in again.');
+		}
+
+		if (payload?.typ !== 'refresh' || !payload.sub) {
+			throw new UnauthorizedException('Session expired. Please sign in again.');
+		}
+
+		const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
+		if (!user || user.isBanned || !user.isActive) {
+			throw new UnauthorizedException('Session invalid. Please sign in again.');
+		}
+		if (Number(payload.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+			throw new UnauthorizedException('Session expired. Please sign in again.');
+		}
+
+		const meta = sessionMetaFromRequest(req);
+		if (payload.sid) {
+			return {
+				...(await this.authSessions.rotateSessionTokens(
+					this.jwtService,
+					user,
+					payload.sid,
+					raw,
+					meta,
+				)),
+				user: this.safeUser(user),
+			};
+		}
+
+		// Legacy refresh JWTs without sid — mint a new tracked session.
+		return {
+			...(await this.issueTokens(user, meta)),
+			user: this.safeUser(user),
+		};
+	}
+
+	async logoutCurrentSession(req: Request): Promise<{ ok: true }> {
+		const candidates = [
+			req.cookies?.[ACCESS_TOKEN_COOKIE_NAME],
+			req.cookies?.[REFRESH_TOKEN_COOKIE_NAME],
+			typeof req.headers.authorization === 'string'
+				&& req.headers.authorization.toLowerCase().startsWith('bearer ')
+				? req.headers.authorization.slice(7).trim()
+				: null,
+		];
+		for (const raw of candidates) {
+			if (typeof raw !== 'string' || !raw.trim()) continue;
+			try {
+				const payload = await this.jwtService.verifyAsync(raw, {
+					secret: process.env.JWT_SECRET,
+					ignoreExpiration: true,
+				});
+				if (payload?.sid && payload?.sub) {
+					await this.authSessions.revokeSession(String(payload.sub), String(payload.sid)).catch(() => undefined);
+					break;
+				}
+			} catch {
+				// try next candidate
+			}
+		}
+		return { ok: true };
+	}
+
+	async listSessions(actorUserId: string, currentSessionId?: string | null) {
+		return this.authSessions.listSessions(actorUserId, currentSessionId);
+	}
+
+	async revokeSession(actorUserId: string, sessionId: string) {
+		await this.authSessions.revokeSession(actorUserId, sessionId);
+		return { ok: true };
+	}
+
+	async revokeOtherSessions(actorUserId: string, currentSessionId?: string | null) {
+		const revoked = await this.authSessions.revokeAllForUser(
+			actorUserId,
+			currentSessionId || null,
+		);
+		return { ok: true, revoked };
 	}
 
 	private async ensureUniqueUserIdentity(

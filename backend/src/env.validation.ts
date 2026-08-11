@@ -209,7 +209,7 @@ export function validateEnv(): void {
 		}
 	}
 
-	const authCookieMode = String(process.env.AUTH_COOKIE_MODE || 'dual')
+	const authCookieMode = String(process.env.AUTH_COOKIE_MODE || 'cookie')
 		.trim()
 		.toLowerCase();
 	const allowedAuthCookieModes = new Set(['off', 'false', '0', 'dual', 'cookie']);

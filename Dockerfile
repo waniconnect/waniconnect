@@ -14,6 +14,9 @@ COPY postcss.config.js ./postcss.config.js
 
 ARG REACT_APP_WANI_DEVICE_GATE_SECRET=
 ENV REACT_APP_WANI_DEVICE_GATE_SECRET=$REACT_APP_WANI_DEVICE_GATE_SECRET
+# dual|cookie = REST uses HttpOnly cookie + CSRF (no Bearer). off = Bearer as before.
+ARG REACT_APP_AUTH_COOKIE_MODE=cookie
+ENV REACT_APP_AUTH_COOKIE_MODE=$REACT_APP_AUTH_COOKIE_MODE
 ENV GENERATE_SOURCEMAP=false
 
 RUN CI=false npm run build

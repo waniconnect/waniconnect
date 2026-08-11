@@ -422,6 +422,7 @@ export type UserWhereInput = {
   otpCodes?: Prisma.OtpCodeListRelationFilter
   settings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
   accountClosureEvents?: Prisma.AccountClosureEventListRelationFilter
+  consentRecords?: Prisma.ConsentRecordListRelationFilter
   profileInteractions?: Prisma.ProfileInteractionListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   profileReports?: Prisma.ProfileReportListRelationFilter
@@ -450,6 +451,7 @@ export type UserWhereInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentListRelationFilter
   communityAuditLogs?: Prisma.CommunityCrmAuditLogListRelationFilter
   searchFilterPresets?: Prisma.SearchFilterPresetListRelationFilter
+  authSessions?: Prisma.AuthSessionListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -489,6 +491,7 @@ export type UserOrderByWithRelationInput = {
   otpCodes?: Prisma.OtpCodeOrderByRelationAggregateInput
   settings?: Prisma.UserSettingsOrderByWithRelationInput
   accountClosureEvents?: Prisma.AccountClosureEventOrderByRelationAggregateInput
+  consentRecords?: Prisma.ConsentRecordOrderByRelationAggregateInput
   profileInteractions?: Prisma.ProfileInteractionOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   profileReports?: Prisma.ProfileReportOrderByRelationAggregateInput
@@ -517,6 +520,7 @@ export type UserOrderByWithRelationInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentOrderByRelationAggregateInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogOrderByRelationAggregateInput
   searchFilterPresets?: Prisma.SearchFilterPresetOrderByRelationAggregateInput
+  authSessions?: Prisma.AuthSessionOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -559,6 +563,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   otpCodes?: Prisma.OtpCodeListRelationFilter
   settings?: Prisma.XOR<Prisma.UserSettingsNullableScalarRelationFilter, Prisma.UserSettingsWhereInput> | null
   accountClosureEvents?: Prisma.AccountClosureEventListRelationFilter
+  consentRecords?: Prisma.ConsentRecordListRelationFilter
   profileInteractions?: Prisma.ProfileInteractionListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   profileReports?: Prisma.ProfileReportListRelationFilter
@@ -587,6 +592,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   communityAssignments?: Prisma.CommunityReferralAssignmentListRelationFilter
   communityAuditLogs?: Prisma.CommunityCrmAuditLogListRelationFilter
   searchFilterPresets?: Prisma.SearchFilterPresetListRelationFilter
+  authSessions?: Prisma.AuthSessionListRelationFilter
 }, "id" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -699,6 +705,7 @@ export type UserCreateInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -727,6 +734,7 @@ export type UserCreateInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -766,6 +774,7 @@ export type UserUncheckedCreateInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -793,6 +802,7 @@ export type UserUncheckedCreateInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -831,6 +841,7 @@ export type UserUpdateInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -859,6 +870,7 @@ export type UserUpdateInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -898,6 +910,7 @@ export type UserUncheckedUpdateInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -925,6 +938,7 @@ export type UserUncheckedUpdateInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1188,6 +1202,20 @@ export type EnumCrmReferralStatusFieldUpdateOperationsInput = {
   set?: $Enums.CrmReferralStatus
 }
 
+export type UserCreateNestedOneWithoutAuthSessionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAuthSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuthSessionsInput
+  upsert?: Prisma.UserUpsertWithoutAuthSessionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuthSessionsInput, Prisma.UserUpdateWithoutAuthSessionsInput>, Prisma.UserUncheckedUpdateWithoutAuthSessionsInput>
+}
+
 export type UserCreateNestedOneWithoutSearchFilterPresetsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutSearchFilterPresetsInput, Prisma.UserUncheckedCreateWithoutSearchFilterPresetsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutSearchFilterPresetsInput
@@ -1228,6 +1256,20 @@ export type UserUpdateOneRequiredWithoutAccountClosureEventsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutAccountClosureEventsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountClosureEventsInput, Prisma.UserUpdateWithoutAccountClosureEventsInput>, Prisma.UserUncheckedUpdateWithoutAccountClosureEventsInput>
+}
+
+export type UserCreateNestedOneWithoutConsentRecordsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutConsentRecordsInput, Prisma.UserUncheckedCreateWithoutConsentRecordsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutConsentRecordsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutConsentRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutConsentRecordsInput, Prisma.UserUncheckedCreateWithoutConsentRecordsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutConsentRecordsInput
+  upsert?: Prisma.UserUpsertWithoutConsentRecordsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutConsentRecordsInput, Prisma.UserUpdateWithoutConsentRecordsInput>, Prisma.UserUncheckedUpdateWithoutConsentRecordsInput>
 }
 
 export type UserCreateNestedOneWithoutCreatedProfilesInput = {
@@ -1706,6 +1748,290 @@ export type UserUpdateOneRequiredWithoutCommunityAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommunityAuditLogsInput, Prisma.UserUpdateWithoutCommunityAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutCommunityAuditLogsInput>
 }
 
+export type UserCreateWithoutAuthSessionsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAuthSessionsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAuthSessionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+}
+
+export type UserUpsertWithoutAuthSessionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuthSessionsInput, Prisma.UserUncheckedUpdateWithoutAuthSessionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuthSessionsInput, Prisma.UserUncheckedCreateWithoutAuthSessionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuthSessionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuthSessionsInput, Prisma.UserUncheckedUpdateWithoutAuthSessionsInput>
+}
+
+export type UserUpdateWithoutAuthSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuthSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutSearchFilterPresetsInput = {
   id?: string
   role: $Enums.Role
@@ -1742,6 +2068,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -1769,6 +2096,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
@@ -1808,6 +2136,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -1834,6 +2163,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSearchFilterPresetsInput = {
@@ -1888,6 +2218,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -1915,6 +2246,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
@@ -1954,6 +2286,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -1980,6 +2313,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSettingsInput = {
@@ -2017,6 +2351,7 @@ export type UserCreateWithoutSettingsInput = {
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -2045,6 +2380,7 @@ export type UserCreateWithoutSettingsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSettingsInput = {
@@ -2083,6 +2419,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -2110,6 +2447,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSettingsInput = {
@@ -2163,6 +2501,7 @@ export type UserUpdateWithoutSettingsInput = {
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -2191,6 +2530,7 @@ export type UserUpdateWithoutSettingsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSettingsInput = {
@@ -2229,6 +2569,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -2256,6 +2597,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountClosureEventsInput = {
@@ -2293,6 +2635,7 @@ export type UserCreateWithoutAccountClosureEventsInput = {
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -2321,6 +2664,7 @@ export type UserCreateWithoutAccountClosureEventsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
@@ -2359,6 +2703,7 @@ export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -2386,6 +2731,7 @@ export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountClosureEventsInput = {
@@ -2439,6 +2785,7 @@ export type UserUpdateWithoutAccountClosureEventsInput = {
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -2467,6 +2814,7 @@ export type UserUpdateWithoutAccountClosureEventsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
@@ -2505,6 +2853,7 @@ export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -2532,6 +2881,291 @@ export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutConsentRecordsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutConsentRecordsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutConsentRecordsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutConsentRecordsInput, Prisma.UserUncheckedCreateWithoutConsentRecordsInput>
+}
+
+export type UserUpsertWithoutConsentRecordsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutConsentRecordsInput, Prisma.UserUncheckedUpdateWithoutConsentRecordsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutConsentRecordsInput, Prisma.UserUncheckedCreateWithoutConsentRecordsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutConsentRecordsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutConsentRecordsInput, Prisma.UserUncheckedUpdateWithoutConsentRecordsInput>
+}
+
+export type UserUpdateWithoutConsentRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutConsentRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedProfilesInput = {
@@ -2569,6 +3203,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -2597,6 +3232,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedProfilesInput = {
@@ -2635,6 +3271,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -2662,6 +3299,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedProfilesInput = {
@@ -2704,6 +3342,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -2732,6 +3371,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCandidateProfileInput = {
@@ -2770,6 +3410,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -2797,6 +3438,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCandidateProfileInput = {
@@ -2850,6 +3492,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -2878,6 +3521,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
@@ -2916,6 +3560,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -2943,6 +3588,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCandidateProfileInput = {
@@ -2991,6 +3637,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -3019,6 +3666,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCandidateProfileInput = {
@@ -3057,6 +3705,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -3084,6 +3733,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBiodataImportsInput = {
@@ -3122,6 +3772,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -3149,6 +3800,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBiodataImportsInput = {
@@ -3188,6 +3840,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -3214,6 +3867,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBiodataImportsInput = {
@@ -3268,6 +3922,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -3295,6 +3950,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBiodataImportsInput = {
@@ -3334,6 +3990,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -3360,6 +4017,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedVerificationDocumentsInput = {
@@ -3398,6 +4056,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -3425,6 +4084,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
@@ -3464,6 +4124,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -3490,6 +4151,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedVerificationDocumentsInput = {
@@ -3533,6 +4195,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -3560,6 +4223,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
@@ -3599,6 +4263,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -3625,6 +4290,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedVerificationDocumentsInput = {
@@ -3679,6 +4345,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -3706,6 +4373,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
@@ -3745,6 +4413,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -3771,6 +4440,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReviewedVerificationDocumentsInput = {
@@ -3820,6 +4490,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -3847,6 +4518,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
@@ -3886,6 +4558,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -3912,6 +4585,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileVisitsGivenInput = {
@@ -3950,6 +4624,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -3977,6 +4652,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
@@ -4016,6 +4692,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -4042,6 +4719,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileVisitsGivenInput = {
@@ -4096,6 +4774,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -4123,6 +4802,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
@@ -4162,6 +4842,7 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -4188,6 +4869,7 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentInvitesInput = {
@@ -4225,6 +4907,7 @@ export type UserCreateWithoutSentInvitesInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -4253,6 +4936,7 @@ export type UserCreateWithoutSentInvitesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitesInput = {
@@ -4291,6 +4975,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -4318,6 +5003,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitesInput = {
@@ -4371,6 +5057,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -4399,6 +5086,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitesInput = {
@@ -4437,6 +5125,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -4464,6 +5153,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileInteractionsInput = {
@@ -4502,6 +5192,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
@@ -4529,6 +5220,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileInteractionsInput = {
@@ -4568,6 +5260,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
@@ -4594,6 +5287,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileInteractionsInput = {
@@ -4648,6 +5342,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
@@ -4675,6 +5370,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
@@ -4714,6 +5410,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
@@ -4740,6 +5437,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -4778,6 +5476,7 @@ export type UserCreateWithoutNotificationsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
@@ -4805,6 +5504,7 @@ export type UserCreateWithoutNotificationsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -4844,6 +5544,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
@@ -4870,6 +5571,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -4924,6 +5626,7 @@ export type UserUpdateWithoutNotificationsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
@@ -4951,6 +5654,7 @@ export type UserUpdateWithoutNotificationsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -4990,6 +5694,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
@@ -5016,6 +5721,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPushSubscriptionsInput = {
@@ -5054,6 +5760,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -5081,6 +5788,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
@@ -5120,6 +5828,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -5146,6 +5855,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
@@ -5200,6 +5910,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -5227,6 +5938,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
@@ -5266,6 +5978,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -5292,6 +6005,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatConversationsAInput = {
@@ -5330,6 +6044,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -5357,6 +6072,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatConversationsAInput = {
@@ -5396,6 +6112,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -5422,6 +6139,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatConversationsAInput = {
@@ -5465,6 +6183,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -5492,6 +6211,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatConversationsBInput = {
@@ -5531,6 +6251,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -5557,6 +6278,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatConversationsBInput = {
@@ -5611,6 +6333,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -5638,6 +6361,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatConversationsAInput = {
@@ -5677,6 +6401,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -5703,6 +6428,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutChatConversationsBInput = {
@@ -5752,6 +6478,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -5779,6 +6506,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatConversationsBInput = {
@@ -5818,6 +6546,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -5844,6 +6573,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatParticipantStatesInput = {
@@ -5882,6 +6612,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -5909,6 +6640,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
@@ -5948,6 +6680,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -5974,6 +6707,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatParticipantStatesInput = {
@@ -6028,6 +6762,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -6055,6 +6790,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
@@ -6094,6 +6830,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -6120,6 +6857,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentChatMessagesInput = {
@@ -6158,6 +6896,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -6185,6 +6924,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentChatMessagesInput = {
@@ -6224,6 +6964,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -6250,6 +6991,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentChatMessagesInput = {
@@ -6304,6 +7046,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -6331,6 +7074,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
@@ -6370,6 +7114,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -6396,6 +7141,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatMessageReactionsInput = {
@@ -6434,6 +7180,7 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -6461,6 +7208,7 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
@@ -6500,6 +7248,7 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -6526,6 +7275,7 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatMessageReactionsInput = {
@@ -6580,6 +7330,7 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -6607,6 +7358,7 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
@@ -6646,6 +7398,7 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -6672,6 +7425,7 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatMessageStatesInput = {
@@ -6710,6 +7464,7 @@ export type UserCreateWithoutChatMessageStatesInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -6737,6 +7492,7 @@ export type UserCreateWithoutChatMessageStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatMessageStatesInput = {
@@ -6776,6 +7532,7 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -6802,6 +7559,7 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatMessageStatesInput = {
@@ -6856,6 +7614,7 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -6883,6 +7642,7 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
@@ -6922,6 +7682,7 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -6948,6 +7709,7 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatAbuseSignalsInput = {
@@ -6986,6 +7748,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -7013,6 +7776,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
@@ -7052,6 +7816,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -7078,6 +7843,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatAbuseSignalsInput = {
@@ -7132,6 +7898,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -7159,6 +7926,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
@@ -7198,6 +7966,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -7224,6 +7993,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminAuditLogsInput = {
@@ -7262,6 +8032,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -7289,6 +8060,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
@@ -7328,6 +8100,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -7354,6 +8127,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminAuditLogsInput = {
@@ -7408,6 +8182,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -7435,6 +8210,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
@@ -7474,6 +8250,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -7500,6 +8277,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileReportsInput = {
@@ -7538,6 +8316,7 @@ export type UserCreateWithoutProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
@@ -7565,6 +8344,7 @@ export type UserCreateWithoutProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileReportsInput = {
@@ -7604,6 +8384,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
@@ -7630,6 +8411,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileReportsInput = {
@@ -7673,6 +8455,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -7700,6 +8483,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
@@ -7739,6 +8523,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -7765,6 +8550,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedProfileReportsInput = {
@@ -7819,6 +8605,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
@@ -7846,6 +8633,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileReportsInput = {
@@ -7885,6 +8673,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
@@ -7911,6 +8700,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedProfileReportsInput = {
@@ -7960,6 +8750,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -7987,6 +8778,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
@@ -8026,6 +8818,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -8052,6 +8845,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBugReportsInput = {
@@ -8090,6 +8884,7 @@ export type UserCreateWithoutBugReportsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -8117,6 +8912,7 @@ export type UserCreateWithoutBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBugReportsInput = {
@@ -8156,6 +8952,7 @@ export type UserUncheckedCreateWithoutBugReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -8182,6 +8979,7 @@ export type UserUncheckedCreateWithoutBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBugReportsInput = {
@@ -8225,6 +9023,7 @@ export type UserCreateWithoutAssignedBugReportsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -8252,6 +9051,7 @@ export type UserCreateWithoutAssignedBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
@@ -8291,6 +9091,7 @@ export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -8317,6 +9118,7 @@ export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedBugReportsInput = {
@@ -8371,6 +9173,7 @@ export type UserUpdateWithoutBugReportsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -8398,6 +9201,7 @@ export type UserUpdateWithoutBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBugReportsInput = {
@@ -8437,6 +9241,7 @@ export type UserUncheckedUpdateWithoutBugReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -8463,6 +9268,7 @@ export type UserUncheckedUpdateWithoutBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedBugReportsInput = {
@@ -8512,6 +9318,7 @@ export type UserUpdateWithoutAssignedBugReportsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -8539,6 +9346,7 @@ export type UserUpdateWithoutAssignedBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
@@ -8578,6 +9386,7 @@ export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -8604,6 +9413,7 @@ export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProductFeedbacksInput = {
@@ -8642,6 +9452,7 @@ export type UserCreateWithoutProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -8669,6 +9480,7 @@ export type UserCreateWithoutProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProductFeedbacksInput = {
@@ -8708,6 +9520,7 @@ export type UserUncheckedCreateWithoutProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -8734,6 +9547,7 @@ export type UserUncheckedCreateWithoutProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProductFeedbacksInput = {
@@ -8777,6 +9591,7 @@ export type UserCreateWithoutAssignedProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -8804,6 +9619,7 @@ export type UserCreateWithoutAssignedProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedProductFeedbacksInput = {
@@ -8843,6 +9659,7 @@ export type UserUncheckedCreateWithoutAssignedProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -8869,6 +9686,7 @@ export type UserUncheckedCreateWithoutAssignedProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedProductFeedbacksInput = {
@@ -8923,6 +9741,7 @@ export type UserUpdateWithoutProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -8950,6 +9769,7 @@ export type UserUpdateWithoutProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProductFeedbacksInput = {
@@ -8989,6 +9809,7 @@ export type UserUncheckedUpdateWithoutProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -9015,6 +9836,7 @@ export type UserUncheckedUpdateWithoutProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAssignedProductFeedbacksInput = {
@@ -9064,6 +9886,7 @@ export type UserUpdateWithoutAssignedProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -9091,6 +9914,7 @@ export type UserUpdateWithoutAssignedProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedProductFeedbacksInput = {
@@ -9130,6 +9954,7 @@ export type UserUncheckedUpdateWithoutAssignedProductFeedbacksInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -9156,6 +9981,7 @@ export type UserUncheckedUpdateWithoutAssignedProductFeedbacksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileBlocksInput = {
@@ -9194,6 +10020,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -9221,6 +10048,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileBlocksInput = {
@@ -9260,6 +10088,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -9286,6 +10115,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileBlocksInput = {
@@ -9340,6 +10170,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -9367,6 +10198,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileBlocksInput = {
@@ -9406,6 +10238,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -9432,6 +10265,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOtpCodesInput = {
@@ -9469,6 +10303,7 @@ export type UserCreateWithoutOtpCodesInput = {
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -9497,6 +10332,7 @@ export type UserCreateWithoutOtpCodesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOtpCodesInput = {
@@ -9535,6 +10371,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -9562,6 +10399,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOtpCodesInput = {
@@ -9615,6 +10453,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -9643,6 +10482,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOtpCodesInput = {
@@ -9681,6 +10521,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -9708,6 +10549,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommunityManagerInput = {
@@ -9746,6 +10588,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -9773,6 +10616,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommunityManagerInput = {
@@ -9812,6 +10656,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -9838,6 +10683,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommunityManagerInput = {
@@ -9881,6 +10727,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -9908,6 +10755,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReferredByManagerInput = {
@@ -9946,6 +10794,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -9973,6 +10822,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReferredByManagerInput = {
@@ -10032,6 +10882,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -10059,6 +10910,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommunityManagerInput = {
@@ -10098,6 +10950,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -10124,6 +10977,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutReferredByManagerInput = {
@@ -10214,6 +11068,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -10241,6 +11096,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
@@ -10280,6 +11136,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -10306,6 +11163,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommunityOrgMembershipsInput = {
@@ -10360,6 +11218,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -10387,6 +11246,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
@@ -10426,6 +11286,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -10452,6 +11313,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommunityAssignmentsInput = {
@@ -10490,6 +11352,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -10517,6 +11380,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
@@ -10556,6 +11420,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -10582,6 +11447,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommunityAssignmentsInput = {
@@ -10636,6 +11502,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -10663,6 +11530,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
@@ -10702,6 +11570,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -10728,6 +11597,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommunityAuditLogsInput = {
@@ -10766,6 +11636,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
@@ -10793,6 +11664,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
@@ -10832,6 +11704,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
@@ -10858,6 +11731,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommunityAuditLogsInput = {
@@ -10912,6 +11786,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -10939,6 +11814,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
@@ -10978,6 +11854,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -11004,6 +11881,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyReferredByManagerInput = {
@@ -11074,6 +11952,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
@@ -11101,6 +11980,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferredByManagerInput = {
@@ -11139,6 +12019,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
@@ -11166,6 +12047,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutReferredByManagerInput = {
@@ -11210,6 +12092,7 @@ export type UserCountOutputType = {
   sentInvites: number
   otpCodes: number
   accountClosureEvents: number
+  consentRecords: number
   profileInteractions: number
   notifications: number
   profileReports: number
@@ -11236,6 +12119,7 @@ export type UserCountOutputType = {
   communityAssignments: number
   communityAuditLogs: number
   searchFilterPresets: number
+  authSessions: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -11243,6 +12127,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sentInvites?: boolean | UserCountOutputTypeCountSentInvitesArgs
   otpCodes?: boolean | UserCountOutputTypeCountOtpCodesArgs
   accountClosureEvents?: boolean | UserCountOutputTypeCountAccountClosureEventsArgs
+  consentRecords?: boolean | UserCountOutputTypeCountConsentRecordsArgs
   profileInteractions?: boolean | UserCountOutputTypeCountProfileInteractionsArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   profileReports?: boolean | UserCountOutputTypeCountProfileReportsArgs
@@ -11269,6 +12154,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   communityAssignments?: boolean | UserCountOutputTypeCountCommunityAssignmentsArgs
   communityAuditLogs?: boolean | UserCountOutputTypeCountCommunityAuditLogsArgs
   searchFilterPresets?: boolean | UserCountOutputTypeCountSearchFilterPresetsArgs
+  authSessions?: boolean | UserCountOutputTypeCountAuthSessionsArgs
 }
 
 /**
@@ -11307,6 +12193,13 @@ export type UserCountOutputTypeCountOtpCodesArgs<ExtArgs extends runtime.Types.E
  */
 export type UserCountOutputTypeCountAccountClosureEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AccountClosureEventWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountConsentRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConsentRecordWhereInput
 }
 
 /**
@@ -11491,6 +12384,13 @@ export type UserCountOutputTypeCountSearchFilterPresetsArgs<ExtArgs extends runt
   where?: Prisma.SearchFilterPresetWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuthSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuthSessionWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -11529,6 +12429,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   otpCodes?: boolean | Prisma.User$otpCodesArgs<ExtArgs>
   settings?: boolean | Prisma.User$settingsArgs<ExtArgs>
   accountClosureEvents?: boolean | Prisma.User$accountClosureEventsArgs<ExtArgs>
+  consentRecords?: boolean | Prisma.User$consentRecordsArgs<ExtArgs>
   profileInteractions?: boolean | Prisma.User$profileInteractionsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   profileReports?: boolean | Prisma.User$profileReportsArgs<ExtArgs>
@@ -11557,6 +12458,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   communityAssignments?: boolean | Prisma.User$communityAssignmentsArgs<ExtArgs>
   communityAuditLogs?: boolean | Prisma.User$communityAuditLogsArgs<ExtArgs>
   searchFilterPresets?: boolean | Prisma.User$searchFilterPresetsArgs<ExtArgs>
+  authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -11669,6 +12571,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   otpCodes?: boolean | Prisma.User$otpCodesArgs<ExtArgs>
   settings?: boolean | Prisma.User$settingsArgs<ExtArgs>
   accountClosureEvents?: boolean | Prisma.User$accountClosureEventsArgs<ExtArgs>
+  consentRecords?: boolean | Prisma.User$consentRecordsArgs<ExtArgs>
   profileInteractions?: boolean | Prisma.User$profileInteractionsArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   profileReports?: boolean | Prisma.User$profileReportsArgs<ExtArgs>
@@ -11697,6 +12600,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   communityAssignments?: boolean | Prisma.User$communityAssignmentsArgs<ExtArgs>
   communityAuditLogs?: boolean | Prisma.User$communityAuditLogsArgs<ExtArgs>
   searchFilterPresets?: boolean | Prisma.User$searchFilterPresetsArgs<ExtArgs>
+  authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -11715,6 +12619,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     otpCodes: Prisma.$OtpCodePayload<ExtArgs>[]
     settings: Prisma.$UserSettingsPayload<ExtArgs> | null
     accountClosureEvents: Prisma.$AccountClosureEventPayload<ExtArgs>[]
+    consentRecords: Prisma.$ConsentRecordPayload<ExtArgs>[]
     profileInteractions: Prisma.$ProfileInteractionPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     profileReports: Prisma.$ProfileReportPayload<ExtArgs>[]
@@ -11743,6 +12648,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     communityAssignments: Prisma.$CommunityReferralAssignmentPayload<ExtArgs>[]
     communityAuditLogs: Prisma.$CommunityCrmAuditLogPayload<ExtArgs>[]
     searchFilterPresets: Prisma.$SearchFilterPresetPayload<ExtArgs>[]
+    authSessions: Prisma.$AuthSessionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -12202,6 +13108,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   otpCodes<T extends Prisma.User$otpCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$otpCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OtpCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   settings<T extends Prisma.User$settingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$settingsArgs<ExtArgs>>): Prisma.Prisma__UserSettingsClient<runtime.Types.Result.GetResult<Prisma.$UserSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   accountClosureEvents<T extends Prisma.User$accountClosureEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountClosureEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountClosureEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  consentRecords<T extends Prisma.User$consentRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$consentRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsentRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profileInteractions<T extends Prisma.User$profileInteractionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileInteractionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileInteractionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profileReports<T extends Prisma.User$profileReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12230,6 +13137,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   communityAssignments<T extends Prisma.User$communityAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$communityAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityReferralAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   communityAuditLogs<T extends Prisma.User$communityAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$communityAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityCrmAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   searchFilterPresets<T extends Prisma.User$searchFilterPresetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$searchFilterPresetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SearchFilterPresetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  authSessions<T extends Prisma.User$authSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -12821,6 +13729,30 @@ export type User$accountClosureEventsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.AccountClosureEventScalarFieldEnum | Prisma.AccountClosureEventScalarFieldEnum[]
+}
+
+/**
+ * User.consentRecords
+ */
+export type User$consentRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConsentRecord
+   */
+  select?: Prisma.ConsentRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConsentRecord
+   */
+  omit?: Prisma.ConsentRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConsentRecordInclude<ExtArgs> | null
+  where?: Prisma.ConsentRecordWhereInput
+  orderBy?: Prisma.ConsentRecordOrderByWithRelationInput | Prisma.ConsentRecordOrderByWithRelationInput[]
+  cursor?: Prisma.ConsentRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConsentRecordScalarFieldEnum | Prisma.ConsentRecordScalarFieldEnum[]
 }
 
 /**
@@ -13483,6 +14415,30 @@ export type User$searchFilterPresetsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.SearchFilterPresetScalarFieldEnum | Prisma.SearchFilterPresetScalarFieldEnum[]
+}
+
+/**
+ * User.authSessions
+ */
+export type User$authSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthSession
+   */
+  select?: Prisma.AuthSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthSession
+   */
+  omit?: Prisma.AuthSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthSessionInclude<ExtArgs> | null
+  where?: Prisma.AuthSessionWhereInput
+  orderBy?: Prisma.AuthSessionOrderByWithRelationInput | Prisma.AuthSessionOrderByWithRelationInput[]
+  cursor?: Prisma.AuthSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuthSessionScalarFieldEnum | Prisma.AuthSessionScalarFieldEnum[]
 }
 
 /**

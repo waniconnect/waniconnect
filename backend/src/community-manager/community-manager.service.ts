@@ -23,6 +23,8 @@ import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
 import { AuthService } from '../auth/auth.service';
+import { AuthSessionService, type SessionRequestMeta } from '../auth/auth-session.service';
+import { sessionMetaFromRequest } from '../auth/session-meta';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -40,6 +42,7 @@ export class CommunityManagerService {
 		private readonly jwtService: JwtService,
 		private readonly notificationsService: NotificationsService,
 		private readonly authService: AuthService,
+		private readonly authSessions: AuthSessionService,
 	) {}
 
 	private get profileInclude() {
@@ -274,8 +277,8 @@ export class CommunityManagerService {
 		return parsed;
 	}
 
-	private async signToken(user: User): Promise<string> {
-		return this.jwtService.signAsync({ sub: user.id, role: user.role });
+	private async issueTokens(user: User, meta: SessionRequestMeta = {}) {
+		return this.authSessions.issueSessionTokens(this.jwtService, user, meta);
 	}
 
 	private safeUser(user: User) {
@@ -1570,7 +1573,11 @@ export class CommunityManagerService {
 		};
 	}
 
-	async referralSignup(slug: string, dto: ReferralSignupDto) {
+	async referralSignup(
+		slug: string,
+		dto: ReferralSignupDto,
+		meta: SessionRequestMeta = {},
+	) {
 		const cm = await this.prisma.communityManager.findUnique({
 			where: { slug },
 		});
@@ -1588,10 +1595,10 @@ export class CommunityManagerService {
 		const isSelfFlow = !dto.profileFor || dto.profileFor === 'Self';
 
 		if (isSelfFlow) {
-			return this.referralSignupSelf(cm, dto, passwordHash, dob, profileFor);
+			return this.referralSignupSelf(cm, dto, passwordHash, dob, profileFor, meta);
 		}
 
-		return this.referralSignupCreator(cm, dto, passwordHash, dob, profileFor);
+		return this.referralSignupCreator(cm, dto, passwordHash, dob, profileFor, meta);
 	}
 
 	private async referralSignupSelf(
@@ -1600,6 +1607,7 @@ export class CommunityManagerService {
 		passwordHash: string,
 		dob: Date | null,
 		profileFor: ProfileFor,
+		meta: SessionRequestMeta = {},
 	) {
 		const email = dto.email ? this.normalizeEmail(dto.email) : null;
 		const phone = dto.phone ? this.normalizePhone(dto.phone) : null;
@@ -1713,7 +1721,7 @@ export class CommunityManagerService {
 		return {
 			user: this.safeUser(result.user),
 			profileId: result.profile.id,
-			accessToken: await this.signToken(result.user),
+			...(await this.issueTokens(result.user, meta)),
 		};
 	}
 
@@ -1723,6 +1731,7 @@ export class CommunityManagerService {
 		passwordHash: string,
 		dob: Date | null,
 		profileFor: ProfileFor,
+		meta: SessionRequestMeta = {},
 	) {
 		const hasCreatorName = Boolean(
 			(dto.creatorFirstName?.trim() && dto.creatorLastName?.trim())
@@ -1852,7 +1861,7 @@ export class CommunityManagerService {
 		return {
 			user: this.safeUser(result.creator),
 			profileId: result.profile.id,
-			accessToken: await this.signToken(result.creator),
+			...(await this.issueTokens(result.creator, meta)),
 		};
 	}
 

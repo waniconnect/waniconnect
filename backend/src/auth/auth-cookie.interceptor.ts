@@ -5,12 +5,24 @@ import {
 	NestInterceptor,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { Observable, tap } from 'rxjs';
-import { setAccessTokenCookie, shouldIssueAuthCookie } from './auth-cookie';
+import { Observable, map } from 'rxjs';
+import {
+	getAuthCookieMode,
+	setAccessTokenCookie,
+	setCsrfCookie,
+	setRefreshTokenCookie,
+	shouldIssueAuthCookie,
+} from './auth-cookie';
+
+type AuthPayload = {
+	accessToken?: unknown;
+	refreshToken?: unknown;
+	[key: string]: unknown;
+};
 
 /**
- * Phase 1: whenever a handler returns `{ accessToken }`, also Set-Cookie HttpOnly JWT.
- * Frontend keeps using Bearer from storage; cookie is additive for later phases.
+ * Phase 1–3: Set HttpOnly access (+ refresh) cookies and readable CSRF when login returns tokens.
+ * Phase 6 (`cookie` mode): strip tokens from JSON so browsers never see JWTs in JS.
  */
 @Injectable()
 export class AuthCookieInterceptor implements NestInterceptor {
@@ -20,12 +32,27 @@ export class AuthCookieInterceptor implements NestInterceptor {
 		}
 
 		return next.handle().pipe(
-			tap((data) => {
-				if (!data || typeof data !== 'object') return;
-				const token = (data as { accessToken?: unknown }).accessToken;
-				if (typeof token !== 'string' || !token) return;
+			map((data) => {
+				if (!data || typeof data !== 'object') return data;
+				const payload = data as AuthPayload;
+				const accessToken = payload.accessToken;
+				if (typeof accessToken !== 'string' || !accessToken) return data;
+
 				const res = context.switchToHttp().getResponse<Response>();
-				setAccessTokenCookie(res, token);
+				setAccessTokenCookie(res, accessToken);
+				setCsrfCookie(res);
+
+				const refreshToken = payload.refreshToken;
+				if (typeof refreshToken === 'string' && refreshToken) {
+					setRefreshTokenCookie(res, refreshToken);
+				}
+
+				const nextPayload: AuthPayload = { ...payload };
+				delete nextPayload.refreshToken;
+				if (getAuthCookieMode() === 'cookie') {
+					delete nextPayload.accessToken;
+				}
+				return nextPayload;
 			}),
 		);
 	}

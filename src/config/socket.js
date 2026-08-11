@@ -4,9 +4,13 @@
  *
  * Presence uses the default namespace. When the last presence/chat holder releases
  * (or logout runs), that socket disconnects immediately so peers see offline right away.
+ *
+ * Phase 4: with cookie HTTP auth, JWT is read from HttpOnly cookie (credentials);
+ * handshake.auth.token is omitted. Bearer auth.token remains for AUTH_COOKIE_MODE=off.
  */
 
 import { io } from 'socket.io-client';
+import { useCookieHttpAuth } from './authTransport';
 import { buildSocketDeviceAuth } from '../services/deviceGate';
 
 export function resolveSocketOrigin() {
@@ -24,9 +28,10 @@ export function resolveSocketOrigin() {
 
 function buildSocketOptions(token, deviceAuth = {}) {
   const isDev = process.env.NODE_ENV === 'development';
+  const cookieMode = useCookieHttpAuth();
   return {
     path: '/socket.io',
-    auth: { token, ...deviceAuth },
+    auth: cookieMode ? { ...deviceAuth } : { token, ...deviceAuth },
     // Prefer polling first in CRA/LAN proxy so presence/read receipts work even when
     // websocket upgrade through the webpack-dev-server proxy is flaky.
     transports: isDev ? ['polling', 'websocket'] : ['websocket', 'polling'],
@@ -45,13 +50,15 @@ function connectWithDeviceAuth(socket, token) {
   buildSocketDeviceAuth()
     .then((deviceAuth) => {
       if (!socket) return;
-      socket.auth = { token, ...deviceAuth };
+      const cookieMode = useCookieHttpAuth();
+      socket.auth = cookieMode ? { ...deviceAuth } : { token, ...deviceAuth };
       socket.io?.reconnection?.(true);
       if (!socket.connected) socket.connect();
     })
     .catch(() => {
       if (!socket) return;
-      socket.auth = { token };
+      const cookieMode = useCookieHttpAuth();
+      socket.auth = cookieMode ? {} : { token };
       socket.io?.reconnection?.(true);
       if (!socket.connected) socket.connect();
     });
@@ -103,18 +110,27 @@ export function forceDisconnectSockets() {
   sharedToken = null;
 }
 
+function sessionKeyFor(token) {
+  if (useCookieHttpAuth()) {
+    return token || '__cookie__';
+  }
+  return token;
+}
+
 function ensureToken(token) {
-  if (sharedToken && sharedToken !== token) {
+  const key = sessionKeyFor(token);
+  if (sharedToken && sharedToken !== key) {
     forceDisconnectSockets();
   }
-  sharedToken = token;
+  sharedToken = key;
 }
 
 /**
  * Default namespace — chat + presence.
  */
 export function acquireAppSocket(holderId, token) {
-  if (!token || !holderId) return null;
+  if (!holderId) return null;
+  if (!useCookieHttpAuth() && !token) return null;
 
   ensureToken(token);
 
@@ -146,7 +162,8 @@ export function releaseAppSocket(holderId) {
  * /notifications namespace — live bell updates.
  */
 export function acquireNotificationsSocket(holderId, token) {
-  if (!token || !holderId) return null;
+  if (!holderId) return null;
+  if (!useCookieHttpAuth() && !token) return null;
 
   clearNotifTeardownTimer();
   ensureToken(token);

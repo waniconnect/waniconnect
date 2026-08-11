@@ -23,6 +23,11 @@ export * from './enums';
  */
 export type User = Prisma.UserModel
 /**
+ * Model AuthSession
+ * Per-device login session (Phase 7). Revoking a row logs out one device without bumping User.tokenVersion.
+ */
+export type AuthSession = Prisma.AuthSessionModel
+/**
  * Model SearchFilterPreset
  * 
  */
@@ -37,6 +42,11 @@ export type UserSettings = Prisma.UserSettingsModel
  * 
  */
 export type AccountClosureEvent = Prisma.AccountClosureEventModel
+/**
+ * Model ConsentRecord
+ * Versioned purpose consents for DPDP accountability (signup + later withdrawals).
+ */
+export type ConsentRecord = Prisma.ConsentRecordModel
 /**
  * Model Profile
  * 
@@ -282,3 +292,8 @@ export type GeoState = Prisma.GeoStateModel
  * 
  */
 export type GeoCity = Prisma.GeoCityModel
+/**
+ * Model PlayEarlyAccessRequest
+ * Public waitlist for Google Play closed testing / early access invites.
+ */
+export type PlayEarlyAccessRequest = Prisma.PlayEarlyAccessRequestModel

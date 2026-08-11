@@ -26,14 +26,21 @@ ensure_otp_pepper() {
 ensure_otp_pepper infra/.env.staging
 ensure_otp_pepper infra/.env.prod
 
-# Phase 1 auth cookies: default dual if unset (Bearer still works; additive Set-Cookie).
+# Phase 1–6 auth cookies: prefer cookie mode (HttpOnly access + refresh + CSRF).
 ensure_auth_cookie_mode() {
   local envf="$1"
   if grep -qE '^[[:space:]]*AUTH_COOKIE_MODE=' "$envf" 2>/dev/null; then
-    return 0
+    sed -i 's/^[[:space:]]*AUTH_COOKIE_MODE=.*/AUTH_COOKIE_MODE=cookie/' "$envf"
+  else
+    printf '\n# Added by safe-deploy — HttpOnly JWT cookies (wani_at / wani_rt / wani_csrf)\nAUTH_COOKIE_MODE=cookie\n' >> "$envf"
   fi
-  printf '\n# Added by safe-deploy — Phase 1 HttpOnly JWT cookie (Bearer still issued)\nAUTH_COOKIE_MODE=dual\n' >> "$envf"
-  echo "Added AUTH_COOKIE_MODE=dual to $envf"
+  if ! grep -qE '^[[:space:]]*JWT_ACCESS_EXPIRES_IN=' "$envf" 2>/dev/null; then
+    printf 'JWT_ACCESS_EXPIRES_IN=15m\n' >> "$envf"
+  fi
+  if ! grep -qE '^[[:space:]]*JWT_REFRESH_EXPIRES_IN=' "$envf" 2>/dev/null; then
+    printf 'JWT_REFRESH_EXPIRES_IN=7d\n' >> "$envf"
+  fi
+  echo "Ensured AUTH_COOKIE_MODE=cookie on $envf"
 }
 ensure_auth_cookie_mode infra/.env.staging
 ensure_auth_cookie_mode infra/.env.prod
@@ -105,6 +112,31 @@ CREATE TABLE IF NOT EXISTS "play_early_access_requests" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "play_early_access_requests_email_key" ON "play_early_access_requests"("email");
 CREATE INDEX IF NOT EXISTS "play_early_access_requests_status_createdAt_idx" ON "play_early_access_requests"("status", "createdAt");
+
+CREATE TABLE IF NOT EXISTS "auth_sessions" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "refreshTokenHash" TEXT NOT NULL,
+    "userAgent" TEXT,
+    "ipAddress" TEXT,
+    "label" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "lastSeenAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "revokedAt" TIMESTAMP(3),
+    CONSTRAINT "auth_sessions_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "auth_sessions_refreshTokenHash_key" ON "auth_sessions"("refreshTokenHash");
+CREATE INDEX IF NOT EXISTS "auth_sessions_userId_revokedAt_idx" ON "auth_sessions"("userId", "revokedAt");
+CREATE INDEX IF NOT EXISTS "auth_sessions_userId_lastSeenAt_idx" ON "auth_sessions"("userId", "lastSeenAt");
+DO $$ BEGIN
+  ALTER TABLE "auth_sessions"
+    ADD CONSTRAINT "auth_sessions_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "users"("id")
+    ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 SQL
 
 bash _ensure-locations.sh docker-compose.staging.yml .env.staging staging || echo "locations staging warn"

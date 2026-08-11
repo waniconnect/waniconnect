@@ -77,6 +77,28 @@ export async function communityManagerLogin(data) {
   return res.data;
 }
 
+/** Clears HttpOnly access + CSRF cookies (Phase 2+). Safe to call when logged out. */
+export async function logoutSession() {
+  const res = await api.post('/auth/logout');
+  return res.data;
+}
+
+/** Phase 7: list active device sessions. */
+export async function listAuthSessions() {
+  const res = await api.get('/auth/sessions');
+  return res.data;
+}
+
+export async function revokeAuthSession(sessionId) {
+  const res = await api.post(`/auth/sessions/${encodeURIComponent(sessionId)}/revoke`);
+  return res.data;
+}
+
+export async function revokeOtherAuthSessions() {
+  const res = await api.post('/auth/sessions/revoke-others');
+  return res.data;
+}
+
 /**
  * Step 1 of forgot-password: sends a PASSWORD_RESET OTP to the given email or phone.
  * Always returns { success: true } to avoid user enumeration.

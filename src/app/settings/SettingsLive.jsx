@@ -25,6 +25,7 @@ import {
   Sparkles,
   Crown,
   PauseCircle,
+  Smartphone,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
@@ -40,6 +41,11 @@ import {
   updateSettingsAccount,
   updateSettingsPreferences,
 } from '../../services/settingsService';
+import {
+  listAuthSessions,
+  revokeAuthSession,
+  revokeOtherAuthSessions,
+} from '../../services/authService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import {
   getPendingAdoptRequests,
@@ -696,6 +702,9 @@ export function SettingsScreen() {
   const { setShowOnlineStatus } = usePresence();
 
   const [activeSection, setActiveSection] = useState('account');
+  const [authSessions, setAuthSessions] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [sessionsBusy, setSessionsBusy] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
 
@@ -932,6 +941,50 @@ export function SettingsScreen() {
     setModal(null);
     logout();
     navigate('/login');
+  };
+
+  const refreshAuthSessions = useCallback(async () => {
+    setSessionsLoading(true);
+    try {
+      const rows = await listAuthSessions();
+      setAuthSessions(Array.isArray(rows) ? rows : []);
+    } catch {
+      setAuthSessions([]);
+    } finally {
+      setSessionsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeSection === 'danger') {
+      void refreshAuthSessions();
+    }
+  }, [activeSection, refreshAuthSessions]);
+
+  const handleRevokeSession = async (sessionId) => {
+    setSessionsBusy(true);
+    try {
+      await revokeAuthSession(sessionId);
+      showToast('Device signed out');
+      await refreshAuthSessions();
+    } catch (e) {
+      showToast(e?.response?.data?.message || 'Unable to sign out device');
+    } finally {
+      setSessionsBusy(false);
+    }
+  };
+
+  const handleRevokeOtherSessions = async () => {
+    setSessionsBusy(true);
+    try {
+      await revokeOtherAuthSessions();
+      showToast('Signed out other devices');
+      await refreshAuthSessions();
+    } catch (e) {
+      showToast(e?.response?.data?.message || 'Unable to sign out other devices');
+    } finally {
+      setSessionsBusy(false);
+    }
   };
 
   const handleDeleteAccount = async (payload = {}) => {
@@ -1737,6 +1790,62 @@ export function SettingsScreen() {
                   >
                     Log Out
                   </button>
+                </div>
+
+                <div className="px-5 sm:px-6 py-4 border-t border-black/5 dark:border-white/10">
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className="w-10 h-10 bg-[#3B82F615] rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Smartphone className="w-4 h-4 text-[#3B82F6]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-sm font-medium ${textHeading}`}>Signed-in devices</p>
+                      <p className={`text-xs sm:text-sm ${textMuted}`}>
+                        Sign out a single device without changing your password.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={sessionsBusy || sessionsLoading || authSessions.filter((s) => !s.current).length === 0}
+                      onClick={() => void handleRevokeOtherSessions()}
+                      className="min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-lg border border-[#3B82F6] text-[#3B82F6] disabled:opacity-40"
+                    >
+                      Sign out others
+                    </button>
+                  </div>
+                  {sessionsLoading ? (
+                    <p className={`text-xs ${textMuted}`}>Loading devices…</p>
+                  ) : authSessions.length === 0 ? (
+                    <p className={`text-xs ${textMuted}`}>No active devices listed yet. Sign in again to track this device.</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {authSessions.map((session) => (
+                        <li
+                          key={session.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-black/5 dark:border-white/10 px-3 py-2"
+                        >
+                          <div className="min-w-0">
+                            <p className={`text-sm font-medium truncate ${textHeading}`}>
+                              {session.label || 'Web browser'}
+                              {session.current ? ' · This device' : ''}
+                            </p>
+                            <p className={`text-[11px] ${textMuted}`}>
+                              Last active {session.lastSeenAt ? new Date(session.lastSeenAt).toLocaleString() : '—'}
+                            </p>
+                          </div>
+                          {!session.current ? (
+                            <button
+                              type="button"
+                              disabled={sessionsBusy}
+                              onClick={() => void handleRevokeSession(session.id)}
+                              className="text-xs font-medium text-[#EF4444] disabled:opacity-40"
+                            >
+                              Sign out
+                            </button>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-5 sm:px-6 py-4">

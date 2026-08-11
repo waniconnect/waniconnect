@@ -1,5 +1,5 @@
-import { Controller, Post, Body, UseGuards, Req, BadRequestException } from '@nestjs/common';
-import type { Request } from 'express';
+import { Controller, Post, Get, Body, UseGuards, Req, Res, Param, BadRequestException } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { RolesGuard } from './roles.guard';
@@ -11,6 +11,14 @@ import { SendPublicOtpDto, VerifyPublicOtpDto } from './dto/public-otp.dto';
 import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 import { AllowDesktop } from '../security/allow-desktop.decorator';
+import {
+  ACCESS_TOKEN_COOKIE_NAME,
+  clearAuthCookies,
+  setCsrfCookie,
+  shouldIssueAuthCookie,
+} from './auth-cookie';
+import { sessionMetaFromRequest } from './session-meta';
+import type { AuthenticatedUser } from './jwt.strategy';
 
 class LoginDto {
   @IsString()
@@ -139,23 +147,23 @@ export class AuthController {
   @AllowDesktop()
   @Post('signup/self')
   @Throttle({ default: { limit: 60, ttl: 60 * 60 * 1000 } })
-  signupSelf(@Body() body: SignupSelfDto) {
-    return this.authService.signupSelf(body);
+  signupSelf(@Body() body: SignupSelfDto, @Req() req: Request) {
+    return this.authService.signupSelf(body, { meta: sessionMetaFromRequest(req) });
   }
 
   // POST /auth/signup/creator — public, creates CREATOR user (OTP proofs required)
   @AllowDesktop()
   @Post('signup/creator')
   @Throttle({ default: { limit: 60, ttl: 60 * 60 * 1000 } })
-  signupCreator(@Body() body: SignupCreatorDto) {
-    return this.authService.signupCreator(body);
+  signupCreator(@Body() body: SignupCreatorDto, @Req() req: Request) {
+    return this.authService.signupCreator(body, sessionMetaFromRequest(req));
   }
 
   // POST /auth/login — public
   @Post('login')
   @Throttle({ default: { limit: 20, ttl: 15 * 60 * 1000 } })
-  login(@Body() body: LoginDto) {
-    return this.authService.login(body);
+  login(@Body() body: LoginDto, @Req() req: Request) {
+    return this.authService.login(body, sessionMetaFromRequest(req));
   }
 
   // POST /auth/login/whatsapp/send — public consumer login OTP
@@ -168,8 +176,8 @@ export class AuthController {
   // POST /auth/login/whatsapp/verify — verifies OTP and returns a login session
   @Post('login/whatsapp/verify')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  verifyWhatsAppLoginOtp(@Body() body: WhatsAppLoginVerifyDto) {
-    return this.authService.verifyWhatsAppLoginOtp(body);
+  verifyWhatsAppLoginOtp(@Body() body: WhatsAppLoginVerifyDto, @Req() req: Request) {
+    return this.authService.verifyWhatsAppLoginOtp(body, sessionMetaFromRequest(req));
   }
 
   // POST /auth/login/email/send — public consumer login OTP
@@ -182,32 +190,95 @@ export class AuthController {
   // POST /auth/login/email/verify — verifies OTP and returns a login session
   @Post('login/email/verify')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  verifyEmailLoginOtp(@Body() body: EmailLoginVerifyDto) {
-    return this.authService.verifyEmailLoginOtp(body);
+  verifyEmailLoginOtp(@Body() body: EmailLoginVerifyDto, @Req() req: Request) {
+    return this.authService.verifyEmailLoginOtp(body, sessionMetaFromRequest(req));
   }
 
   // POST /auth/admin/login — public, but only accepts ADMIN credentials
   @AllowDesktop()
   @Post('admin/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  adminLogin(@Body() body: LoginDto) {
-    return this.authService.adminLogin(body);
+  adminLogin(@Body() body: LoginDto, @Req() req: Request) {
+    return this.authService.adminLogin(body, sessionMetaFromRequest(req));
   }
 
   // POST /auth/staff/login — public, but only accepts STAFF credentials
   @AllowDesktop()
   @Post('staff/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  staffLogin(@Body() body: LoginDto) {
-    return this.authService.staffLogin(body);
+  staffLogin(@Body() body: LoginDto, @Req() req: Request) {
+    return this.authService.staffLogin(body, sessionMetaFromRequest(req));
   }
 
   // POST /auth/community/login — public, but only accepts COMMUNITY_MANAGER credentials
   @AllowDesktop()
   @Post('community/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  communityManagerLogin(@Body() body: LoginDto) {
-    return this.authService.communityManagerLogin(body);
+  communityManagerLogin(@Body() body: LoginDto, @Req() req: Request) {
+    return this.authService.communityManagerLogin(body, sessionMetaFromRequest(req));
+  }
+
+  // POST /auth/logout — revoke current device session + clear cookies
+  @AllowDesktop()
+  @Post('logout')
+  @Throttle({ default: { limit: 30, ttl: 15 * 60 * 1000 } })
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    await this.authService.logoutCurrentSession(req);
+    clearAuthCookies(res);
+    return { ok: true };
+  }
+
+  // GET /auth/sessions — list active devices for the current user
+  @AllowDesktop()
+  @UseGuards(JwtAuthGuard)
+  @Get('sessions')
+  @Throttle({ default: { limit: 60, ttl: 15 * 60 * 1000 } })
+  listSessions(@Req() req: Request) {
+    const user = req.user as AuthenticatedUser;
+    return this.authService.listSessions(user.userId, user.sessionId);
+  }
+
+  // DELETE /auth/sessions/others — revoke every device except this one
+  @AllowDesktop()
+  @UseGuards(JwtAuthGuard)
+  @Post('sessions/revoke-others')
+  @Throttle({ default: { limit: 20, ttl: 15 * 60 * 1000 } })
+  revokeOtherSessions(@Req() req: Request) {
+    const user = req.user as AuthenticatedUser;
+    return this.authService.revokeOtherSessions(user.userId, user.sessionId);
+  }
+
+  // DELETE /auth/sessions/:id — revoke one device
+  @AllowDesktop()
+  @UseGuards(JwtAuthGuard)
+  @Post('sessions/:id/revoke')
+  @Throttle({ default: { limit: 30, ttl: 15 * 60 * 1000 } })
+  revokeSession(@Req() req: Request, @Param('id') sessionId: string) {
+    const user = req.user as AuthenticatedUser;
+    return this.authService.revokeSession(user.userId, sessionId);
+  }
+
+  // POST /auth/refresh — rotate access (+ refresh) from HttpOnly refresh cookie
+  @AllowDesktop()
+  @Post('refresh')
+  @Throttle({ default: { limit: 60, ttl: 15 * 60 * 1000 } })
+  refresh(@Req() req: Request) {
+    return this.authService.refreshSession(req);
+  }
+
+  // GET /auth/csrf — mint/refresh readable CSRF cookie when access cookie is present
+  @AllowDesktop()
+  @Get('csrf')
+  @Throttle({ default: { limit: 60, ttl: 15 * 60 * 1000 } })
+  issueCsrf(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    if (!shouldIssueAuthCookie()) {
+      return { ok: true, csrf: null };
+    }
+    if (!req.cookies?.[ACCESS_TOKEN_COOKIE_NAME]) {
+      return { ok: true, csrf: null };
+    }
+    const csrf = setCsrfCookie(res);
+    return { ok: true, csrf };
   }
 
   // POST /auth/otp/send — public pre-signup only (EMAIL_VERIFY / PHONE_VERIFY)

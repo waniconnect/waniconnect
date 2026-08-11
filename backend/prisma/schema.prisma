@@ -357,10 +357,31 @@ model User {
   communityAssignments    CommunityReferralAssignment[] @relation("AssignmentAssignee")
   communityAuditLogs      CommunityCrmAuditLog[] @relation("CommunityAuditActor")
   searchFilterPresets SearchFilterPreset[]
+  authSessions        AuthSession[]
 
   @@index([referredByManagerId])
   @@index([crmStatus])
   @@map("users")
+}
+
+/// Per-device login session (Phase 7). Revoking a row logs out one device without bumping User.tokenVersion.
+model AuthSession {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the current refresh token (raw token never stored).
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ipAddress        String?
+  label            String?
+  createdAt        DateTime  @default(now())
+  lastSeenAt       DateTime  @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+
+  @@index([userId, revokedAt])
+  @@index([userId, lastSeenAt])
+  @@map("auth_sessions")
 }
 
 model SearchFilterPreset {

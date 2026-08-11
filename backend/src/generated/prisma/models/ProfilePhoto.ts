@@ -39,6 +39,10 @@ export type ProfilePhotoMinAggregateOutputType = {
   profileId: string | null
   storageKey: string | null
   url: string | null
+  cardUrl: string | null
+  cardStorageKey: string | null
+  thumbUrl: string | null
+  thumbStorageKey: string | null
   caption: string | null
   sortOrder: number | null
   isPrimary: boolean | null
@@ -52,6 +56,10 @@ export type ProfilePhotoMaxAggregateOutputType = {
   profileId: string | null
   storageKey: string | null
   url: string | null
+  cardUrl: string | null
+  cardStorageKey: string | null
+  thumbUrl: string | null
+  thumbStorageKey: string | null
   caption: string | null
   sortOrder: number | null
   isPrimary: boolean | null
@@ -65,6 +73,10 @@ export type ProfilePhotoCountAggregateOutputType = {
   profileId: number
   storageKey: number
   url: number
+  cardUrl: number
+  cardStorageKey: number
+  thumbUrl: number
+  thumbStorageKey: number
   caption: number
   sortOrder: number
   isPrimary: number
@@ -88,6 +100,10 @@ export type ProfilePhotoMinAggregateInputType = {
   profileId?: true
   storageKey?: true
   url?: true
+  cardUrl?: true
+  cardStorageKey?: true
+  thumbUrl?: true
+  thumbStorageKey?: true
   caption?: true
   sortOrder?: true
   isPrimary?: true
@@ -101,6 +117,10 @@ export type ProfilePhotoMaxAggregateInputType = {
   profileId?: true
   storageKey?: true
   url?: true
+  cardUrl?: true
+  cardStorageKey?: true
+  thumbUrl?: true
+  thumbStorageKey?: true
   caption?: true
   sortOrder?: true
   isPrimary?: true
@@ -114,6 +134,10 @@ export type ProfilePhotoCountAggregateInputType = {
   profileId?: true
   storageKey?: true
   url?: true
+  cardUrl?: true
+  cardStorageKey?: true
+  thumbUrl?: true
+  thumbStorageKey?: true
   caption?: true
   sortOrder?: true
   isPrimary?: true
@@ -214,6 +238,10 @@ export type ProfilePhotoGroupByOutputType = {
   profileId: string
   storageKey: string | null
   url: string | null
+  cardUrl: string | null
+  cardStorageKey: string | null
+  thumbUrl: string | null
+  thumbStorageKey: string | null
   caption: string | null
   sortOrder: number
   isPrimary: boolean
@@ -250,6 +278,10 @@ export type ProfilePhotoWhereInput = {
   profileId?: Prisma.StringFilter<"ProfilePhoto"> | string
   storageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   url?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  cardUrl?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  cardStorageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  thumbUrl?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  thumbStorageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   caption?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   sortOrder?: Prisma.IntFilter<"ProfilePhoto"> | number
   isPrimary?: Prisma.BoolFilter<"ProfilePhoto"> | boolean
@@ -264,6 +296,10 @@ export type ProfilePhotoOrderByWithRelationInput = {
   profileId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrderInput | Prisma.SortOrder
+  cardUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  cardStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  thumbUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  thumbStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   caption?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -281,6 +317,10 @@ export type ProfilePhotoWhereUniqueInput = Prisma.AtLeast<{
   profileId?: Prisma.StringFilter<"ProfilePhoto"> | string
   storageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   url?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  cardUrl?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  cardStorageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  thumbUrl?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  thumbStorageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   caption?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   sortOrder?: Prisma.IntFilter<"ProfilePhoto"> | number
   isPrimary?: Prisma.BoolFilter<"ProfilePhoto"> | boolean
@@ -295,6 +335,10 @@ export type ProfilePhotoOrderByWithAggregationInput = {
   profileId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrderInput | Prisma.SortOrder
+  cardUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  cardStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  thumbUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  thumbStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   caption?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -316,6 +360,10 @@ export type ProfilePhotoScalarWhereWithAggregatesInput = {
   profileId?: Prisma.StringWithAggregatesFilter<"ProfilePhoto"> | string
   storageKey?: Prisma.StringNullableWithAggregatesFilter<"ProfilePhoto"> | string | null
   url?: Prisma.StringNullableWithAggregatesFilter<"ProfilePhoto"> | string | null
+  cardUrl?: Prisma.StringNullableWithAggregatesFilter<"ProfilePhoto"> | string | null
+  cardStorageKey?: Prisma.StringNullableWithAggregatesFilter<"ProfilePhoto"> | string | null
+  thumbUrl?: Prisma.StringNullableWithAggregatesFilter<"ProfilePhoto"> | string | null
+  thumbStorageKey?: Prisma.StringNullableWithAggregatesFilter<"ProfilePhoto"> | string | null
   caption?: Prisma.StringNullableWithAggregatesFilter<"ProfilePhoto"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"ProfilePhoto"> | number
   isPrimary?: Prisma.BoolWithAggregatesFilter<"ProfilePhoto"> | boolean
@@ -328,6 +376,10 @@ export type ProfilePhotoCreateInput = {
   id?: string
   storageKey?: string | null
   url?: string | null
+  cardUrl?: string | null
+  cardStorageKey?: string | null
+  thumbUrl?: string | null
+  thumbStorageKey?: string | null
   caption?: string | null
   sortOrder?: number
   isPrimary?: boolean
@@ -342,6 +394,10 @@ export type ProfilePhotoUncheckedCreateInput = {
   profileId: string
   storageKey?: string | null
   url?: string | null
+  cardUrl?: string | null
+  cardStorageKey?: string | null
+  thumbUrl?: string | null
+  thumbStorageKey?: string | null
   caption?: string | null
   sortOrder?: number
   isPrimary?: boolean
@@ -354,6 +410,10 @@ export type ProfilePhotoUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -368,6 +428,10 @@ export type ProfilePhotoUncheckedUpdateInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -381,6 +445,10 @@ export type ProfilePhotoCreateManyInput = {
   profileId: string
   storageKey?: string | null
   url?: string | null
+  cardUrl?: string | null
+  cardStorageKey?: string | null
+  thumbUrl?: string | null
+  thumbStorageKey?: string | null
   caption?: string | null
   sortOrder?: number
   isPrimary?: boolean
@@ -393,6 +461,10 @@ export type ProfilePhotoUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -406,6 +478,10 @@ export type ProfilePhotoUncheckedUpdateManyInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -429,6 +505,10 @@ export type ProfilePhotoCountOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   url?: Prisma.SortOrder
+  cardUrl?: Prisma.SortOrder
+  cardStorageKey?: Prisma.SortOrder
+  thumbUrl?: Prisma.SortOrder
+  thumbStorageKey?: Prisma.SortOrder
   caption?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -446,6 +526,10 @@ export type ProfilePhotoMaxOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   url?: Prisma.SortOrder
+  cardUrl?: Prisma.SortOrder
+  cardStorageKey?: Prisma.SortOrder
+  thumbUrl?: Prisma.SortOrder
+  thumbStorageKey?: Prisma.SortOrder
   caption?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -459,6 +543,10 @@ export type ProfilePhotoMinOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   url?: Prisma.SortOrder
+  cardUrl?: Prisma.SortOrder
+  cardStorageKey?: Prisma.SortOrder
+  thumbUrl?: Prisma.SortOrder
+  thumbStorageKey?: Prisma.SortOrder
   caption?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   isPrimary?: Prisma.SortOrder
@@ -517,6 +605,10 @@ export type ProfilePhotoCreateWithoutProfileInput = {
   id?: string
   storageKey?: string | null
   url?: string | null
+  cardUrl?: string | null
+  cardStorageKey?: string | null
+  thumbUrl?: string | null
+  thumbStorageKey?: string | null
   caption?: string | null
   sortOrder?: number
   isPrimary?: boolean
@@ -529,6 +621,10 @@ export type ProfilePhotoUncheckedCreateWithoutProfileInput = {
   id?: string
   storageKey?: string | null
   url?: string | null
+  cardUrl?: string | null
+  cardStorageKey?: string | null
+  thumbUrl?: string | null
+  thumbStorageKey?: string | null
   caption?: string | null
   sortOrder?: number
   isPrimary?: boolean
@@ -571,6 +667,10 @@ export type ProfilePhotoScalarWhereInput = {
   profileId?: Prisma.StringFilter<"ProfilePhoto"> | string
   storageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   url?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  cardUrl?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  cardStorageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  thumbUrl?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
+  thumbStorageKey?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   caption?: Prisma.StringNullableFilter<"ProfilePhoto"> | string | null
   sortOrder?: Prisma.IntFilter<"ProfilePhoto"> | number
   isPrimary?: Prisma.BoolFilter<"ProfilePhoto"> | boolean
@@ -583,6 +683,10 @@ export type ProfilePhotoCreateManyProfileInput = {
   id?: string
   storageKey?: string | null
   url?: string | null
+  cardUrl?: string | null
+  cardStorageKey?: string | null
+  thumbUrl?: string | null
+  thumbStorageKey?: string | null
   caption?: string | null
   sortOrder?: number
   isPrimary?: boolean
@@ -595,6 +699,10 @@ export type ProfilePhotoUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -607,6 +715,10 @@ export type ProfilePhotoUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -619,6 +731,10 @@ export type ProfilePhotoUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -634,6 +750,10 @@ export type ProfilePhotoSelect<ExtArgs extends runtime.Types.Extensions.Internal
   profileId?: boolean
   storageKey?: boolean
   url?: boolean
+  cardUrl?: boolean
+  cardStorageKey?: boolean
+  thumbUrl?: boolean
+  thumbStorageKey?: boolean
   caption?: boolean
   sortOrder?: boolean
   isPrimary?: boolean
@@ -648,6 +768,10 @@ export type ProfilePhotoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   profileId?: boolean
   storageKey?: boolean
   url?: boolean
+  cardUrl?: boolean
+  cardStorageKey?: boolean
+  thumbUrl?: boolean
+  thumbStorageKey?: boolean
   caption?: boolean
   sortOrder?: boolean
   isPrimary?: boolean
@@ -662,6 +786,10 @@ export type ProfilePhotoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   profileId?: boolean
   storageKey?: boolean
   url?: boolean
+  cardUrl?: boolean
+  cardStorageKey?: boolean
+  thumbUrl?: boolean
+  thumbStorageKey?: boolean
   caption?: boolean
   sortOrder?: boolean
   isPrimary?: boolean
@@ -676,6 +804,10 @@ export type ProfilePhotoSelectScalar = {
   profileId?: boolean
   storageKey?: boolean
   url?: boolean
+  cardUrl?: boolean
+  cardStorageKey?: boolean
+  thumbUrl?: boolean
+  thumbStorageKey?: boolean
   caption?: boolean
   sortOrder?: boolean
   isPrimary?: boolean
@@ -684,7 +816,7 @@ export type ProfilePhotoSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfilePhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "storageKey" | "url" | "caption" | "sortOrder" | "isPrimary" | "watermarkRequired" | "createdAt" | "updatedAt", ExtArgs["result"]["profilePhoto"]>
+export type ProfilePhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "storageKey" | "url" | "cardUrl" | "cardStorageKey" | "thumbUrl" | "thumbStorageKey" | "caption" | "sortOrder" | "isPrimary" | "watermarkRequired" | "createdAt" | "updatedAt", ExtArgs["result"]["profilePhoto"]>
 export type ProfilePhotoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -705,6 +837,16 @@ export type $ProfilePhotoPayload<ExtArgs extends runtime.Types.Extensions.Intern
     profileId: string
     storageKey: string | null
     url: string | null
+    /**
+     * Resized ~640w WebP/JPEG for Discover/Home cards (optional; filled async).
+     */
+    cardUrl: string | null
+    cardStorageKey: string | null
+    /**
+     * Resized ~240w for avatars / dense lists.
+     */
+    thumbUrl: string | null
+    thumbStorageKey: string | null
     caption: string | null
     sortOrder: number
     isPrimary: boolean
@@ -1139,6 +1281,10 @@ export interface ProfilePhotoFieldRefs {
   readonly profileId: Prisma.FieldRef<"ProfilePhoto", 'String'>
   readonly storageKey: Prisma.FieldRef<"ProfilePhoto", 'String'>
   readonly url: Prisma.FieldRef<"ProfilePhoto", 'String'>
+  readonly cardUrl: Prisma.FieldRef<"ProfilePhoto", 'String'>
+  readonly cardStorageKey: Prisma.FieldRef<"ProfilePhoto", 'String'>
+  readonly thumbUrl: Prisma.FieldRef<"ProfilePhoto", 'String'>
+  readonly thumbStorageKey: Prisma.FieldRef<"ProfilePhoto", 'String'>
   readonly caption: Prisma.FieldRef<"ProfilePhoto", 'String'>
   readonly sortOrder: Prisma.FieldRef<"ProfilePhoto", 'Int'>
   readonly isPrimary: Prisma.FieldRef<"ProfilePhoto", 'Boolean'>

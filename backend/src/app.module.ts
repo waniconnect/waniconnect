@@ -4,6 +4,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
 import { AuthCookieInterceptor } from './auth/auth-cookie.interceptor';
+import { CsrfGuard } from './auth/csrf.guard';
 import { InviteModule } from './invite/invite.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfileModule } from './profile/profile.module';
@@ -76,6 +77,10 @@ import { MobileDeviceGuard } from './security/mobile-device.guard';
 		{
 			provide: APP_GUARD,
 			useClass: MobileDeviceGuard,
+		},
+		{
+			provide: APP_GUARD,
+			useClass: CsrfGuard,
 		},
 		{
 			provide: APP_INTERCEPTOR,

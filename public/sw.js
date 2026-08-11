@@ -14,7 +14,7 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Keep in sync with src/config/swUrl.js (SW_CACHE_VERSION). */
-const CACHE_VERSION = '2026-08-09-v8';
+const CACHE_VERSION = '2026-08-11-v9';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
@@ -191,10 +191,31 @@ function dedupeMessageRows(rows) {
   return out.reverse();
 }
 
+async function readCsrfTokenForSw() {
+  try {
+    if (self.cookieStore && typeof self.cookieStore.get === 'function') {
+      const entry = await self.cookieStore.get('wani_csrf');
+      if (entry?.value) return String(entry.value);
+    }
+  } catch {
+    /* Cookie Store API unavailable */
+  }
+  try {
+    const res = await fetch(`${self.location.origin}/api/auth/csrf`, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { [WANI_CLIENT_HEADER]: WANI_CLIENT_VALUE },
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => ({}));
+    return data?.csrf ? String(data.csrf) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function sendChatReplyFromNotification({ conversationId, toProfileId, text }) {
-  const session = await readPushAuthSession();
-  const token = session?.token;
-  if (!token || !toProfileId || !text) {
+  if (!toProfileId || !text) {
     throw new Error('missing reply session');
   }
 
@@ -202,12 +223,17 @@ async function sendChatReplyFromNotification({ conversationId, toProfileId, text
   form.append('toProfileId', toProfileId);
   form.append('content', text);
 
+  const headers = {
+    [WANI_CLIENT_HEADER]: WANI_CLIENT_VALUE,
+  };
+  const csrf = await readCsrfTokenForSw();
+  if (csrf) {
+    headers['X-CSRF-Token'] = csrf;
+  }
+
   const res = await fetch(`${self.location.origin}/api/chat/messages`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      [WANI_CLIENT_HEADER]: WANI_CLIENT_VALUE,
-    },
+    headers,
     body: form,
     credentials: 'same-origin',
   });

@@ -7,6 +7,8 @@ import { JwtService } from '@nestjs/jwt';
 import { assertMobileCandidateTransport } from '../security/mobile-device.transport';
 import { Server, Socket } from 'socket.io';
 import { PrismaService } from '../prisma/prisma.service';
+import { extractSocketAccessToken } from '../auth/socket-auth';
+import { AuthSessionService } from '../auth/auth-session.service';
 
 function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/$/, '');
@@ -73,12 +75,29 @@ export class NotificationsGateway implements OnGatewayConnection {
   constructor(
     private readonly jwtService: JwtService,
     private readonly prisma: PrismaService,
+    private readonly authSessions: AuthSessionService,
   ) {}
 
   async handleConnection(client: Socket) {
     try {
-      const token = client.handshake.auth?.token;
+      const token = extractSocketAccessToken(client);
+      if (!token) {
+        client.disconnect();
+        return;
+      }
       const payload = this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
+      if (payload?.typ === 'refresh') {
+        client.disconnect();
+        return;
+      }
+      if (payload?.sid) {
+        try {
+          await this.authSessions.assertSessionActive(String(payload.sid), String(payload.sub));
+        } catch {
+          client.disconnect();
+          return;
+        }
+      }
 
       const deviceBlock = assertMobileCandidateTransport({
         userAgent: client.handshake.headers['user-agent'],

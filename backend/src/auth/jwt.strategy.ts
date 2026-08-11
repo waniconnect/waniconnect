@@ -8,17 +8,23 @@ import {
   ACCESS_TOKEN_COOKIE_NAME,
   shouldAcceptAuthCookie,
 } from './auth-cookie';
+import { AuthSessionService } from './auth-session.service';
 
 export interface JwtPayload {
   sub: string;   // userId
   role: Role;
   /** Session stamp — must match User.tokenVersion */
   tv?: number;
+  /** Refresh tokens must never authenticate API requests */
+  typ?: string;
+  /** Phase 7 per-device session id */
+  sid?: string;
 }
 
 export interface AuthenticatedUser {
   userId: string;
   role: Role;
+  sessionId?: string;
 }
 
 function extractJwtFromCookie(req: Request): string | null {
@@ -29,14 +35,17 @@ function extractJwtFromCookie(req: Request): string | null {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly authSessions: AuthSessionService,
+  ) {
     const secret = process.env.JWT_SECRET;
     if (!secret) {
       throw new Error('JWT_SECRET is not configured');
     }
 
     super({
-      // Phase 1 dual: Bearer still preferred when both are present (FE unchanged).
+      // Bearer preferred when both present; cookie used by Phase 2+ browser HTTP.
       jwtFromRequest: ExtractJwt.fromExtractors([
         ExtractJwt.fromAuthHeaderAsBearerToken(),
         extractJwtFromCookie,
@@ -47,6 +56,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
+    if (payload?.typ === 'refresh') {
+      throw new UnauthorizedException('Session invalid. Please sign in again.');
+    }
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
       select: {
@@ -67,6 +79,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Session expired. Please sign in again.');
     }
 
-    return { userId: user.id, role: user.role as Role };
+    if (payload.sid) {
+      await this.authSessions.assertSessionActive(payload.sid, user.id);
+    }
+
+    return {
+      userId: user.id,
+      role: user.role as Role,
+      sessionId: payload.sid,
+    };
   }
 }
