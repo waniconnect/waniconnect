@@ -1926,8 +1926,12 @@ export function EditProfileScreen() {
         // Revoke the old blob URL to free memory
         if (photo.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(photo.previewUrl);
         result.push({ ...photo, file: null, previewUrl: null, url: publicUrl, storageKey });
-      } catch {
-        throw new Error(`Failed to upload photo "${photo.name}". Please try again.`);
+      } catch (err) {
+        const serverMsg = err?.response?.data?.message;
+        const detail = Array.isArray(serverMsg)
+          ? serverMsg.join(' ')
+          : (typeof serverMsg === 'string' ? serverMsg : err?.message);
+        throw new Error(detail || `Failed to upload photo "${photo.name}". Please try again.`);
       }
     }
     return result;
@@ -2210,7 +2214,11 @@ export function EditProfileScreen() {
       setFormDirty(false);
       setTimeout(() => setSavedStep(null), 2500);
     } catch (err) {
-      setSaveError(err?.response?.data?.message || 'Save failed. Please try again.');
+      const serverMsg = err?.response?.data?.message;
+      const detail = Array.isArray(serverMsg)
+        ? serverMsg.join(' ')
+        : (typeof serverMsg === 'string' ? serverMsg : err?.message);
+      setSaveError(detail || 'Save failed. Please try again.');
     } finally {
       setSaving(false);
     }

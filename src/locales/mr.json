@@ -1348,9 +1348,6 @@
       "tooLongError": "Keep it under {{max}} characters.",
       "suggestionsLabel": "Try a starter"
     },
-    "coach": {
-      "title": "Profile coach"
-    },
     "photoTips": {
       "title": "Photo tips",
       "loading": "Loading photo tips…",

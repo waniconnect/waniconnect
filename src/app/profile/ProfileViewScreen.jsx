@@ -15,7 +15,6 @@ import { navigateBack, navigateDrillIn } from '../common/navigateAppTab';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { useAuthContext } from '../../context/AuthContext';
 import { getProfile, getMyProfile, generateAboutMe } from '../../services/profileService';
-import { ProfileCoachPanel } from './ProfileCoachPanel';
 import { getProfileInteractionStatus, setProfileInteraction } from '../../services/interactionsService';
 import { useInteractionsChanged } from '../../hooks/useInteractionsChanged';
 import { reportProfile } from '../../services/reportsService';
@@ -1831,11 +1830,6 @@ export function ProfileViewScreen() {
               <ProfileTrustCallout variant='info' title={t('profileView.ownPreview')}>
                 {t('profileView.ownPreviewHint')}
               </ProfileTrustCallout>
-              <ProfileCoachPanel
-                profileId={profile?.id}
-                enabled={Boolean(isOwnProfile && profile?.id)}
-                onNavigateEdit={(path) => navigateDrillIn(navigate, path, { fromPath: location.pathname })}
-              />
             </div>
           )}
           </div>
@@ -1976,14 +1970,6 @@ export function ProfileViewScreen() {
                     <ProfileTrustCallout flush variant='info' title={t('profileView.ownPreview')}>
                       {t('profileView.ownPreviewHint')}
                     </ProfileTrustCallout>
-                  ) : null}
-                  {isOwnProfile && profile?.id ? (
-                    <ProfileCoachPanel
-                      flush
-                      profileId={profile.id}
-                      enabled
-                      onNavigateEdit={(path) => navigateDrillIn(navigate, path, { fromPath: location.pathname })}
-                    />
                   ) : null}
                 </div>
               ) : null}

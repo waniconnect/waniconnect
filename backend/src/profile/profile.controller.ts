@@ -79,17 +79,6 @@ export class ProfileController {
     return this.profileService.generateAboutMe(id, req.user);
   }
 
-  /** Profile completeness coach tips. */
-  @Post(':id/coach')
-  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
-  generateCoach(
-    @Param('id') id: string,
-    @Request() req: { user: AuthenticatedUser },
-  ) {
-    return this.profileService.generateProfileCoach(id, req.user);
-  }
-
   /** Photo tips for the photos step. */
   @Post(':id/photo-tips')
   @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })

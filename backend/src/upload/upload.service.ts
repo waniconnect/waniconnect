@@ -261,12 +261,43 @@ export class UploadService {
 	}
 
 	private async getObjectBuffer(key: string): Promise<Buffer> {
-		const res = await this.s3.send(
-			new GetObjectCommand({ Bucket: this.bucket, Key: key }),
-		);
-		const bytes = await res.Body?.transformToByteArray();
-		if (!bytes) throw new BadRequestException('Empty image object');
-		return Buffer.from(bytes);
+		try {
+			const res = await this.s3.send(
+				new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+			);
+			const bytes = await res.Body?.transformToByteArray();
+			if (!bytes) throw new BadRequestException('Empty image object');
+			return Buffer.from(bytes);
+		} catch (err) {
+			// Media IAM is PutObject-only in prod; CloudFront/OAI still serves publicly.
+			const buf = await this.fetchPublicObjectBuffer(key);
+			if (buf) return buf;
+			this.logger.warn(
+				`S3 read failed for ${key}: ${(err as Error)?.name || ''} ${(err as Error)?.message || err}`,
+			);
+			throw new BadRequestException('Uploaded photo not found. Please try again.');
+		}
+	}
+
+	/** Read via public CDN when direct S3 GetObject is denied by IAM. */
+	private async fetchPublicObjectBuffer(key: string): Promise<Buffer | null> {
+		const base = String(this.publicBaseUrl || '').replace(/\/$/, '');
+		if (!base || !key) return null;
+		const url = `${base}/${key}`;
+		const delays = [0, 400, 900];
+		for (const waitMs of delays) {
+			if (waitMs) await new Promise((r) => setTimeout(r, waitMs));
+			try {
+				const res = await fetch(url, { method: 'GET' });
+				if (!res.ok) continue;
+				const bytes = await res.arrayBuffer();
+				if (!bytes.byteLength) continue;
+				return Buffer.from(bytes);
+			} catch {
+				/* retry */
+			}
+		}
+		return null;
 	}
 
 	private keyFromPublicUrl(url?: string | null): string | null {

@@ -32,14 +32,6 @@ export type AssistProfileFacts = {
   hasPartnerPrefs?: boolean;
 };
 
-export type CoachTip = {
-  id: string;
-  title: string;
-  detail: string;
-  step?: number;
-  tab?: string;
-};
-
 @Injectable()
 export class ProfileAssistAiService {
   private readonly logger = new Logger(ProfileAssistAiService.name);
@@ -83,51 +75,6 @@ export class ProfileAssistAiService {
       }
     }
     return { suggestions: templates, source: 'template' };
-  }
-
-  async generateProfileCoach(
-    facts: AssistProfileFacts,
-  ): Promise<{ summary: string; tips: CoachTip[]; source: 'ai' | 'template' }> {
-    const tips = this.coachTemplates(facts);
-    const summary = this.coachSummary(facts, tips);
-    if (!tips.length) {
-      return {
-        summary: 'Your profile looks solid — keep photos and About Me fresh.',
-        tips: [],
-        source: 'template',
-      };
-    }
-    if (this.isConfigured()) {
-      try {
-        const tipLines = tips
-          .map((t) => `- ${t.id}: ${t.title} — ${t.detail}`)
-          .join('\n');
-        const ai = await this.askGeminiJson(
-          [
-            'You coach matrimony profile completeness for WaniConnect.',
-            'Return ONLY JSON: {"summary":"...","tips":[{"id":"...","title":"...","detail":"..."}]}',
-            'Keep summary ≤ 120 chars. Keep each tip title ≤ 40 chars and detail ≤ 100 chars.',
-            'Only improve wording of the tip ids listed — do not invent new tip ids or sections.',
-            'Warm, practical, never scolding. No emojis.',
-            '',
-            `Profile: ${this.factsLine(facts)}`,
-            `Gaps to coach:\n${tipLines}`,
-          ].join('\n'),
-          1536,
-        );
-        const merged = this.mergeCoachTips(tips, ai);
-        if (merged.length) {
-          return {
-            summary: String(ai?.summary || summary).trim().slice(0, 160) || summary,
-            tips: merged,
-            source: 'ai',
-          };
-        }
-      } catch (err) {
-        this.logger.warn(`Profile coach AI failed: ${(err as Error)?.message || err}`);
-      }
-    }
-    return { summary, tips, source: 'template' };
   }
 
   async generatePhotoTips(
@@ -213,101 +160,6 @@ export class ProfileAssistAiService {
     return this.uniqueTrim(out).slice(0, 3);
   }
 
-  private coachTemplates(facts: AssistProfileFacts): CoachTip[] {
-    const tips: CoachTip[] = [];
-    const photos = Number(facts.photoCount || 0);
-    if (photos < 1) {
-      tips.push({
-        id: 'photos',
-        title: 'Add photos',
-        detail: 'Profiles with clear photos get far more interest. Start with one clear face photo.',
-        step: 2,
-        tab: 'photos',
-      });
-    } else if (photos < 3) {
-      tips.push({
-        id: 'photos',
-        title: 'Add more photos',
-        detail: 'Aim for 3–5: a clear face, a full-length, and one lifestyle shot.',
-        step: 2,
-        tab: 'photos',
-      });
-    }
-    if (!facts.hasAbout && !String(facts.about || '').trim()) {
-      tips.push({
-        id: 'about',
-        title: 'Write About Me',
-        detail: 'A short first-person intro helps families understand you beyond the biodata fields.',
-        step: 1,
-        tab: 'basic',
-      });
-    }
-    if (!facts.hasEducation) {
-      tips.push({
-        id: 'education',
-        title: 'Add education',
-        detail: 'Degree and college are among the first things families check.',
-        step: 3,
-        tab: 'education',
-      });
-    }
-    if (!facts.hasEmployment) {
-      tips.push({
-        id: 'career',
-        title: 'Add career details',
-        detail: 'Role and company (or business) make your profile feel complete and trustworthy.',
-        step: 3,
-        tab: 'career',
-      });
-    }
-    if (!facts.hasHobbies) {
-      tips.push({
-        id: 'hobbies',
-        title: 'Add interests',
-        detail: 'A few hobbies give others easy conversation starters.',
-        step: 2,
-        tab: 'lifestyle',
-      });
-    }
-    if (!facts.hasFamily) {
-      tips.push({
-        id: 'family',
-        title: 'Add family basics',
-        detail: 'Parents’ details help families feel comfortable starting a conversation.',
-        step: 4,
-        tab: 'family',
-      });
-    }
-    if (!facts.hasKundali) {
-      tips.push({
-        id: 'kundali',
-        title: 'Add birth details',
-        detail: 'Birth place and time unlock Kundali Milan with matches.',
-        step: 1,
-        tab: 'kundali',
-      });
-    }
-    if (!facts.hasPartnerPrefs) {
-      tips.push({
-        id: 'prefs',
-        title: 'Set partner preferences',
-        detail: 'Age, location, and education prefs improve match quality.',
-        step: 1,
-        tab: 'prefs',
-      });
-    }
-    return tips.slice(0, 4);
-  }
-
-  private coachSummary(facts: AssistProfileFacts, tips: CoachTip[]): string {
-    if (!tips.length) return 'Your profile looks solid — keep photos and About Me fresh.';
-    const first = String(facts.firstName || '').trim() || 'there';
-    if (tips.length === 1) {
-      return `${first}, one quick improvement will make your profile stronger.`;
-    }
-    return `${first}, ${tips.length} small updates will help your profile stand out.`;
-  }
-
   private photoTipTemplates(
     count: number,
     facts: AssistProfileFacts,
@@ -330,24 +182,6 @@ export class ProfileAssistAiService {
         'Add one full-length photo in modest attire — wedding-style studio sets work well as secondary photos.';
     }
     return { headline, tips };
-  }
-
-  private mergeCoachTips(base: CoachTip[], ai: any): CoachTip[] {
-    const byId = new Map<string, { title?: string; detail?: string }>();
-    for (const tip of Array.isArray(ai?.tips) ? ai.tips : []) {
-      const id = String(tip?.id || '').trim();
-      if (!id) continue;
-      byId.set(id, tip);
-    }
-    return base.map((tip) => {
-      const hit = byId.get(tip.id);
-      if (!hit) return tip;
-      return {
-        ...tip,
-        title: String(hit.title || tip.title).trim().slice(0, 48) || tip.title,
-        detail: String(hit.detail || tip.detail).trim().slice(0, 140) || tip.detail,
-      };
-    });
   }
 
   private factsLine(f: AssistProfileFacts): string {

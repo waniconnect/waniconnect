@@ -693,22 +693,6 @@ export class ProfileService {
 		);
 	}
 
-	/** Completeness coach tips for own / editable profile. */
-	async generateProfileCoach(id: string, actor: AuthenticatedUser) {
-		const profile = await this.prisma.profile.findUnique({
-			where: { id },
-			include: {
-				educations: { orderBy: { sortOrder: 'asc' }, take: 1 },
-				employments: { orderBy: { sortOrder: 'asc' }, take: 1 },
-				businesses: { orderBy: { sortOrder: 'asc' }, take: 1 },
-				_count: { select: { photos: true, siblings: true } },
-			},
-		});
-		if (!profile) throw new NotFoundException('Profile not found');
-		this.assertCanEdit(profile, actor);
-		return this.profileAssistAiService.generateProfileCoach(this.toAssistFacts(profile));
-	}
-
 	/** Photo tips for the photos step. */
 	async generatePhotoTips(id: string, actor: AuthenticatedUser) {
 		const profile = await this.prisma.profile.findUnique({
