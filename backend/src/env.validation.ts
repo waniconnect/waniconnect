@@ -64,6 +64,14 @@ export function validateEnv(): void {
 		process.exit(1);
 	}
 
+	if (jwtSecret.trim().length < 32) {
+		process.stderr.write(
+			'\nSTARTUP FAILED: JWT_SECRET must be at least 32 characters.\n' +
+			'Generate one with: openssl rand -base64 32\n\n',
+		);
+		process.exit(1);
+	}
+
 	// Prevent accidental key reuse: CHAT_ENCRYPTION_SECRET must differ from JWT_SECRET
 	if (process.env.CHAT_ENCRYPTION_SECRET === jwtSecret) {
 		process.stderr.write(
@@ -80,6 +88,34 @@ export function validateEnv(): void {
 			'Generate one with: openssl rand -base64 32\n\n',
 		);
 		process.exit(1);
+	}
+
+	const otpPepper = process.env.OTP_PEPPER?.trim();
+	if (process.env.NODE_ENV === 'production') {
+		if (!otpPepper) {
+			process.stderr.write(
+				'\nSTARTUP FAILED: OTP_PEPPER is required in production (do not reuse JWT_SECRET).\n' +
+				'Generate one with: openssl rand -base64 32\n\n',
+			);
+			process.exit(1);
+		}
+		if (otpPepper.length < 32) {
+			process.stderr.write(
+				'\nSTARTUP FAILED: OTP_PEPPER must be at least 32 characters.\n' +
+				'Generate one with: openssl rand -base64 32\n\n',
+			);
+			process.exit(1);
+		}
+		if (otpPepper === jwtSecret || otpPepper === chatSecret) {
+			process.stderr.write(
+				'\nSTARTUP FAILED: OTP_PEPPER must differ from JWT_SECRET and CHAT_ENCRYPTION_SECRET.\n\n',
+			);
+			process.exit(1);
+		}
+	} else if (otpPepper && (otpPepper === jwtSecret || otpPepper === chatSecret)) {
+		process.stderr.write(
+			'\nWARNING: OTP_PEPPER matches JWT_SECRET or CHAT_ENCRYPTION_SECRET. Use a distinct pepper.\n\n',
+		);
 	}
 
 	const previousChatSecret = process.env.CHAT_ENCRYPTION_SECRET_PREVIOUS?.trim();

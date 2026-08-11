@@ -4,6 +4,8 @@ import toast from 'react-hot-toast';
 import { ChevronDown, ChevronUp, Loader2, AlertCircle, User, Users } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { validateReferralSlug, referralSignup } from '../../services/communityService';
+import { sendPhoneOtp, verifyPhoneOtp } from '../../services/authService';
+import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectWithOtherInput,
 } from '../components/ui/select';
@@ -137,8 +139,22 @@ export function JoinForm() {
     about: '',
   });
 
+  const [phoneProof, setPhoneProof] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+
   const isSelf = profileFor === 'Self';
   const isCreatorFlow = profileFor && !isSelf;
+
+  const whatsappPhone = isCreatorFlow
+    ? { phone: creator.phone, countryCode: creator.phoneCountryCode }
+    : { phone: form.phone, countryCode: form.phoneCountryCode };
+
+  useEffect(() => {
+    setPhoneProof('');
+    setOtpCode('');
+  }, [profileFor, whatsappPhone.phone, whatsappPhone.countryCode]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -205,6 +221,7 @@ export function JoinForm() {
       else if (!isValidNationalPhone(form.phone, form.phoneCountryCode)) errs.phone = 'Enter a valid phone number';
       if (!form.email.trim()) errs.email = 'Email is required';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Enter a valid email';
+      if (!phoneProof) errs.phoneProof = 'Verify WhatsApp OTP before creating your account';
     } else {
       if (form.phone && !isValidNationalPhone(form.phone, form.phoneCountryCode)) errs.phone = 'Enter a valid phone number';
       if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Enter a valid email';
@@ -218,6 +235,7 @@ export function JoinForm() {
       if (!creator.email.trim()) errs.creator_email = 'Creator email is required';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(creator.email.trim())) errs.creator_email = 'Enter a valid email';
       if (!creator.relation) errs.creator_relation = 'Creator relation is required';
+      if (!phoneProof) errs.phoneProof = 'Verify creator WhatsApp OTP before creating your account';
 
       if (
         creator.email.trim().toLowerCase() &&
@@ -237,6 +255,51 @@ export function JoinForm() {
     }
 
     return errs;
+  };
+
+  const handleSendWhatsAppOtp = async () => {
+    const phone = sanitizePhone(whatsappPhone.phone);
+    const phoneCountryCode = whatsappPhone.countryCode || '91';
+    if (!isValidNationalPhone(phone, phoneCountryCode)) {
+      toast.error('Enter a valid WhatsApp number first');
+      return;
+    }
+    setOtpSending(true);
+    try {
+      const res = await sendPhoneOtp(phone, phoneCountryCode);
+      if (res?.devOtp) {
+        toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, { duration: 8000 });
+      } else {
+        toast.success('WhatsApp OTP sent.');
+      }
+    } catch (err) {
+      toast.error(formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.'));
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const handleVerifyWhatsAppOtp = async () => {
+    const phone = sanitizePhone(whatsappPhone.phone);
+    const phoneCountryCode = whatsappPhone.countryCode || '91';
+    if (!otpCode.trim()) {
+      toast.error('Enter the OTP from WhatsApp');
+      return;
+    }
+    setOtpVerifying(true);
+    try {
+      const res = await verifyPhoneOtp(phone, phoneCountryCode, otpCode.trim());
+      if (!res?.signupProof) {
+        throw new Error('Missing signup proof');
+      }
+      setPhoneProof(res.signupProof);
+      toast.success('WhatsApp number verified.');
+    } catch (err) {
+      const message = err?.response?.data?.message || 'WhatsApp OTP verification failed.';
+      toast.error(typeof message === 'string' ? message : 'WhatsApp OTP verification failed.');
+    } finally {
+      setOtpVerifying(false);
+    }
   };
 
   const onSubmit = async (e) => {
@@ -265,6 +328,10 @@ export function JoinForm() {
         email: form.email.trim().toLowerCase() || undefined,
       };
 
+      if (isSelf) {
+        payload.phoneProof = phoneProof;
+      }
+
       if (isCreatorFlow) {
         const creatorFullName = [creator.firstName, creator.lastName].map((p) => p.trim()).filter(Boolean).join(' ');
         payload.creatorFirstName = creator.firstName.trim();
@@ -273,6 +340,7 @@ export function JoinForm() {
         payload.creatorPhone = sanitizePhone(creator.phone);
         payload.creatorPhoneCountryCode = creator.phoneCountryCode;
         payload.creatorEmail = creator.email.trim().toLowerCase();
+        payload.creatorPhoneProof = phoneProof;
         if (creator.gender) payload.creatorGender = creator.gender;
         payload.creatorRelation = creator.relation;
       }
@@ -432,6 +500,44 @@ export function JoinForm() {
                   </FieldWrapper>
                 </div>
 
+                <div className="rounded-xl border border-[#E8DFD4] bg-[#FDF8F3] p-3 space-y-2">
+                  <p className="text-xs font-semibold text-[#6B1428]">
+                    Verify creator WhatsApp before signup
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSendWhatsAppOtp}
+                      disabled={otpSending || Boolean(phoneProof)}
+                      className="h-9 px-3 rounded-xl text-xs font-semibold bg-[#6B1428] text-white disabled:opacity-50"
+                    >
+                      {otpSending ? 'Sending…' : phoneProof ? 'Verified' : 'Send OTP'}
+                    </button>
+                    {!phoneProof && (
+                      <>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                          placeholder="6-digit code"
+                          className={`${inputCls} !h-9 max-w-[8rem]`}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleVerifyWhatsAppOtp}
+                          disabled={otpVerifying}
+                          className="h-9 px-3 rounded-xl text-xs font-semibold border border-[#6B1428] text-[#6B1428] disabled:opacity-50"
+                        >
+                          {otpVerifying ? 'Verifying…' : 'Verify'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {errors.phoneProof && <p className="text-xs text-red-500">{errors.phoneProof}</p>}
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <FieldWrapper label="Gender" error={errors.creator_gender}>
                     <Select value={creator.gender} onValueChange={(v) => updateCreatorField('gender', v)}>
@@ -568,6 +674,46 @@ export function JoinForm() {
                     />
                   </FieldWrapper>
                 </div>
+
+                {isSelf && (
+                  <div className="rounded-xl border border-[#E8DFD4] bg-[#FDF8F3] p-3 space-y-2">
+                    <p className="text-xs font-semibold text-[#6B1428]">
+                      Verify WhatsApp before signup
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleSendWhatsAppOtp}
+                        disabled={otpSending || Boolean(phoneProof)}
+                        className="h-9 px-3 rounded-xl text-xs font-semibold bg-[#6B1428] text-white disabled:opacity-50"
+                      >
+                        {otpSending ? 'Sending…' : phoneProof ? 'Verified' : 'Send OTP'}
+                      </button>
+                      {!phoneProof && (
+                        <>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={otpCode}
+                            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            placeholder="6-digit code"
+                            className={`${inputCls} !h-9 max-w-[8rem]`}
+                          />
+                          <button
+                            type="button"
+                            onClick={handleVerifyWhatsAppOtp}
+                            disabled={otpVerifying}
+                            className="h-9 px-3 rounded-xl text-xs font-semibold border border-[#6B1428] text-[#6B1428] disabled:opacity-50"
+                          >
+                            {otpVerifying ? 'Verifying…' : 'Verify'}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {errors.phoneProof && <p className="text-xs text-red-500">{errors.phoneProof}</p>}
+                  </div>
+                )}
 
                 <FieldWrapper label="Password" required error={errors.password}>
                   <input

@@ -48,7 +48,7 @@ export class ProfileController {
 
   // PATCH /profile/step1/:id
   @Patch('step1/:id')
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  @Roles(Role.ADMIN, Role.CREATOR, Role.CANDIDATE)
   updateStep1(
     @Param('id') id: string,
     @Request() req: { user: AuthenticatedUser },
@@ -59,7 +59,7 @@ export class ProfileController {
 
   // PATCH /profile/step2/:id
   @Patch('step2/:id')
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  @Roles(Role.ADMIN, Role.CREATOR, Role.CANDIDATE)
   updateStep2(
     @Param('id') id: string,
     @Request() req: { user: AuthenticatedUser },
@@ -71,7 +71,7 @@ export class ProfileController {
   /** Generate + save matrimonial About Me from profile facts. */
   @Post(':id/generate-about')
   @Throttle({ default: { limit: 8, ttl: 60 * 60 * 1000 } })
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  @Roles(Role.ADMIN, Role.CREATOR, Role.CANDIDATE)
   generateAbout(
     @Param('id') id: string,
     @Request() req: { user: AuthenticatedUser },
@@ -82,7 +82,7 @@ export class ProfileController {
   /** Photo tips for the photos step. */
   @Post(':id/photo-tips')
   @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  @Roles(Role.ADMIN, Role.CREATOR, Role.CANDIDATE)
   generatePhotoTips(
     @Param('id') id: string,
     @Request() req: { user: AuthenticatedUser },
@@ -92,7 +92,7 @@ export class ProfileController {
 
   // PATCH /profile/step3/:id
   @Patch('step3/:id')
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  @Roles(Role.ADMIN, Role.CREATOR, Role.CANDIDATE)
   updateStep3(
     @Param('id') id: string,
     @Request() req: { user: AuthenticatedUser },
@@ -103,7 +103,7 @@ export class ProfileController {
 
   // PATCH /profile/step4/:id
   @Patch('step4/:id')
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  @Roles(Role.ADMIN, Role.CREATOR, Role.CANDIDATE)
   updateStep4(
     @Param('id') id: string,
     @Request() req: { user: AuthenticatedUser },
@@ -114,7 +114,7 @@ export class ProfileController {
 
   // PATCH /profile/step5/:id
   @Patch('step5/:id')
-  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  @Roles(Role.ADMIN, Role.CREATOR, Role.CANDIDATE)
   updateStep5(
     @Param('id') id: string,
     @Request() req: { user: AuthenticatedUser },

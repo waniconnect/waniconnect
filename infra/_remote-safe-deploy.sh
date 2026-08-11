@@ -11,6 +11,21 @@ tar xzf /tmp/wani-deploy.tgz
 
 cp -a /tmp/.env.staging.bak infra/.env.staging
 cp -a /tmp/.env.prod.bak infra/.env.prod
+
+# Ensure OTP_PEPPER exists (required in production; never wipe other secrets).
+ensure_otp_pepper() {
+  local envf="$1"
+  if grep -qE '^[[:space:]]*OTP_PEPPER=' "$envf" 2>/dev/null; then
+    return 0
+  fi
+  local pepper
+  pepper=$(openssl rand -base64 32 | tr -d '\n')
+  printf '\n# Added by safe-deploy — dedicated OTP hash pepper (not JWT_SECRET)\nOTP_PEPPER=%s\n' "$pepper" >> "$envf"
+  echo "Added OTP_PEPPER to $envf"
+}
+ensure_otp_pepper infra/.env.staging
+ensure_otp_pepper infra/.env.prod
+
 # Use repo edge nginx (HSTS/CSP). Cert paths on this host are stable.
 sed -i 's/\r$//' infra/_ensure-locations.sh infra/edge/nginx.conf 2>/dev/null || true
 

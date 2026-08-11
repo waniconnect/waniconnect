@@ -4,6 +4,7 @@ import { CommunityManagerController } from './community-manager.controller';
 import { CommunityManagerService } from './community-manager.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { AuthModule } from '../auth/auth.module';
 
 const jwtExpiresIn = (process.env.JWT_EXPIRES_IN || '7d') as JwtSignOptions['expiresIn'];
 
@@ -11,6 +12,7 @@ const jwtExpiresIn = (process.env.JWT_EXPIRES_IN || '7d') as JwtSignOptions['exp
 	imports: [
 		PrismaModule,
 		NotificationsModule,
+		AuthModule,
 		JwtModule.register({
 			secret: process.env.JWT_SECRET,
 			signOptions: { expiresIn: jwtExpiresIn },

@@ -21,6 +21,7 @@ import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
 import { AllowDesktop } from '../security/allow-desktop.decorator';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('community')
 export class CommunityManagerController {
@@ -337,6 +338,7 @@ export class CommunityManagerController {
 
 	@AllowDesktop()
 	@Post('join/:slug/signup')
+	@Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
 	referralSignup(
 		@Param('slug') slug: string,
 		@Body() dto: ReferralSignupDto,

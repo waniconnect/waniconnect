@@ -1413,7 +1413,8 @@ export class AuthService {
 	}
 
 	/**
-	 * Public availability check — rejects taken email/phone immediately (no OTP proof required).
+	 * Public availability check — rejects taken email/phone (rate-limited).
+	 * Response shape stays useful for signup UX; abuse mitigated via throttle.
 	 */
 	async checkSignupContactAvailability(dto: {
 		email?: string;
@@ -1597,6 +1598,23 @@ export class AuthService {
 				'Too many OTP requests. Please try again in a few minutes.',
 			);
 		}
+	}
+
+	/**
+	 * Public entry for referral / community signup — consumes a WhatsApp signup proof
+	 * issued by POST /auth/otp/verify (purpose PHONE_VERIFY).
+	 */
+	async assertSignupPhoneProof(input: {
+		phone: string;
+		phoneCountryCode?: string;
+		phoneProof?: string;
+	}) {
+		const phone = this.normalizePhone(input.phone);
+		const phoneCountryCode = this.normalizeCountryCode(input.phoneCountryCode);
+		await this.assertPreSignupVerifications('', phone, phoneCountryCode, {
+			phoneProof: input.phoneProof,
+			requireProofs: true,
+		});
 	}
 
 	private async assertPreSignupVerifications(

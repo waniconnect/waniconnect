@@ -552,7 +552,7 @@ export class ProfileService {
 		profile: { createdByUserId: string; candidateUserId: string | null },
 		actor: AuthenticatedUser,
 	): void {
-		if (actor.role === Role.ADMIN || actor.role === Role.STAFF) {
+		if (actor.role === Role.ADMIN) {
 			return;
 		}
 
@@ -1296,7 +1296,7 @@ export class ProfileService {
 		profile: { createdByUserId: string; candidateUserId: string | null },
 		actor: AuthenticatedUser,
 	): void {
-		if (actor.role === Role.ADMIN || actor.role === Role.STAFF) return;
+		if (actor.role === Role.ADMIN) return;
 		if (actor.role === Role.CREATOR && profile.createdByUserId === actor.userId) return;
 		if (
 			actor.role === Role.CANDIDATE &&

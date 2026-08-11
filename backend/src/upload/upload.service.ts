@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
 	S3Client,
 	PutObjectCommand,
@@ -8,6 +8,9 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import sharp from 'sharp';
 import { PrismaService } from '../prisma/prisma.service';
+import { Role } from '../prisma/client';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { filterPhotosForViewer } from '../common/photo-visibility.util';
 
 const ALLOWED_TYPES: Record<string, string> = {
 	'image/jpeg': 'jpg',
@@ -246,6 +249,73 @@ export class UploadService {
 				: refreshed?.cardStorageKey || this.keyFromPublicUrl(url);
 		if (!key) return null;
 		return this.getObjectBuffer(key);
+	}
+
+	/**
+	 * Full-resolution JPEG for authenticated viewers who are allowed to see the photo
+	 * under the profile owner's photoVisibility setting.
+	 */
+	async getFullJpegForViewer(
+		photoId: string,
+		actor: AuthenticatedUser,
+	): Promise<Buffer | null> {
+		const photo = await this.prisma.profilePhoto.findUnique({
+			where: { id: photoId },
+			include: {
+				profile: {
+					select: {
+						id: true,
+						createdByUserId: true,
+						candidateUserId: true,
+						candidateUser: {
+							select: {
+								settings: { select: { photoVisibility: true } },
+							},
+						},
+						createdByUser: {
+							select: {
+								settings: { select: { photoVisibility: true } },
+							},
+						},
+						photos: {
+							orderBy: { sortOrder: 'asc' },
+							select: {
+								id: true,
+								url: true,
+								isPrimary: true,
+								sortOrder: true,
+							},
+						},
+					},
+				},
+			},
+		});
+		if (!photo?.profile) return null;
+
+		const profile = photo.profile;
+		const isOwn =
+			profile.createdByUserId === actor.userId
+			|| (profile.candidateUserId != null && profile.candidateUserId === actor.userId);
+		const privileged =
+			actor.role === Role.ADMIN
+			|| actor.role === Role.STAFF
+			|| actor.role === Role.COMMUNITY_MANAGER;
+		const owner = profile.candidateUser || profile.createdByUser;
+		const visibility = owner?.settings?.photoVisibility || 'CANDIDATES';
+
+		if (!isOwn && !privileged) {
+			const visible = filterPhotosForViewer(
+				profile.photos,
+				visibility,
+				actor.role,
+				false,
+			);
+			if (!visible.some((p) => p.id === photoId)) {
+				throw new NotFoundException('Photo not found');
+			}
+		}
+
+		return this.getVariantJpeg(photoId, 'full');
 	}
 
 	private async putPublicObject(key: string, body: Buffer, contentType: string) {

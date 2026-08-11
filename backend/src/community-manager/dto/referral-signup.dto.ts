@@ -36,6 +36,11 @@ export class ReferralSignupDto {
 	@IsString()
 	phoneCountryCode?: string;
 
+	/** WhatsApp signup proof from POST /auth/otp/verify (required for Self flow). */
+	@IsOptional()
+	@IsString()
+	phoneProof?: string;
+
 	@IsOptional()
 	@IsString()
 	dob?: string;
@@ -74,6 +79,11 @@ export class ReferralSignupDto {
 	@IsOptional()
 	@IsString()
 	creatorPhoneCountryCode?: string;
+
+	/** WhatsApp signup proof for the creator account (required for non-Self flows). */
+	@IsOptional()
+	@IsString()
+	creatorPhoneProof?: string;
 
 	@IsOptional()
 	@IsEmail()

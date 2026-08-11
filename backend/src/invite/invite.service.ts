@@ -5,13 +5,14 @@ import {
 } from '@nestjs/common';
 import { InviteDirection, InviteOtpChannel, InviteStatus, Role } from '../prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AcceptInviteDto } from './dto/accept-invite.dto';
 import { SendInviteDto } from './dto/send-invite.dto';
+import { hashOtpCode, otpCodesMatch } from '../auth/otp-security';
 
 const INVITE_EMAIL_VERIFY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const INVITE_EMAIL_VERIFY_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -350,7 +351,7 @@ export class InviteService {
 			data: {
 				inviteId: invite.id,
 				channel: InviteOtpChannel.WHATSAPP,
-				code,
+				code: hashOtpCode(code),
 				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
 			},
 		});
@@ -582,16 +583,18 @@ export class InviteService {
 			};
 		}
 
-		const otp = await this.prisma.inviteOtp.findFirst({
+		const otpCandidates = await this.prisma.inviteOtp.findMany({
 			where: {
 				inviteId: invite.id,
 				channel: InviteOtpChannel.WHATSAPP,
-				code,
 				used: false,
 				expiresAt: { gt: new Date() },
 			},
 			orderBy: { createdAt: 'desc' },
+			take: 8,
 		});
+
+		const otp = otpCandidates.find((row) => otpCodesMatch(code, row.code));
 
 		if (!otp) {
 			throw new BadRequestException('Invalid or expired OTP');
@@ -667,14 +670,15 @@ export class InviteService {
 		}
 
 		if (dto.otpCode) {
-			const otp = await this.prisma.inviteOtp.findFirst({
+			const otpCandidates = await this.prisma.inviteOtp.findMany({
 				where: {
 					inviteId: invite.id,
-					code: dto.otpCode,
 					used: true,
 				},
 				orderBy: { createdAt: 'desc' },
+				take: 8,
 			});
+			const otp = otpCandidates.find((row) => otpCodesMatch(dto.otpCode!, row.code));
 
 			if (!otp) {
 				throw new BadRequestException('Invalid OTP for invite acceptance');
@@ -1411,7 +1415,7 @@ export class InviteService {
 	}
 
 	private generateOtpCode(): string {
-		return String(Math.floor(100000 + Math.random() * 900000));
+		return String(randomInt(100000, 1000000));
 	}
 
 	private slugifyNamePart(value?: string | null): string {

@@ -22,6 +22,7 @@ import { ReferralSignupDto } from './dto/referral-signup.dto';
 import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
+import { AuthService } from '../auth/auth.service';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -38,6 +39,7 @@ export class CommunityManagerService {
 		private readonly prisma: PrismaService,
 		private readonly jwtService: JwtService,
 		private readonly notificationsService: NotificationsService,
+		private readonly authService: AuthService,
 	) {}
 
 	private get profileInclude() {
@@ -1603,15 +1605,21 @@ export class CommunityManagerService {
 		const phone = dto.phone ? this.normalizePhone(dto.phone) : null;
 		const phoneCountryCode = phone ? this.normalizeCountryCode(dto.phoneCountryCode) : null;
 
-		if (!email && !phone) {
-			throw new BadRequestException('Either email or phone is required');
+		if (!email || !phone) {
+			throw new BadRequestException('Email and WhatsApp number are required');
 		}
+
+		await this.authService.assertSignupPhoneProof({
+			phone,
+			phoneCountryCode: phoneCountryCode || '91',
+			phoneProof: dto.phoneProof,
+		});
 
 		const existing = await this.prisma.user.findFirst({
 			where: {
 				OR: [
-					...(email ? [{ email }] : []),
-					...(phone ? [{ phone }] : []),
+					{ email },
+					{ phone },
 				],
 			},
 			include: {
@@ -1643,6 +1651,8 @@ export class CommunityManagerService {
 					email,
 					phone,
 					phoneCountryCode,
+					emailVerified: false,
+					phoneVerified: true,
 					passwordHash,
 					contactVerificationDeadline: new Date(Date.now() + 48 * 60 * 60 * 1000),
 					referredByManagerId: cm.id,
@@ -1661,6 +1671,8 @@ export class CommunityManagerService {
 					candidateEmail: email,
 					candidatePhone: phone,
 					candidatePhoneCountryCode: phoneCountryCode,
+					candidateEmailVerified: false,
+					candidatePhoneVerified: true,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: dob,
 					isClaimed: true,
@@ -1744,6 +1756,12 @@ export class CommunityManagerService {
 			? this.normalizeCountryCode(dto.phoneCountryCode)
 			: null;
 
+		await this.authService.assertSignupPhoneProof({
+			phone: creatorPhone,
+			phoneCountryCode: creatorPhoneCountryCode,
+			phoneProof: dto.creatorPhoneProof || dto.phoneProof,
+		});
+
 		const existing = await this.prisma.user.findFirst({
 			where: {
 				OR: [
@@ -1774,6 +1792,8 @@ export class CommunityManagerService {
 					email: creatorEmail,
 					phone: creatorPhone,
 					phoneCountryCode: creatorPhoneCountryCode,
+					emailVerified: false,
+					phoneVerified: true,
 					passwordHash,
 					contactVerificationDeadline: new Date(Date.now() + 48 * 60 * 60 * 1000),
 					referredByManagerId: cm.id,

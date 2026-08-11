@@ -3,6 +3,7 @@ import {
 	Body,
 	Controller,
 	Delete,
+	ForbiddenException,
 	Get,
 	Header,
 	NotFoundException,
@@ -51,6 +52,7 @@ export class UploadController {
 	/**
 	 * Public resized photo for cards/avatars (same-origin /api).
 	 * Prefer stored card/thumb; generate + persist on first miss.
+	 * Full-size requires authentication — see GET photo/:photoId/full.
 	 */
 	@AllowDesktop()
 	@Get('photo/:photoId')
@@ -61,10 +63,32 @@ export class UploadController {
 		@Res() res: Response,
 	) {
 		const size = (String(sizeRaw || 'card').toLowerCase() as PhotoVariantSize);
-		if (!['thumb', 'card', 'full'].includes(size)) {
+		if (size === 'full') {
+			throw new ForbiddenException(
+				'Full-size photos require authentication. Use GET /upload/photo/:photoId/full.',
+			);
+		}
+		if (!['thumb', 'card'].includes(size)) {
 			throw new BadRequestException('Invalid size');
 		}
 		const jpeg = await this.uploadService.getVariantJpeg(photoId, size);
+		if (!jpeg) throw new NotFoundException('Photo not found');
+		res.setHeader('Content-Type', 'image/jpeg');
+		res.setHeader('Content-Length', String(jpeg.length));
+		res.send(jpeg);
+	}
+
+	/** Authenticated full-resolution photo; respects profile photoVisibility. */
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Get('photo/:photoId/full')
+	@Header('Cache-Control', 'private, max-age=3600')
+	@Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE, Role.COMMUNITY_MANAGER)
+	async getFullPhoto(
+		@Param('photoId') photoId: string,
+		@Request() req: { user: AuthenticatedUser },
+		@Res() res: Response,
+	) {
+		const jpeg = await this.uploadService.getFullJpegForViewer(photoId, req.user);
 		if (!jpeg) throw new NotFoundException('Photo not found');
 		res.setHeader('Content-Type', 'image/jpeg');
 		res.setHeader('Content-Length', String(jpeg.length));

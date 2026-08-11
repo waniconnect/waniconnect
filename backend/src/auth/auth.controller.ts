@@ -130,7 +130,7 @@ export class AuthController {
   // POST /auth/signup/check-contact — public, throttled availability check
   @AllowDesktop()
   @Post('signup/check-contact')
-  @Throttle({ default: { limit: 120, ttl: 60 * 60 * 1000 } })
+  @Throttle({ default: { limit: 30, ttl: 60 * 60 * 1000 } })
   checkSignupContact(@Body() body: CheckSignupContactDto) {
     return this.authService.checkSignupContactAvailability(body);
   }

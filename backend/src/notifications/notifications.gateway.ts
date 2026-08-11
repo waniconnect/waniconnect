@@ -6,6 +6,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { assertMobileCandidateTransport } from '../security/mobile-device.transport';
 import { Server, Socket } from 'socket.io';
+import { PrismaService } from '../prisma/prisma.service';
 
 function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/$/, '');
@@ -47,18 +48,11 @@ const socketAllowedOrigins = Array.from(
 );
 
 const isDev = process.env.NODE_ENV !== 'production';
-const localDevOrigins = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'http://localhost:4000',
-  'http://127.0.0.1:4000',
-];
 
-/** Allow explicit allowlist in prod; always permit local CRA in development. */
-const gatewayCorsOrigin =
-  isDev || socketAllowedOrigins.length === 0
-    ? true
-    : Array.from(new Set([...socketAllowedOrigins, ...localDevOrigins]));
+/** Explicit allowlist in production; open only in development (match ChatGateway). */
+const gatewayCorsOrigin = isDev
+  ? true
+  : Array.from(new Set([...socketAllowedOrigins]));
 
 /**
  * Real-time notification delivery gateway.
@@ -76,7 +70,10 @@ export class NotificationsGateway implements OnGatewayConnection {
   @WebSocketServer()
   server!: Server;
 
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async handleConnection(client: Socket) {
     try {
@@ -90,6 +87,25 @@ export class NotificationsGateway implements OnGatewayConnection {
         role: payload.role,
       });
       if (deviceBlock) {
+        client.disconnect();
+        return;
+      }
+
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: {
+          isActive: true,
+          isBanned: true,
+          tokenVersion: true,
+        },
+      });
+      const tokenVersion = Number(payload.tv ?? 0);
+      if (
+        !user
+        || !user.isActive
+        || user.isBanned
+        || tokenVersion !== user.tokenVersion
+      ) {
         client.disconnect();
         return;
       }

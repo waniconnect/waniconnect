@@ -6,6 +6,7 @@ const OTP_PEPPER = () => {
 	if (!pepper) {
 		throw new Error('OTP_PEPPER or JWT_SECRET must be set — refusing hardcoded OTP pepper');
 	}
+	// Production requires dedicated OTP_PEPPER (enforced in env.validation.ts).
 	return pepper;
 };
 
