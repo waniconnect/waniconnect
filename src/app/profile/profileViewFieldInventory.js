@@ -402,7 +402,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'kundaliMilan.metadata',
     section: 'kundaliMilan',
     label: 'Computed-at / cache badge',
-    tokens: ['Computed on', 'fromCache'],
+    tokens: ['Kundali accuracy notice'],
     files: ['../kundali/KundaliMilanSection.jsx'],
   },
 

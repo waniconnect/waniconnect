@@ -210,7 +210,7 @@ describe('profileViewModel Phase 1 helpers', () => {
   });
 
   describe('verification', () => {
-    it('requires completion + phone + verified email + Aadhaar approval', () => {
+    it('requires completion + phone + email + selfie approval when selfie feature is on', () => {
       const pending = resolveProfileVerification({
         profileCompletionScore: 80,
         phoneVerified: true,
@@ -219,9 +219,11 @@ describe('profileViewModel Phase 1 helpers', () => {
       });
       expect(pending.verified).toBe(false);
       expect(pending.badgeLabel).toBe('Verification pending');
-      expect(pending.verificationHint).toMatch(/masked aadhaar/i);
+      expect(pending.selfieRequired).toBe(true);
+      expect(pending.aadhaarRequired).toBe(true);
+      expect(pending.verificationHint).toMatch(/selfie/i);
       expect(pending.unmetVerificationChecks[0]).toMatch(/completion/i);
-      expect(pending.unmetVerificationChecks.some((item) => /aadhaar/i.test(item))).toBe(true);
+      expect(pending.unmetVerificationChecks.some((item) => /selfie/i.test(item))).toBe(true);
 
       const ok = resolveProfileVerification({
         profileCompletionScore: 100,
@@ -231,7 +233,7 @@ describe('profileViewModel Phase 1 helpers', () => {
       });
       expect(ok.verified).toBe(true);
       expect(ok.badgeLabel).toBe('Verified');
-      expect(ok.verificationHint).toMatch(/masked aadhaar/i);
+      expect(ok.verificationHint).toMatch(/selfie verification has been approved/i);
     });
 
     it('uses Verify Profile label for own incomplete profile', () => {

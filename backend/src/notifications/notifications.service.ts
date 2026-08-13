@@ -1058,12 +1058,12 @@ export class NotificationsService {
 			case NotificationType.AADHAAR_APPROVED:
 				return {
 					title: 'Verification approved',
-					message: 'Your Aadhaar verification was approved. Your Verified badge is active.',
+					message: 'Your selfie verification was approved. Your Verified badge is active.',
 				};
 			case NotificationType.AADHAAR_REJECTED:
 				return {
 					title: 'Verification needs changes',
-					message: 'Your Aadhaar verification was not approved. Please review and resubmit.',
+					message: 'Your selfie verification was not approved. Please review and resubmit a clear selfie.',
 				};
 			case NotificationType.CANDIDATE_JOINED:
 				return {

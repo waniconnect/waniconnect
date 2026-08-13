@@ -95,8 +95,8 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
 /**
  * Ordered sub-screens for signup Step 1.
  * Self (own profile): name → gender → DOB → height → marital → education → employment →
- * location → contact → OTP → password.
- * Non-Self: creator pass collects names + creator contact/OTP/password; candidate pass
+ * location → contact → OTP. Email and password can be added later from Settings.
+ * Non-Self: creator pass collects names + creator contact/OTP; candidate pass
  * then collects the candidate's contact, DOB, and the same early profile fields (height,
  * marital, education, employment, location) from the creator's point of view.
  * Candidate gender is skipped when implied by Son/Daughter/Brother/Sister;
@@ -104,7 +104,7 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
  */
 export function getAccountScreens(profileFor, phase) {
   if (profileFor === 'Self') {
-    return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify', 'password'];
+    return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify'];
   }
   if (phase === 'creator') return ['identity', 'contact', 'verify'];
   const candidateBasics = ['height', 'maritalStatus', 'education', 'employment', 'location'];
@@ -132,16 +132,8 @@ export function clampSignupAccountScreen(screenIndex, profileFor, phase, verific
   const screens = getAccountScreens(profileFor, phase);
   const safeIndex = Math.min(Math.max(Number(screenIndex) || 0, 0), screens.length - 1);
   const verifyIdx = screens.indexOf('verify');
-  const passwordIdx = screens.indexOf('password');
   if (verifyIdx < 0) return safeIndex;
-  if (passwordIdx < 0) {
-    // Creator flow ends at verify — do not advance past it without OTP proofs.
-    if (!hasSignupOtpProofs(verification, profileFor, phase) && safeIndex > verifyIdx) {
-      return verifyIdx;
-    }
-    return safeIndex;
-  }
-  if (!hasSignupOtpProofs(verification, profileFor, phase) && safeIndex >= passwordIdx) {
+  if (!hasSignupOtpProofs(verification, profileFor, phase) && safeIndex > verifyIdx) {
     return verifyIdx;
   }
   return safeIndex;
@@ -446,24 +438,9 @@ function getAccountScreenCopyMr(screen, ctx) {
     };
   }
 
-  // password
-  if (isCreatorPhase) {
-    return {
-      title: 'तुमचा पासवर्ड तयार करा',
-      subtitle: '',
-      footnote: '',
-      guide: {
-        tone: 'you',
-        tip: 'हा पासवर्ड तुम्ही साइन इन करण्यासाठी आहे.',
-        title: 'तुमचा पासवर्ड',
-        detail: `${child} सामील झाल्यावर स्वतःचा पासवर्ड बनवेल.`,
-      },
-    };
-  }
-
   return {
-    title: 'पासवर्ड तयार करा',
-    subtitle: 'साइन इनसाठी ईमेलसोबत हा पासवर्ड वापरा.',
+    title: 'पुढे जा',
+    subtitle: '',
     footnote: '',
     guide: null,
   };
@@ -551,8 +528,8 @@ export function getAccountScreenCopy(screen, {
   if (screen === 'contact') {
     if (isSelf) {
       return {
-        title: 'How can we reach you?',
-        subtitle: "We'll send a WhatsApp code to verify your number. We'll also email a verification link after you create your account.",
+        title: 'Your WhatsApp',
+        subtitle: "We'll send a WhatsApp code to verify your number. You can add an email and password later from Settings.",
         footnote: '',
         guide: null,
       };
@@ -777,24 +754,9 @@ export function getAccountScreenCopy(screen, {
     };
   }
 
-  // password
-  if (isCreatorPhase) {
-    return {
-      title: 'Create your password',
-      subtitle: '',
-      footnote: '',
-      guide: {
-        tone: 'you',
-        tip: 'This password is for YOU to sign in later.',
-        title: 'Your password',
-        detail: `${childCap} will make their own password when they join.`,
-      },
-    };
-  }
-
   return {
-    title: 'Create a password',
-    subtitle: 'You will use this with your email address to sign in.',
+    title: 'Continue',
+    subtitle: '',
     footnote: '',
     guide: null,
   };

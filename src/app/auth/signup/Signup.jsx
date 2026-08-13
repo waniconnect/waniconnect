@@ -3,11 +3,8 @@ import { useNavigate, useLocation, useNavigationType } from 'react-router';
 import {
   signupSelf,
   signupCreator,
-  sendEmailOtp,
-  verifyEmailOtp,
   sendPhoneOtp,
   verifyPhoneOtp,
-  sendSignupContactOtps,
   checkSignupContactAvailability,
 } from '../../../services/authService';
 import { updateStep1, updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto, confirmProfilePhoto } from '../../../services/profileService';
@@ -15,7 +12,7 @@ import { useAuthContext } from '../../../context/AuthContext';
 import toast from 'react-hot-toast';
 import {
   Check,
-  User, Lock, Plus,
+  User, Plus,
   BookOpen, Camera,
 } from 'lucide-react';
 import {
@@ -31,6 +28,10 @@ import {
   SignupLangScreen,
 } from './SignupMobile';
 import { AccountScreenFields } from './SignupAccountFields';
+import {
+  DpdpConsentCheckbox,
+  DPDP_CONSENT_POLICY_VERSION,
+} from '../../settings/DpdpConsentCheckbox';
 import SignupEducationFlow, {
   EDU_STAGE,
   emptyEducationDraft,
@@ -97,8 +98,6 @@ const SIGNUP_DRAFT_KEY = 'waniconnect.signupDraft';
 /** Keep in sync with backend assertPreSignupVerifications window (45 min). */
 const OTP_PROOF_WINDOW_MS = 45 * 60 * 1000;
 const OTP_PROOF_WARN_MS = 40 * 60 * 1000;
-/** Keep in sync with shared/validators PASSWORD_REGEX and signup DTOs. */
-const passwordRegex = /^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 const createUiKey = () => (
   typeof crypto !== 'undefined' && crypto.randomUUID
@@ -117,7 +116,7 @@ const withoutUiKey = (row) => Object.fromEntries(
 
 /**
  * Signup collects account identity (and for creators, an early invite) in Step 1.
- * Biodata / kundali / Aadhaar are finished later from Home or Edit Profile.
+ * Biodata / kundali / selfie verification are finished later from Home or Edit Profile.
  * Legacy step 3–5 accordion UI is quarantined (not rendered).
  */
 const STEPS = [
@@ -166,8 +165,6 @@ export function SignupScreen() {
   const [saveStatus, setSaveStatus] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
-  const [showPwd, setShowPwd] = useState(false);
-  const [showCPwd, setShowCPwd] = useState(false);
   const [showSignupLangPrompt, setShowSignupLangPrompt] = useState(true);
   const [showProfileForPrompt, setShowProfileForPrompt] = useState(true);
   const [profileForRelationOpen, setProfileForRelationOpen] = useState(false);
@@ -187,6 +184,8 @@ export function SignupScreen() {
   const completionRef = useRef(false);
   const [photoError, setPhotoError] = useState('');
   const [accountProfileId, setAccountProfileId] = useState(null);
+  const [legalConsentAccepted, setLegalConsentAccepted] = useState(false);
+  const [legalConsentError, setLegalConsentError] = useState('');
   const [desktopSignupComplete, setDesktopSignupComplete] = useState(false);
 
   const [formData, setFormData] = useState(() => ({
@@ -218,25 +217,15 @@ export function SignupScreen() {
     maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
   }));
 
-  const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(false);
-  const [candidateEmailOtp, setCandidateEmailOtp] = useState('');
-  const [candidateEmailVerified, setCandidateEmailVerified] = useState(false);
   const [candidatePhoneOtpSent, setCandidatePhoneOtpSent] = useState(false);
   const [candidatePhoneOtp, setCandidatePhoneOtp] = useState('');
   const [candidatePhoneVerified, setCandidatePhoneVerified] = useState(false);
-  const [creatorEmailOtpSent, setCreatorEmailOtpSent] = useState(false);
-  const [creatorEmailOtp, setCreatorEmailOtp] = useState('');
-  const [creatorEmailVerified, setCreatorEmailVerified] = useState(false);
   const [creatorPhoneOtpSent, setCreatorPhoneOtpSent] = useState(false);
   const [creatorPhoneOtp, setCreatorPhoneOtp] = useState('');
   const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(false);
-  const [creatorEmailVerifiedAt, setCreatorEmailVerifiedAt] = useState(null);
   const [creatorPhoneVerifiedAt, setCreatorPhoneVerifiedAt] = useState(null);
-  const [candidateEmailVerifiedAt, setCandidateEmailVerifiedAt] = useState(null);
   const [candidatePhoneVerifiedAt, setCandidatePhoneVerifiedAt] = useState(null);
-  const [creatorEmailProof, setCreatorEmailProof] = useState('');
   const [creatorPhoneProof, setCreatorPhoneProof] = useState('');
-  const [candidateEmailProof, setCandidateEmailProof] = useState('');
   const [candidatePhoneProof, setCandidatePhoneProof] = useState('');
   const [whatsappSendError, setWhatsappSendError] = useState('');
 
@@ -285,68 +274,6 @@ export function SignupScreen() {
     set('creatorRelationOther', '');
     const implied = genderFromCreatorRelation(relation);
     if (implied) set('creatorGender', implied);
-  };
-
-  const handleCandidateOtpSend = async () => {
-    if (!isValidEmail(f.email)) return;
-    try {
-      await sendEmailOtp(f.email);
-      setCandidateEmailOtpSent(true);
-      setCandidateEmailVerified(false);
-      setCandidateEmailVerifiedAt(null);
-      setCandidateEmailOtp('');
-      toast.success('Email OTP sent.');
-    } catch (err) {
-      const message = err?.response?.data?.message || 'Failed to send OTP.';
-      setSubmitError(message);
-      showValidationError(message);
-    }
-  };
-
-  const handleCandidateOtpVerify = async () => {
-    if (candidateEmailOtp.length !== 6) return;
-    try {
-      const result = await verifyEmailOtp(f.email, candidateEmailOtp);
-      setCandidateEmailVerified(true);
-      setCandidateEmailVerifiedAt(new Date().toISOString());
-      setCandidateEmailProof(result?.signupProof || '');
-      toast.success('Email verified.');
-    } catch (err) {
-      const message = err?.response?.data?.message || 'OTP verification failed.';
-      setSubmitError(message);
-      showValidationError(message);
-    }
-  };
-
-  const handleCreatorOtpSend = async () => {
-    if (!isValidEmail(f.creatorEmail)) return;
-    try {
-      await sendEmailOtp(f.creatorEmail);
-      setCreatorEmailOtpSent(true);
-      setCreatorEmailVerified(false);
-      setCreatorEmailVerifiedAt(null);
-      setCreatorEmailOtp('');
-      toast.success('Email OTP sent.');
-    } catch (err) {
-      const message = err?.response?.data?.message || 'Failed to send OTP.';
-      setSubmitError(message);
-      showValidationError(message);
-    }
-  };
-
-  const handleCreatorOtpVerify = async () => {
-    if (creatorEmailOtp.length !== 6) return;
-    try {
-      const result = await verifyEmailOtp(f.creatorEmail, creatorEmailOtp);
-      setCreatorEmailVerified(true);
-      setCreatorEmailVerifiedAt(new Date().toISOString());
-      setCreatorEmailProof(result?.signupProof || '');
-      toast.success('Email verified.');
-    } catch (err) {
-      const message = err?.response?.data?.message || 'OTP verification failed.';
-      setSubmitError(message);
-      showValidationError(message);
-    }
   };
 
   const handleCreatorPhoneOtpSend = async () => {
@@ -501,10 +428,6 @@ export function SignupScreen() {
 
     if (!String(data.firstName || '').trim()) return `Please enter ${whose} first name.`;
     if (!String(data.lastName || '').trim()) return `Please enter ${whose} last name.`;
-    if (data.profileFor === 'Self') {
-      if (!String(data.email || '').trim()) return `Please enter ${whose} email address.`;
-      if (!isValidEmail(data.email)) return `Please enter a valid email for ${who}.`;
-    }
     if (!String(data.phone || '').trim()) return `Please enter ${whose} phone number.`;
     if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return `Please enter a valid phone number for ${who}.`;
     if (!data.gender) return `Please select ${whose} gender.`;
@@ -536,7 +459,7 @@ export function SignupScreen() {
     }
 
     // A Self signup owns these credentials and must verify WhatsApp now.
-    // Email is verified later via a link sent after account creation.
+    // Email and password can be added later from Settings.
     // For creator-owned profiles, the candidate verifies independently through
     // the invite flow and can finish phone verification from Edit Profile.
     if (data.profileFor === 'Self' && !candidatePhoneVerified) {
@@ -572,13 +495,6 @@ export function SignupScreen() {
 
     const candidateError = validateCandidateFields();
     if (candidateError) return candidateError;
-
-    if (data.profileFor === 'Self') {
-      if (!String(data.password || '').trim()) return 'Please enter password.';
-      if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
-      if (!String(data.confirmPassword || '').trim()) return 'Please confirm password.';
-      if (data.password !== data.confirmPassword) return 'Passwords do not match.';
-    }
 
     return '';
   };
@@ -641,13 +557,6 @@ export function SignupScreen() {
         }
         return errors;
       }
-      if (isSelf) {
-        if (!String(data.email || '').trim()) {
-          errors.email = 'Please enter your email address.';
-        } else if (!isValidEmail(data.email)) {
-          errors.email = 'Please enter a valid email address.';
-        }
-      }
       if (!String(data.phone || '').trim()) {
         errors.phone = isSelf
           ? 'Please enter your WhatsApp number.'
@@ -679,35 +588,6 @@ export function SignupScreen() {
         errors.phoneOtp = isSelf
           ? 'Please enter the code sent to your WhatsApp number.'
           : (mr ? mr.theirWhatsappOtp : 'Please enter the code sent to the candidate WhatsApp number.');
-      }
-      return errors;
-    }
-
-    if (screen === 'password') {
-      if (isCreator) {
-        if (!creatorPhoneVerified || !creatorPhoneProof) {
-          errors.password = mr
-            ? mr.verifyBeforePassword
-            : 'Please verify your WhatsApp code before setting a password.';
-          return errors;
-        }
-      } else if (!candidatePhoneVerified || !candidatePhoneProof) {
-        errors.password = mr
-          ? mr.verifyBeforePassword
-          : 'Please verify your WhatsApp code before setting a password.';
-        return errors;
-      }
-      if (!String(data.password || '').trim()) {
-        errors.password = mr ? mr.password : 'Please enter a password.';
-      } else if (!passwordRegex.test(data.password)) {
-        errors.password = mr
-          ? mr.passwordWeak
-          : 'Password must include at least 6 letters, 1 number, and 1 special character.';
-      }
-      if (!String(data.confirmPassword || '').trim()) {
-        errors.confirmPassword = mr ? mr.confirmPassword : 'Please confirm your password.';
-      } else if (data.password !== data.confirmPassword) {
-        errors.confirmPassword = mr ? mr.passwordMismatch : 'Passwords do not match.';
       }
       return errors;
     }
@@ -1021,6 +901,13 @@ export function SignupScreen() {
   const ensureAccount = async () => {
     if (accountProfileId) return accountProfileId;
 
+    if (!legalConsentAccepted) {
+      setLegalConsentError('Please tick the consent checkbox to continue.');
+      showValidationError('Please accept the Privacy Policy and Terms (one checkbox) before creating the account.');
+      throw new Error('Legal consent required');
+    }
+    setLegalConsentError('');
+
     const proofTimestamps = f.profileFor === 'Self'
       ? [candidatePhoneVerifiedAt]
       : [creatorPhoneVerifiedAt];
@@ -1062,9 +949,11 @@ export function SignupScreen() {
       result = await signupSelf({
         firstName: f.firstName, lastName: f.lastName,
         name: [f.firstName, f.lastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
-        email: f.email, phone: f.phone, phoneCountryCode: f.phoneCountryCode,
-        gender: f.gender, dob: f.dob, password: f.password,
+        phone: f.phone, phoneCountryCode: f.phoneCountryCode,
+        gender: f.gender, dob: f.dob,
         phoneProof: candidatePhoneProof,
+        legalConsentAccepted: true,
+        legalConsentPolicyVersion: DPDP_CONSENT_POLICY_VERSION,
       });
     } else {
       if (!creatorPhoneProof) {
@@ -1085,6 +974,8 @@ export function SignupScreen() {
         phone: f.phone, phoneCountryCode: f.phoneCountryCode,
         gender: f.gender, dob: f.dob,
         phoneProof: creatorPhoneProof,
+        legalConsentAccepted: true,
+        legalConsentPolicyVersion: DPDP_CONSENT_POLICY_VERSION,
       });
     }
     authLogin(result.accessToken, result.user, result.profileId);
@@ -1093,7 +984,6 @@ export function SignupScreen() {
       signupType: f.profileFor === 'Self' ? 'self' : 'creator',
       profileFor: f.profileFor || undefined,
     });
-    setFormData((previous) => ({ ...previous, password: '', confirmPassword: '' }));
     return result.profileId;
   };
 
@@ -1502,10 +1392,7 @@ export function SignupScreen() {
     ? (f.profileForOther || 'Other relation')
     : f.profileFor;
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const phoneDigits = (value) => (value || '').replace(/\D/g, '');
-  const isValidPhone = (value) => phoneDigits(value).length === 10;
-  const isValidEmail = (value) => emailRegex.test((value || '').trim());
   const dobMaxForGender = (gender) => {
     const minAge = gender === 'Female' ? 18 : 21;
     const now = new Date();
@@ -1559,7 +1446,6 @@ export function SignupScreen() {
 
   /**
    * Send WhatsApp OTP when leaving the contact screen (Self / creator phase).
-   * Email is verified asynchronously via a link after account creation.
    */
   const sendPendingOtps = async () => {
     const needPhone = isCreatorPhase
@@ -1609,20 +1495,15 @@ export function SignupScreen() {
   useEffect(() => {
     if (step !== 1 || showSignupLangPrompt || showProfileForPrompt) return;
     const screens = getAccountScreens(f.profileFor, mobileAccountPhase);
-    const passwordIdx = screens.indexOf('password');
     const verifyIdx = screens.indexOf('verify');
-    if (passwordIdx < 0 || verifyIdx < 0) return;
+    if (verifyIdx < 0) return;
     const verification = {
-      creatorEmailVerified,
       creatorPhoneVerified,
-      creatorEmailProof,
       creatorPhoneProof,
-      candidateEmailVerified,
       candidatePhoneVerified,
-      candidateEmailProof,
       candidatePhoneProof,
     };
-    if (accountScreen >= passwordIdx && !hasSignupOtpProofs(verification, f.profileFor, mobileAccountPhase)) {
+    if (accountScreen > verifyIdx && !hasSignupOtpProofs(verification, f.profileFor, mobileAccountPhase)) {
       setAccountScreen(verifyIdx);
     }
   }, [
@@ -1632,13 +1513,9 @@ export function SignupScreen() {
     accountScreen,
     f.profileFor,
     mobileAccountPhase,
-    creatorEmailVerified,
     creatorPhoneVerified,
-    creatorEmailProof,
     creatorPhoneProof,
-    candidateEmailVerified,
     candidatePhoneVerified,
-    candidateEmailProof,
     candidatePhoneProof,
   ]);
 
@@ -1703,16 +1580,26 @@ export function SignupScreen() {
     setFieldErrors({});
     setSubmitError('');
 
+    // Require the single DPDP consent checkbox before creating an account.
+    const creatingAccountNow = (
+      (f.profileFor === 'Self' && currentAccountScreen === 'verify' && accountScreen >= accountScreens.length - 1)
+      || (f.profileFor !== 'Self' && !isCreatorPhase && currentAccountScreen === 'contact' && !accountProfileId)
+      || (f.profileFor !== 'Self' && isCreatorPhase && currentAccountScreen === 'verify')
+    );
+    if (creatingAccountNow && !legalConsentAccepted) {
+      setLegalConsentError('Please tick the consent checkbox to continue.');
+      showValidationError('Please accept the Privacy Policy and Terms (one checkbox) to continue.');
+      return;
+    }
+
     // Early duplicate-contact check + OTP send when leaving the contact screen.
     if (currentAccountScreen === 'contact') {
-      const email = f.profileFor === 'Self' ? f.email : undefined;
       const phone = isCreatorPhase ? f.creatorPhone : f.phone;
       const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
       setLoading(true);
       try {
         try {
           const result = await checkSignupContactAvailability({
-            ...(email ? { email } : {}),
             phone,
             phoneCountryCode,
           });
@@ -1724,14 +1611,14 @@ export function SignupScreen() {
               phase: mobileAccountPhase,
               screen: 'contact',
             });
-            applyFieldErrors({ phone: message, ...(email ? { email: message } : {}) });
+            applyFieldErrors({ phone: message });
             return;
           }
         } catch (err) {
           // Non-blocking if the check endpoint fails — final signup still enforces uniqueness.
           const message = err?.response?.data?.message;
           if (typeof message === 'string' && message.toLowerCase().includes('already')) {
-            applyFieldErrors({ phone: message, ...(email ? { email: message } : {}) });
+            applyFieldErrors({ phone: message });
             return;
           }
         }
@@ -1800,16 +1687,14 @@ export function SignupScreen() {
           || currentAccountScreen === 'employment'
           || currentAccountScreen === 'location')
       ) {
-        const passwordIdx = accountScreens.indexOf('password');
         const verifyIdx = accountScreens.indexOf('verify');
-        const target = passwordIdx >= 0 ? passwordIdx : verifyIdx;
-        if (target > accountScreen) {
+        if (verifyIdx > accountScreen) {
           trackSignupEvent('signup_screen_completed', {
             screen: currentAccountScreen,
             phase: mobileAccountPhase,
             signupType: f.profileFor === 'Self' ? 'self' : 'creator',
           });
-          setAccountScreen(target);
+          setAccountScreen(verifyIdx);
           return;
         }
       }
@@ -2149,43 +2034,6 @@ export function SignupScreen() {
     return null;
   };
 
-  // Editing a contact value invalidates the code that was already sent to it.
-  const emailBinding = isCreatorPhase
-    ? {
-      value: f.creatorEmail,
-      onChange: (value) => {
-        set('creatorEmail', value);
-        setCreatorEmailVerified(false);
-        setCreatorEmailVerifiedAt(null);
-        setCreatorEmailProof('');
-        setCreatorEmailOtp('');
-        setCreatorEmailOtpSent(false);
-      },
-      otp: creatorEmailOtp,
-      onOtpChange: setCreatorEmailOtp,
-      otpSent: creatorEmailOtpSent,
-      verified: creatorEmailVerified,
-      onSend: handleCreatorOtpSend,
-      onVerify: handleCreatorOtpVerify,
-    }
-    : {
-      value: f.email,
-      onChange: (value) => {
-        set('email', value);
-        setCandidateEmailVerified(false);
-        setCandidateEmailVerifiedAt(null);
-        setCandidateEmailProof('');
-        setCandidateEmailOtp('');
-        setCandidateEmailOtpSent(false);
-      },
-      otp: candidateEmailOtp,
-      onOtpChange: setCandidateEmailOtp,
-      otpSent: candidateEmailOtpSent,
-      verified: candidateEmailVerified,
-      onSend: handleCandidateOtpSend,
-      onVerify: handleCandidateOtpVerify,
-    };
-
   const phoneBinding = isCreatorPhase
     ? {
       countryCode: f.creatorPhoneCountryCode,
@@ -2268,6 +2116,20 @@ export function SignupScreen() {
       bodyKey={`${mobileAccountPhase}-${currentAccountScreen}-${educationStage}-${employmentStage}-${signupLang}`}
       onNext={handleAccountNext}
       nextLoading={loading}
+      nextDisabled={(currentAccountScreen === 'verify'
+        || (f.profileFor !== 'Self' && !isCreatorPhase && currentAccountScreen === 'contact' && !accountProfileId)) && !legalConsentAccepted}
+      footerNote={(currentAccountScreen === 'verify'
+        || (f.profileFor !== 'Self' && !isCreatorPhase && currentAccountScreen === 'contact' && !accountProfileId)) ? (
+        <DpdpConsentCheckbox
+          variant={f.profileFor === 'Self' || isCreatorPhase ? (f.profileFor === 'Self' ? 'self' : 'creator') : 'creator'}
+          checked={legalConsentAccepted}
+          error={legalConsentError}
+          onChange={(next) => {
+            setLegalConsentAccepted(next);
+            if (next) setLegalConsentError('');
+          }}
+        />
+      ) : null}
       onBack={handleFlowBack}
     >
       {submitError ? <FlowFormAlert message={submitError} /> : null}
@@ -2300,12 +2162,6 @@ export function SignupScreen() {
           patch={patch}
           handleCandidateGenderChange={handleCandidateGenderChange}
           handleCreatorRelationQuickPick={handleCreatorRelationQuickPick}
-          passwordRegex={passwordRegex}
-          showPwd={showPwd}
-          showCPwd={showCPwd}
-          setShowPwd={setShowPwd}
-          setShowCPwd={setShowCPwd}
-          email={emailBinding}
           phone={phoneBinding}
           fieldErrors={fieldErrors}
           onClearFieldError={clearFieldError}
@@ -2314,18 +2170,8 @@ export function SignupScreen() {
           onEditContact={() => {
             // Changing contact after OTP must re-verify — clear proofs when they leave to edit.
             if (isCreatorPhase) {
-              setCreatorEmailVerified(false);
-              setCreatorEmailVerifiedAt(null);
-              setCreatorEmailProof('');
-              setCreatorEmailOtp('');
-              setCreatorEmailOtpSent(false);
               resetCreatorPhoneVerification();
             } else {
-              setCandidateEmailVerified(false);
-              setCandidateEmailVerifiedAt(null);
-              setCandidateEmailProof('');
-              setCandidateEmailOtp('');
-              setCandidateEmailOtpSent(false);
               resetCandidatePhoneVerification();
             }
             setAccountScreen(accountScreens.indexOf('contact'));

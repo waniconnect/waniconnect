@@ -45,6 +45,26 @@ ensure_auth_cookie_mode() {
 ensure_auth_cookie_mode infra/.env.staging
 ensure_auth_cookie_mode infra/.env.prod
 
+# Selfie verification (Phase 1–2): prefer SELFIE_* keys so legacy AADHAAR_*=false
+# from the temporary disable does not keep Trusted Member off.
+ensure_selfie_verification_env() {
+  local envf="$1"
+  if ! grep -qE '^[[:space:]]*SELFIE_VERIFICATION_ENABLED=' "$envf" 2>/dev/null; then
+    printf '\n# Added by safe-deploy — selfie Trusted Member (ON; overrides legacy AADHAAR_* when set)\nSELFIE_VERIFICATION_ENABLED=true\n' >> "$envf"
+    echo "Added SELFIE_VERIFICATION_ENABLED=true to $envf"
+  fi
+  if ! grep -qE '^[[:space:]]*SELFIE_BROWSE_GATE_ENABLED=' "$envf" 2>/dev/null; then
+    printf 'SELFIE_BROWSE_GATE_ENABLED=true\n' >> "$envf"
+    echo "Added SELFIE_BROWSE_GATE_ENABLED=true to $envf"
+  fi
+  if ! grep -qE '^[[:space:]]*CHAT_IDENTITY_GATE_ENABLED=' "$envf" 2>/dev/null; then
+    printf 'CHAT_IDENTITY_GATE_ENABLED=true\n' >> "$envf"
+    echo "Added CHAT_IDENTITY_GATE_ENABLED=true to $envf"
+  fi
+}
+ensure_selfie_verification_env infra/.env.staging
+ensure_selfie_verification_env infra/.env.prod
+
 # Use repo edge nginx (HSTS/CSP). Cert paths on this host are stable.
 sed -i 's/\r$//' infra/_ensure-locations.sh infra/edge/nginx.conf 2>/dev/null || true
 

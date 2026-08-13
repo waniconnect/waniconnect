@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
+import { LegalConsentFieldsDto } from '../../common/dto/legal-consent.dto';
 
 /** Treat blank strings as absent so @IsOptional skips @IsEmail. */
 function emptyToUndefined(value: unknown): unknown {
@@ -8,7 +9,7 @@ function emptyToUndefined(value: unknown): unknown {
 	return trimmed ? trimmed : undefined;
 }
 
-export class SignupCreatorDto {
+export class SignupCreatorDto extends LegalConsentFieldsDto {
 	// Creator account fields
 	@ValidateIf((o) => !o.creatorName?.trim())
 	@IsString()

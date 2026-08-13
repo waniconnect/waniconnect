@@ -231,16 +231,9 @@ export function KundaliMilanSection({
               </div>
 
               {kundali.metadata && (
-                <div className='flex items-center justify-between pt-1'>
-                  <p className='text-[10px] text-[#9CA3AF]'>
-                    Computed on {kundali.metadata.computedAt
-                      ? new Date(kundali.metadata.computedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                      : '--'}
-                  </p>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${kundali.metadata.fromCache ? 'bg-[#EDE9FE] text-[#6C5CE7]' : 'bg-[#DCFCE7] text-[#16A34A]'}`}>
-                    {kundali.metadata.fromCache ? 'Cached' : 'Fresh'}
-                  </span>
-                </div>
+                <p className='text-[11px] leading-snug text-[#6B5344] dark:text-muted-foreground pt-1'>
+                  We&apos;re working on Kundali Milan accuracy. It might not be accurate yet — please check with your astrologer once.
+                </p>
               )}
             </>
           ) : null}

@@ -73,7 +73,7 @@ export function getMobileStepCopy(step, profileFor, profileForOther, accountPhas
   return {
     title: 'Upload your biodata',
     subtitle: 'Import details & optional verification',
-    hint: 'Upload an existing biodata, optionally add a masked Aadhaar, then confirm any missing matching fields.',
+    hint: 'Upload an existing biodata, optionally add a selfie for verification, then confirm any missing matching fields.',
     nextLabel: 'Finish',
   };
 }

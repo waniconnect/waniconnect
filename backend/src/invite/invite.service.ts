@@ -13,6 +13,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { AcceptInviteDto } from './dto/accept-invite.dto';
 import { SendInviteDto } from './dto/send-invite.dto';
 import { hashOtpCode, otpCodesMatch } from '../auth/otp-security';
+import { recordAffirmativeConsents } from '../common/consent.util';
 
 const INVITE_EMAIL_VERIFY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const INVITE_EMAIL_VERIFY_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -631,6 +632,12 @@ export class InviteService {
 	}
 
 	async acceptInvite(dto: AcceptInviteDto) {
+		if (dto.legalConsentAccepted !== true) {
+			throw new BadRequestException(
+				'You must accept the Privacy Policy, Terms, and Usage Policy to continue.',
+			);
+		}
+
 		const invite = await this.prisma.profileInvite.findUnique({
 			where: { token: dto.token },
 			include: { profile: true },
@@ -795,6 +802,8 @@ export class InviteService {
 					acceptedAt: new Date(),
 				},
 			});
+
+			await recordAffirmativeConsents(tx, candidate.id, 'invite-accept');
 
 			return { candidate, profile };
 		});
@@ -973,6 +982,8 @@ export class InviteService {
 					acceptedAt: new Date(),
 				},
 			});
+
+			await recordAffirmativeConsents(tx, creator.id, 'creator-invite-accept');
 
 			return { creator, profile: updatedProfile };
 		});

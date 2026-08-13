@@ -84,6 +84,11 @@ export async function exportMyData() {
   return res.data;
 }
 
+export async function withdrawConsent(reason) {
+  const res = await api.post('/settings/consent/withdraw', reason ? { reason } : {});
+  return res.data;
+}
+
 export async function getPushPublicKey() {
   const res = await api.get('/notifications/push/public-key');
   return res.data;

@@ -47,7 +47,7 @@ export function getSignupStageMeta({
   }
 
   if (step === 2) {
-    if (gateStage === 'aadhaar') {
+    if (gateStage === 'selfie' || gateStage === 'aadhaar') {
       return {
         eyebrow: 'Profile essentials',
         stepLabel: 'Profile essentials · verification',

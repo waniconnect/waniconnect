@@ -16,6 +16,10 @@ import {
 } from './signup/SignupFlowShell';
 import { OtpBlock } from './signup/SignupAccountFields';
 import { useDismissBootSplash } from '../utils/dismissBootSplash';
+import {
+  DpdpConsentCheckbox,
+  DPDP_CONSENT_POLICY_VERSION,
+} from '../settings/DpdpConsentCheckbox';
 
 function maskPhone(phone, countryCode = '91') {
   const digits = String(phone || '').replace(/\D/g, '');
@@ -117,6 +121,8 @@ export function InviteAcceptScreen() {
   });
 
   const [inviteInfo, setInviteInfo] = useState(null);
+  const [legalConsentAccepted, setLegalConsentAccepted] = useState(false);
+  const [legalConsentError, setLegalConsentError] = useState('');
 
   const showAuthError = (message) => {
     toast.error(message, { position: 'top-center' });
@@ -384,12 +390,19 @@ export function InviteAcceptScreen() {
 
   const handleAcceptInvite = async () => {
     if (!inviteToken || !canSetPassword) return;
+    if (!legalConsentAccepted) {
+      setLegalConsentError('Please tick the consent checkbox to continue.');
+      toast.error('Please accept the Privacy Policy and Terms to continue.', { position: 'top-center' });
+      return;
+    }
     setError('');
     setSubmitting(true);
     try {
       const result = await acceptInvite({
         token: inviteToken,
         password,
+        legalConsentAccepted: true,
+        legalConsentPolicyVersion: DPDP_CONSENT_POLICY_VERSION,
       });
       const gaps = Array.isArray(result?.matchingGaps) ? result.matchingGaps : [];
       trackSignupEvent(isCreatorInvite ? 'creator_invite_accepted' : 'invite_accepted', {
@@ -451,7 +464,7 @@ export function InviteAcceptScreen() {
       if (requiresPhone && !phoneVerified) return !phoneOtpReady;
       return true;
     }
-    return !canSetPassword || passwordMismatch;
+    return !canSetPassword || passwordMismatch || !legalConsentAccepted;
   })();
 
   const nextLabel = (() => {
@@ -555,6 +568,17 @@ export function InviteAcceptScreen() {
       brandSubhead={brandSubhead}
       brandHighlights={brandHighlights}
       onNext={handlePrimary}
+      footerNote={bothVerified && inviteValid && !success ? (
+        <DpdpConsentCheckbox
+          variant="invite"
+          checked={legalConsentAccepted}
+          error={legalConsentError}
+          onChange={(next) => {
+            setLegalConsentAccepted(next);
+            if (next) setLegalConsentError('');
+          }}
+        />
+      ) : null}
       nextDisabled={nextDisabled}
       nextLoading={submitting || loading}
       nextLabel={nextLabel}

@@ -28,38 +28,41 @@ export function getAadhaarBrowseLimitPayload(error) {
   return { ...payload, ...(nested || {}) };
 }
 
-export function resolveAadhaarContentType(file) {
+/** Selfie verification: JPG/PNG only. */
+export function resolveSelfieContentType(file) {
   const raw = String(file?.type || '').toLowerCase();
   if (raw === 'image/jpg') return 'image/jpeg';
-  if (['application/pdf', 'image/jpeg', 'image/png'].includes(raw)) return raw;
+  if (['image/jpeg', 'image/png'].includes(raw)) return raw;
   const name = String(file?.name || '').toLowerCase();
-  if (name.endsWith('.pdf')) return 'application/pdf';
   if (name.endsWith('.png')) return 'image/png';
   if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
   return '';
 }
 
-export async function uploadMaskedAadhaar(profileId, file) {
-  const contentType = resolveAadhaarContentType(file);
+/** @deprecated Use resolveSelfieContentType */
+export function resolveAadhaarContentType(file) {
+  return resolveSelfieContentType(file);
+}
+
+export async function uploadVerificationSelfie(profileId, file) {
+  const contentType = resolveSelfieContentType(file);
   if (!contentType) {
-    throw new Error('Upload a PDF, JPG, or PNG file.');
+    throw new Error('Upload a clear selfie as JPG or PNG.');
   }
 
-  const presign = await api.post('/verification/masked-aadhaar/presign', {
+  const presign = await api.post('/verification/selfie/presign', {
     profileId,
     contentType,
     fileSizeBytes: file.size,
-    originalFileName: file.name,
+    originalFileName: file.name || 'verification-selfie.jpg',
   });
 
   const session = presign.data;
 
-  // Upload via Nest (not browser→S3). Phone/LAN PWAs otherwise hit S3 CORS
-  // and surface a useless "Failed to fetch".
   const form = new FormData();
-  form.append('file', file, file.name || 'masked-aadhaar');
+  form.append('file', file, file.name || 'verification-selfie.jpg');
   await api.post(
-    `/verification/masked-aadhaar/${session.verificationDocumentId}/upload`,
+    `/verification/selfie/${session.verificationDocumentId}/upload`,
     form,
     {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -76,13 +79,18 @@ export async function uploadMaskedAadhaar(profileId, file) {
         .map((byte) => byte.toString(16).padStart(2, '0'))
         .join('');
     } catch {
-      // Non-secure contexts (http://LAN-IP) may lack subtle crypto — optional.
+      // Non-secure contexts may lack subtle crypto — optional.
     }
   }
 
-  const complete = await api.post('/verification/masked-aadhaar/complete', {
+  const complete = await api.post('/verification/selfie/complete', {
     verificationDocumentId: session.verificationDocumentId,
     checksumSha256,
   });
   return complete.data;
+}
+
+/** @deprecated Use uploadVerificationSelfie */
+export async function uploadMaskedAadhaar(profileId, file) {
+  return uploadVerificationSelfie(profileId, file);
 }

@@ -2115,7 +2115,8 @@ export class ChatService {
     const identityPhase = identityUnlocked ? 'none' : getChatIdentityPhase(accountAgeDays);
     const contactMessage = chatContactVerificationMessage(emailVerified, phoneVerified);
     const identityReminder = buildChatIdentityReminder(identityPhase);
-    // Day 1–6: chatting works. Day 7+: send blocked until masked Aadhaar is uploaded.
+    // When selfie verification is off, identityUnlocked is always true
+    // (no day-7 send block). Re-enable master flag to restore Trusted Member chat gate.
     // Email/phone are soft reminders only (do not block send).
     const canSendMessages = identityUnlocked || identityPhase !== 'blocked';
 
@@ -2129,14 +2130,18 @@ export class ChatService {
       identityPhase,
       canSendMessages,
       identityReminder,
-      benefits: [
-        'Other members know you are genuine',
-        'Increased trust in conversations',
-        'Continue chatting without interruption',
-        'A safer community for everyone',
-      ],
-      privacyNote:
-        'We only accept masked Aadhaar. It is securely encrypted, never shown to other members, and used only for identity verification.',
+      // Trusted-Member copy — only meaningful when the identity gate is on.
+      benefits: identityReminder
+        ? [
+          'Other members know you are genuine',
+          'Increased trust in conversations',
+          'Continue chatting without interruption',
+          'A safer community for everyone',
+        ]
+        : [],
+      privacyNote: identityReminder
+        ? 'We only accept a clear selfie. It is securely encrypted, never shown to other members, and used only for identity verification.'
+        : null,
     };
   }
 

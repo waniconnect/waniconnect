@@ -11,8 +11,9 @@ import { BirthPlaceAutocomplete } from '../../components/BirthPlaceAutocomplete'
 import { BirthTimeInput } from '../../components/BirthTimeInput';
 import { BiodataImportDialog } from '../../components/biodata-import/BiodataImportDialog';
 import { getBiodataImportAvailability, getLatestBiodataImport } from '../../../services/profileService';
-import { uploadMaskedAadhaar } from '../../../services/verificationService';
+import { uploadVerificationSelfie } from '../../../services/verificationService';
 import { COMMUNITY_OPTIONS } from '../../../config/constants';
+import { isSelfieVerificationEnabled } from '../../../config/aadhaarFeature';
 import {
   FlowField, FlowScreen, flowInputCls,
 } from './SignupFlowShell';
@@ -24,8 +25,8 @@ import { getSignupStageMeta } from './signupProgress';
 
 export { getMissingSignupConfirmFields } from '../../profile/matchingRequiredFields';
 
-const AADHAAR_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
-const AADHAAR_MAX_BYTES = 10 * 1024 * 1024;
+const SELFIE_TYPES = ['image/jpeg', 'image/png'];
+const SELFIE_MAX_BYTES = 10 * 1024 * 1024;
 const BIODATA_MAX_BYTES = 10 * 1024 * 1024;
 
 export function hydrateSignupFormFromProfile(setFormField, profile) {
@@ -44,7 +45,7 @@ export function hydrateSignupFormFromProfile(setFormField, profile) {
 
 /**
  * Step 2 of signup: biodata import is preferred (with manual escape hatch),
- * optional Aadhaar, then confirm for any still-missing matching fields.
+ * optional selfie verification, then confirm for any still-missing matching fields.
  */
 export function SignupBiodataGate({
   profileId,
@@ -55,22 +56,22 @@ export function SignupBiodataGate({
   onContinueLater,
   progressBase = 55,
 }) {
-  const [gateStage, setGateStage] = useState('biodata'); // biodata | aadhaar | confirm | whatsNext
+  const [gateStage, setGateStage] = useState('biodata'); // biodata | selfie | confirm | whatsNext
   const [importOpen, setImportOpen] = useState(false);
   const [pendingBiodataFile, setPendingBiodataFile] = useState(null);
   const [biodataDone, setBiodataDone] = useState(false);
   const [importAvailable, setImportAvailable] = useState(true);
   const [importCheckError, setImportCheckError] = useState('');
   const [checkingImport, setCheckingImport] = useState(true);
-  const [aadhaarFile, setAadhaarFile] = useState(null);
-  const [aadhaarUploading, setAadhaarUploading] = useState(false);
-  const [aadhaarDone, setAadhaarDone] = useState(false);
-  const [aadhaarError, setAadhaarError] = useState('');
+  const [selfieFile, setSelfieFile] = useState(null);
+  const [selfieUploading, setSelfieUploading] = useState(false);
+  const [selfieDone, setSelfieDone] = useState(false);
+  const [selfieError, setSelfieError] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmError, setConfirmError] = useState('');
   const appliedProfileRef = useRef(null);
   const biodataInputRef = useRef(null);
-  const aadhaarInputRef = useRef(null);
+  const selfieInputRef = useRef(null);
 
   const mergedForm = appliedProfileRef.current
     ? {
@@ -145,7 +146,7 @@ export function SignupBiodataGate({
 
   const progress = gateStage === 'biodata'
     ? progressBase
-    : gateStage === 'aadhaar'
+    : gateStage === 'selfie'
       ? progressBase + 12
       : gateStage === 'confirm'
         ? progressBase + 24
@@ -165,7 +166,12 @@ export function SignupBiodataGate({
     hydrateSignupFormFromProfile(setFormField, profile);
     setBiodataDone(true);
     setImportOpen(false);
-    setGateStage('aadhaar');
+    // Skip selfie stage when Trusted Member feature is off.
+    if (isSelfieVerificationEnabled()) {
+      setGateStage('selfie');
+      return;
+    }
+    goPastSelfie();
   };
 
   const handleBiodataApplied = (result) => {
@@ -173,7 +179,7 @@ export function SignupBiodataGate({
     afterBiodata(result?.profile || null);
   };
 
-  const goPastAadhaar = () => {
+  const goPastSelfie = () => {
     const stillMissing = getMissingSignupConfirmFields(mergedForm);
     if (stillMissing.length) {
       setGateStage('confirm');
@@ -203,34 +209,34 @@ export function SignupBiodataGate({
     }
   };
 
-  const handleAadhaarPick = (file) => {
-    setAadhaarError('');
+  const handleSelfiePick = (file) => {
+    setSelfieError('');
     if (!file) return;
-    if (!AADHAAR_TYPES.includes(file.type) && !/\.(pdf|png|jpe?g)$/i.test(file.name || '')) {
-      setAadhaarError('Upload a PDF, JPG, or PNG file.');
+    if (!SELFIE_TYPES.includes(file.type) && !/\.(png|jpe?g)$/i.test(file.name || '')) {
+      setSelfieError('Upload a clear selfie as JPG or PNG.');
       return;
     }
-    if (file.size > AADHAAR_MAX_BYTES) {
-      setAadhaarError('The document must be under 10 MB.');
+    if (file.size > SELFIE_MAX_BYTES) {
+      setSelfieError('The selfie must be under 10 MB.');
       return;
     }
-    setAadhaarFile(file);
+    setSelfieFile(file);
   };
 
-  const uploadAadhaar = async () => {
-    if (!aadhaarFile || !profileId || aadhaarUploading) return;
-    setAadhaarUploading(true);
-    setAadhaarError('');
+  const uploadSelfie = async () => {
+    if (!selfieFile || !profileId || selfieUploading) return;
+    setSelfieUploading(true);
+    setSelfieError('');
     try {
-      await uploadMaskedAadhaar(profileId, aadhaarFile);
-      setAadhaarDone(true);
-      trackSignupEvent('signup_aadhaar_uploaded', { phase: 'essentials' });
-      toast.success('Aadhaar submitted for verification.');
-      goPastAadhaar();
+      await uploadVerificationSelfie(profileId, selfieFile);
+      setSelfieDone(true);
+      trackSignupEvent('signup_selfie_uploaded', { phase: 'essentials' });
+      toast.success('Selfie submitted for verification.');
+      goPastSelfie();
     } catch (error) {
-      setAadhaarError(error?.response?.data?.message || error?.message || 'Upload failed.');
+      setSelfieError(error?.response?.data?.message || error?.message || 'Upload failed.');
     } finally {
-      setAadhaarUploading(false);
+      setSelfieUploading(false);
     }
   };
 
@@ -264,7 +270,7 @@ export function SignupBiodataGate({
           <ul className="space-y-2 text-[14px] text-[#166534]">
             <li>✓ Account created</li>
             <li>✓ Contact verified</li>
-            {aadhaarDone ? <li>✓ Aadhaar submitted</li> : null}
+            {selfieDone ? <li>✓ Selfie submitted</li> : null}
           </ul>
         </div>
         <div className="rounded-2xl border border-[#F5D0C8] bg-[#FFF7F5] px-4 py-4 space-y-3">
@@ -272,7 +278,7 @@ export function SignupBiodataGate({
           <ul className="space-y-2 text-[14px] text-[#9A3412]">
             <li>• Add at least one profile photo (required before matching)</li>
             <li>• Finish matching details from Home or Edit Profile</li>
-            {!aadhaarDone ? <li>• Aadhaar verification for the Verified badge</li> : null}
+            {!selfieDone ? <li>• Selfie verification for the Verified badge</li> : null}
           </ul>
         </div>
         {confirmError && <p className="text-[13px] text-[#DC2626]">{confirmError}</p>}
@@ -300,7 +306,12 @@ export function SignupBiodataGate({
               setImportOpen(true);
               return;
             }
-            setGateStage('aadhaar');
+            // Selfie stage only when Trusted Member feature is on.
+            if (isSelfieVerificationEnabled()) {
+              setGateStage('selfie');
+              return;
+            }
+            goPastSelfie();
           }}
           nextDisabled={checkingImport}
           nextLoading={checkingImport}
@@ -437,28 +448,28 @@ export function SignupBiodataGate({
     );
   }
 
-  if (gateStage === 'aadhaar') {
+  if (gateStage === 'selfie') {
     return (
       <FlowScreen
         progress={progress}
         stepLabel={stageMeta.stepLabel}
-        title="Aadhaar verification"
-        subtitle="Optional for now — needed later for the Verified badge and to unlock interests. Upload a masked Aadhaar, or skip and do it from Home or Settings."
-        footnote={`Mask the Aadhaar number except the last 4 digits before uploading. ${stageMeta.remainingHint}`}
+        title="Selfie verification"
+        subtitle="Optional for now — needed later for the Verified badge and to keep chatting. Upload a clear face selfie, or skip and do it from Home or Settings."
+        footnote={`JPG or PNG · under 10 MB · face clearly visible. ${stageMeta.remainingHint}`}
         titleEyebrow={stageMeta.eyebrow}
         footnoteIcon={ShieldCheck}
         onNext={() => {
-          if (aadhaarFile && !aadhaarDone) {
-            uploadAadhaar();
+          if (selfieFile && !selfieDone) {
+            uploadSelfie();
             return;
           }
-          goPastAadhaar();
+          goPastSelfie();
         }}
-        nextLoading={aadhaarUploading || saving}
+        nextLoading={selfieUploading || saving}
         onBack={() => setGateStage('biodata')}
-        onSkip={goPastAadhaar}
+        onSkip={goPastSelfie}
         skipLabel="Skip for now"
-        bodyKey="gate-aadhaar"
+        bodyKey="gate-selfie"
       >
         {onContinueLater ? (
           <button
@@ -469,42 +480,42 @@ export function SignupBiodataGate({
             Continue later from Home
           </button>
         ) : null}
-        {aadhaarDone ? (
+        {selfieDone ? (
           <div className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-5 flex items-start gap-3">
             <span className="flex size-10 items-center justify-center rounded-full bg-[#16A34A] text-white flex-shrink-0">
               <Check className="w-5 h-5" strokeWidth={3} />
             </span>
             <div>
-              <p className="text-[16px] font-semibold text-[#14532D]">Document submitted</p>
-              <p className="mt-1 text-[14px] text-[#166534]">We'll review it and unlock matching after approval.</p>
+              <p className="text-[16px] font-semibold text-[#14532D]">Selfie submitted</p>
+              <p className="mt-1 text-[14px] text-[#166534]">We'll review it and unlock chatting after approval.</p>
             </div>
           </div>
         ) : (
           <>
             <button
               type="button"
-              onClick={() => aadhaarInputRef.current?.click()}
+              onClick={() => selfieInputRef.current?.click()}
               className="flex min-h-44 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#D7C6BA] bg-white px-6 text-center transition-colors hover:border-[#6B1428]"
             >
               <span className="flex size-12 items-center justify-center rounded-2xl bg-[#F8ECEF] text-[#6B1428]">
                 <ShieldCheck className="size-5" />
               </span>
               <span className="mt-3 text-[16px] font-bold text-[#1A1A1A]">
-                {aadhaarFile ? aadhaarFile.name : 'Upload masked Aadhaar'}
+                {selfieFile ? selfieFile.name : 'Upload selfie'}
               </span>
-              <span className="mt-1 text-[13px] text-[#6B5344]">PDF, JPG or PNG · under 10 MB</span>
+              <span className="mt-1 text-[13px] text-[#6B5344]">JPG or PNG · under 10 MB</span>
             </button>
             <input
-              ref={aadhaarInputRef}
+              ref={selfieInputRef}
               type="file"
-              accept=".pdf,image/jpeg,image/png"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
               className="hidden"
               onChange={(e) => {
-                handleAadhaarPick(e.target.files?.[0]);
+                handleSelfiePick(e.target.files?.[0]);
                 e.target.value = '';
               }}
             />
-            {aadhaarError && <p className="text-[13px] text-[#DC2626]">{aadhaarError}</p>}
+            {selfieError && <p className="text-[13px] text-[#DC2626]">{selfieError}</p>}
           </>
         )}
       </FlowScreen>
@@ -523,7 +534,7 @@ export function SignupBiodataGate({
       footnote={`Birth place must be chosen from the suggestions so kundali can use coordinates. ${stageMeta.remainingHint}`}
       onNext={handleConfirmNext}
       nextLoading={saving}
-      onBack={() => setGateStage(biodataDone ? 'aadhaar' : 'biodata')}
+      onBack={() => setGateStage(biodataDone ? 'selfie' : 'biodata')}
       onSkip={onContinueLater ? handleContinueLater : undefined}
       skipLabel="Continue later"
       bodyKey="gate-confirm"

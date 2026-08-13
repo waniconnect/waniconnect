@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import {
   getVerificationStatus,
-  resolveAadhaarContentType,
-  uploadMaskedAadhaar,
+  resolveSelfieContentType,
+  uploadVerificationSelfie,
 } from '../../services/verificationService';
 import { useAuthContext } from '../../context/AuthContext';
 
@@ -21,12 +21,12 @@ function buildStatusCopy(status) {
   const browse = status?.browseAccess;
   const relation = browse?.relationLabel || 'your';
   const isSelf = String(browse?.profileFor || 'SELF').toUpperCase() === 'SELF';
-  const whose = isSelf ? 'your masked Aadhaar' : `${relation} masked Aadhaar`;
+  const whose = isSelf ? 'your selfie' : `${relation} selfie`;
 
   return {
     DOCUMENT_PENDING: {
       eyebrow: 'Profile privacy',
-      title: browse?.copy?.title || 'Upload masked Aadhaar to verify',
+      title: browse?.copy?.title || 'Upload a selfie to verify',
       detail: `Upload ${whose} · deleted after approval`,
       tone: 'amber',
       Icon: ShieldCheck,
@@ -47,14 +47,14 @@ function buildStatusCopy(status) {
     },
     REJECTED: {
       eyebrow: 'Needs attention',
-      title: 'Re-upload masked Aadhaar',
-      detail: `Please upload a corrected ${whose}.`,
+      title: 'Re-upload selfie',
+      detail: `Please upload a clearer ${whose}.`,
       tone: 'red',
       Icon: AlertCircle,
     },
     ON_HOLD: {
       eyebrow: 'Action needed',
-      title: 'Upload masked Aadhaar to continue',
+      title: 'Upload a selfie to continue',
       detail: `Upload ${whose} to unlock more profiles.`,
       tone: 'red',
       Icon: AlertCircle,
@@ -109,29 +109,29 @@ export function ProfileVerificationCard({ onStatusChange, className = '', tone }
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (!resolveAadhaarContentType(file)) {
-      setError('Upload a PDF, JPG, or PNG file.');
+    if (!resolveSelfieContentType(file)) {
+      setError('Upload a clear selfie as JPG or PNG.');
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError('The verification document must be under 10 MB.');
+      setError('The selfie must be under 10 MB.');
       return;
     }
     if (!status?.profileId) {
-      setError('Complete your basic profile before uploading a verification document.');
+      setError('Complete your basic profile before uploading a selfie.');
       return;
     }
 
     setUploading(true);
     setError('');
     try {
-      await uploadMaskedAadhaar(status.profileId, file);
+      await uploadVerificationSelfie(status.profileId, file);
       await loadStatus();
     } catch (uploadError) {
       setError(
         uploadError?.response?.data?.message
         || uploadError?.message
-        || 'Could not upload the verification document.',
+        || 'Could not upload the selfie.',
       );
     } finally {
       setUploading(false);
@@ -154,9 +154,7 @@ export function ProfileVerificationCard({ onStatusChange, className = '', tone }
     status?.verificationStatus || 'DOCUMENT_PENDING',
   );
   const toneClass = tone === 'soft' ? TONES.soft : TONES[current.tone];
-  const uploadLabel = String(status?.browseAccess?.profileFor || 'SELF').toUpperCase() === 'SELF'
-    ? 'Upload'
-    : 'Upload';
+  const uploadLabel = 'Upload selfie';
 
   return (
     <section
@@ -197,7 +195,7 @@ export function ProfileVerificationCard({ onStatusChange, className = '', tone }
             <input
               ref={inputRef}
               type="file"
-              accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
               onChange={handleFile}
               className="hidden"
             />

@@ -45,8 +45,8 @@ describe('assertPhotoInterestQuota', () => {
     })).resolves.toBeUndefined();
   });
 
-  it('allows the first three interests without a photo', async () => {
-    const prisma = makePrisma({ photoCount: 0, sentCount: 2 });
+  it('allows the first interest without a photo', async () => {
+    const prisma = makePrisma({ photoCount: 0, sentCount: 0 });
     await expect(assertPhotoInterestQuota({
       prisma,
       actorUserId: 'u1',
@@ -55,8 +55,8 @@ describe('assertPhotoInterestQuota', () => {
     })).resolves.toBeUndefined();
   });
 
-  it('blocks the 4th new interest without a photo', async () => {
-    const prisma = makePrisma({ photoCount: 0, sentCount: 3 });
+  it('blocks the 2nd new interest without a photo', async () => {
+    const prisma = makePrisma({ photoCount: 0, sentCount: 1 });
     await expect(assertPhotoInterestQuota({
       prisma,
       actorUserId: 'u1',

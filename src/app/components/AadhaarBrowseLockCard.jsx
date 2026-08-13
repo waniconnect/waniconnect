@@ -1,7 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 
 /**
- * Soft lock face for Discover / Profile View when free Aadhaar browse quota is used.
+ * Soft lock face for Discover / Profile View when free selfie browse quota is used.
  */
 export function AadhaarBrowseLockCard({
   browseAccess,
@@ -10,9 +10,9 @@ export function AadhaarBrowseLockCard({
   compact = false,
 }) {
   const copy = browseAccess?.copy;
-  const title = copy?.title || 'Upload masked Aadhaar to see more';
+  const title = copy?.title || 'Upload a selfie to see more';
   const body = copy?.body
-    || 'To see more profiles and help maintain privacy on this platform, we request a masked Aadhaar card. It is not stored long-term — once an admin approves, the Aadhaar is deleted. This is only for verification to keep genuine profiles on WaniConnect.';
+    || 'To see more profiles and help keep WaniConnect genuine, upload a clear selfie for verification. It is not stored long-term — once an admin approves, the file is deleted.';
 
   return (
     <div
@@ -35,8 +35,11 @@ export function AadhaarBrowseLockCard({
         onClick={onVerify}
         className="mt-6 inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#6B1428] px-6 text-sm font-semibold text-white"
       >
-        Upload masked Aadhaar
+        Upload selfie
       </button>
     </div>
   );
 }
+
+/** @deprecated Alias — prefer importing AadhaarBrowseLockCard until a full rename pass. */
+export const SelfieBrowseLockCard = AadhaarBrowseLockCard;

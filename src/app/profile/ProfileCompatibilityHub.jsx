@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { KundaliMilanSection } from '../kundali/KundaliMilanSection';
 import { ProfileTrustCallout } from './ProfileTrustCallout';
-import { trustKundaliDetailsPlain, trustKundaliMilanPlain } from './profileTrustCopy';
+import { trustKundaliDetailsPlain } from './profileTrustCopy';
 import { formatBirthPlaceDisplay } from './ProfileCandidateDetailsCard';
 import { profileValueLabel } from './profileValueLabel';
 
@@ -30,19 +30,14 @@ export function ProfileCompatibilityHub({
   return (
     <div className="flex flex-col gap-4">
       {!isOwnProfile ? (
-        <>
-          <ProfileTrustCallout variant="cultural">
-            {trustKundaliMilanPlain(t)}
-          </ProfileTrustCallout>
-          <KundaliMilanSection
-            kundali={kundali}
-            loading={kundaliLoading}
-            error={kundaliError}
-            embedded
-            compactTableDefault
-            onOpenBirthChart={onOpenBirthChart}
-          />
-        </>
+        <KundaliMilanSection
+          kundali={kundali}
+          loading={kundaliLoading}
+          error={kundaliError}
+          embedded
+          compactTableDefault
+          onOpenBirthChart={onOpenBirthChart}
+        />
       ) : (
         <>
           <ProfileTrustCallout variant="cultural">

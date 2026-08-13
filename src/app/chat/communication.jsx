@@ -384,7 +384,7 @@ export function ChatScreen() {
           dismissible: reminder.level !== 'blocked',
           title: reminder.title,
           body: reminder.body,
-          ctaLabel: reminder.cta || 'Become a Trusted Member',
+          ctaLabel: reminder.cta || 'Verify with selfie',
           route: '/profile/verification',
           benefits: reminder.level === 'blocked' || reminder.level === 'strong'
             ? (identityAccess.benefits || [])
@@ -2254,7 +2254,7 @@ export function ChatScreen() {
                 </div>
               </div>
 
-              {error && !/verify|email|phone|identity|aadhaar|trusted member/i.test(error) ? (
+              {error && !/verify|email|phone|identity|aadhaar|selfie|trusted member/i.test(error) ? (
                 <div className="px-4 pb-3">
                   <div className="flex items-start gap-3 rounded-2xl border border-[#FCA5A5]/80 bg-[#FEF2F2] dark:bg-[#3A1520] dark:border-[#9F1239]/70 px-3.5 py-3">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FEE2E2] dark:bg-[#7F1D1D]/60">

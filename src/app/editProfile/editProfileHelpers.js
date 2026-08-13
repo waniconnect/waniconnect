@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { degreeDisplayLabel } from '../../config/educationOptions';
 import { MATCHING_FIELD_LABELS } from '../profile/matchingRequiredFields';
 import { partnerPreferencesDone } from './partnerExpectations';
+import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
 
 export {
   PARTNER_PREF_OPTIONS,
@@ -111,8 +112,11 @@ export function buildWhatsLeftItems(ctx) {
   if (contactInfo?.phone && !contactInfo.phoneVerified) {
     items.push({ id: 'phone', label: 'Verify WhatsApp', minutes: 2, action: { view: 'menu', scroll: 'contact' } });
   }
-  if (['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus)) {
-    items.push({ id: 'aadhaar', label: 'Become a Trusted Member', minutes: 3, action: { view: 'menu', scroll: 'verification' } });
+  if (
+    isSelfieVerificationEnabled()
+    && ['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus)
+  ) {
+    items.push({ id: 'selfie', label: 'Verify with selfie', minutes: 3, action: { view: 'menu', scroll: 'verification' } });
   }
 
   return items.slice(0, 6);

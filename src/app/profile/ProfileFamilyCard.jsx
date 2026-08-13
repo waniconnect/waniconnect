@@ -12,6 +12,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { formatPersonName } from '../../config/constants';
+import { parseStoredPhone } from '../utils/phoneData';
 import { SingleLineFitText } from '../components/SingleLineFitText';
 import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { profileValueLabel } from './profileValueLabel';
@@ -49,6 +50,21 @@ function cleanText(value) {
   return t || null;
 }
 
+/** Family mobiles show national number only — no leading country code (e.g. 91). */
+function formatFamilyMobile(value) {
+  const raw = cleanText(value);
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return raw;
+  // India: strip trunk/country prefix when the remainder is a full 10-digit mobile.
+  if (digits.startsWith('91') && digits.length === 12) return digits.slice(2);
+  if (digits.startsWith('0') && digits.length === 11) return digits.slice(1);
+  if (digits.length === 10) return digits;
+  const { national } = parseStoredPhone(digits);
+  if (national && national.length >= 8) return national;
+  return digits;
+}
+
 function shortName(displayName) {
   const t = cleanText(displayName);
   if (!t) return null;
@@ -73,7 +89,7 @@ function buildFacts(occupation, city, mobile, isDeceased) {
     facts.push({ kind: 'location', value: shortenFact(city, 22) });
   }
   if (!isDeceased && cleanText(mobile)) {
-    facts.push({ kind: 'mobile', value: cleanText(mobile) });
+    facts.push({ kind: 'mobile', value: formatFamilyMobile(mobile) });
   }
   return facts;
 }
@@ -157,28 +173,15 @@ function FactRow({ kind, value, className = '' }) {
 
 function FactList({ facts = [] }) {
   if (!facts.length) return null;
-  const primary = facts.filter((f) => f.kind !== 'mobile');
-  const mobile = facts.find((f) => f.kind === 'mobile');
+  // One fact per row: occupation → location → phone (under the name).
+  const ordered = ['occupation', 'location', 'mobile']
+    .map((kind) => facts.find((f) => f.kind === kind))
+    .filter(Boolean);
   return (
     <div className="mt-1 min-w-0 space-y-0.5">
-      {primary.length ? (
-        <div className="flex min-w-0 flex-nowrap items-center gap-x-1 overflow-hidden">
-          {primary.map((f, i) => (
-            <span
-              key={`${f.kind}-${f.value}`}
-              className={`inline-flex min-w-0 items-center gap-x-1 overflow-hidden ${
-                primary.length > 1 ? 'flex-1' : 'w-full'
-              }`}
-            >
-              {i > 0 ? (
-                <span className="flex-shrink-0 text-[#9A7B4F] dark:text-[#E8D5A3]/70 select-none font-bold" aria-hidden="true">·</span>
-              ) : null}
-              <FactRow kind={f.kind} value={f.value} />
-            </span>
-          ))}
-        </div>
-      ) : null}
-      {mobile ? <FactRow kind={mobile.kind} value={mobile.value} className="flex-none" /> : null}
+      {ordered.map((f) => (
+        <FactRow key={`${f.kind}-${f.value}`} kind={f.kind} value={f.value} className="w-full flex-none" />
+      ))}
     </div>
   );
 }

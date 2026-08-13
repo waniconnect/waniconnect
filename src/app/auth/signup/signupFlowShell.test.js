@@ -11,10 +11,15 @@ import {
 } from './SignupFlowShell';
 
 describe('getAccountScreens', () => {
-  it('gives Self name → gender → birthday → height → marital → education → employment → location → contact → codes → password', () => {
+  it('gives Self name → gender → birthday → height → marital → education → employment → location → contact → codes', () => {
     expect(getAccountScreens('Self', 'creator')).toEqual([
-      'identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify', 'password',
+      'identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify',
     ]);
+  });
+
+  it('does not collect email or password during Self signup', () => {
+    expect(getAccountScreens('Self', 'creator')).not.toContain('password');
+    expect(getAccountScreens('Son', 'creator')).not.toContain('password');
   });
 
   it('collects both names on the creator pass and skips identity on the candidate pass', () => {
@@ -74,11 +79,9 @@ describe('signup OTP screen guards', () => {
   });
 
   it('clamps restored screen index back to verify when proofs are missing', () => {
-    const passwordIdx = getAccountScreens('Self', 'creator').indexOf('password');
-    expect(clampSignupAccountScreen(passwordIdx, 'Self', 'creator', {})).toBe(
-      getAccountScreens('Self', 'creator').indexOf('verify'),
-    );
-    expect(clampSignupAccountScreen(passwordIdx, 'Self', 'creator', fullSelfProofs)).toBe(passwordIdx);
+    const verifyIdx = getAccountScreens('Self', 'creator').indexOf('verify');
+    expect(clampSignupAccountScreen(verifyIdx + 3, 'Self', 'creator', {})).toBe(verifyIdx);
+    expect(clampSignupAccountScreen(verifyIdx, 'Self', 'creator', fullSelfProofs)).toBe(verifyIdx);
   });
 });
 
@@ -173,9 +176,11 @@ describe('getAccountScreenCopy', () => {
     expect(copy.guide?.tip).toMatch(/daughter/i);
   });
 
-  it('keeps Self identity in first person', () => {
-    const copy = getAccountScreenCopy('identity', { profileFor: 'Self', phase: 'creator' });
-    expect(copy.title).toBe("What's your name?");
+  it('asks Self for WhatsApp only on contact — email and password come later in Settings', () => {
+    const copy = getAccountScreenCopy('contact', { profileFor: 'Self', phase: 'creator' });
+    expect(copy.title).toBe('Your WhatsApp');
+    expect(copy.subtitle).toMatch(/Settings/i);
+    expect(copy.subtitle).not.toMatch(/email a verification link/i);
   });
 
   it('uses the custom relation label for Other contact', () => {

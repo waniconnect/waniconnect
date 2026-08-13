@@ -6,7 +6,7 @@ export const LEGAL_SUPPORT_EMAIL = 'support@waniconnect.com';
 export const LEGAL_PRIVACY_EMAIL = 'privacy@waniconnect.in';
 export const LEGAL_LEGAL_EMAIL = 'legal@waniconnect.in';
 /** Shown on policy pages — keep in sync when legal text changes. */
-export const LEGAL_LAST_UPDATED = 'August 9, 2026';
+export const LEGAL_LAST_UPDATED = 'August 14, 2026';
 
 /** Data Fiduciary / Grievance Officer disclosures (DPDP Act, 2023). */
 export const LEGAL_DATA_FIDUCIARY = 'Wani Connect (operated via waniconnect.com)';
@@ -137,7 +137,7 @@ export function LegalDocShell({ title, children, footer }) {
   );
 }
 
-/** Compact consent footer — legal docs open in the system browser (public URL). */
+/** Compact policy links — agreement is captured by DpdpConsentCheckbox (unticked). */
 export function LegalConsentNote({ className = '' }) {
   const { t } = useTranslation();
   const link = (route, label) => (
@@ -156,15 +156,18 @@ export function LegalConsentNote({ className = '' }) {
       className={`w-full px-0.5 text-center text-[11px] sm:text-[12px] leading-[1.45] tracking-[0.005em] text-[#8C7A6B] ${className}`.trim()}
     >
       <span className="block sm:whitespace-nowrap">
-        {t('login.legal.agreePrefix')}{' '}
+        {t('login.legal.readPrefix', { defaultValue: 'Please read our' })}{' '}
         {link('terms', t('login.legal.consumerTerms'))}
-      </span>
-      <span className="block sm:whitespace-nowrap">
-        {t('login.legal.and')}{' '}
+        {', '}
         {link('usage', t('login.legal.usagePolicy'))}
-        {t('login.legal.acknowledge')}{' '}
+        {', '}
         {link('privacy', t('login.legal.privacyPolicy'))}
         {t('login.legal.period')}
+      </span>
+      <span className="block sm:whitespace-nowrap text-[10px] sm:text-[11px] opacity-90 mt-0.5">
+        {t('login.legal.consentLater', {
+          defaultValue: 'You will confirm with one checkbox before your account is created.',
+        })}
       </span>
     </p>
   );

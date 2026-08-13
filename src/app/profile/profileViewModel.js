@@ -1,4 +1,5 @@
 import { profileValueLabel } from './profileValueLabel';
+import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
 
 /**
  * Phase 1 — shared Profile View trust / privacy / interaction helpers.
@@ -358,11 +359,12 @@ export function buildCompactTrustMetaLine({ profileManagement, managedByCommunit
 }
 
 /**
- * Full profile verification:
+ * Full profile verification (green badge):
  * - 100% profile completion
  * - phone OTP verified
  * - email verified (inbox link)
- * - masked Aadhaar approved by admin
+ * - selfie verification approved by admin (when SELFIE_VERIFICATION is ON — default)
+ *
  * @param {{
  *   phoneVerified?: boolean,
  *   emailVerified?: boolean,
@@ -376,8 +378,9 @@ export function resolveProfileVerification(input = {}) {
   const emailVerified = Boolean(input.emailVerified);
   const profileCompletionScore = Number(input.profileCompletionScore) || 0;
   const verificationStatus = String(input.verificationStatus || '').toUpperCase();
-  const aadhaarApproved = verificationStatus === 'APPROVED';
-  const verified = profileCompletionScore >= 100 && phoneVerified && emailVerified && aadhaarApproved;
+  const selfieFeatureOn = isSelfieVerificationEnabled();
+  const selfieApproved = !selfieFeatureOn || verificationStatus === 'APPROVED';
+  const verified = profileCompletionScore >= 100 && phoneVerified && emailVerified && selfieApproved;
 
   const unmetVerificationChecks = [];
   if (profileCompletionScore < 100) {
@@ -385,15 +388,15 @@ export function resolveProfileVerification(input = {}) {
   }
   if (!phoneVerified) unmetVerificationChecks.push('Phone is not OTP verified');
   if (!emailVerified) unmetVerificationChecks.push('Email is not verified');
-  if (!aadhaarApproved) {
+  if (selfieFeatureOn && !selfieApproved) {
     if (verificationStatus === 'PENDING_REVIEW') {
-      unmetVerificationChecks.push('Masked Aadhaar is under admin review');
+      unmetVerificationChecks.push('Selfie verification is under admin review');
     } else if (verificationStatus === 'REJECTED') {
-      unmetVerificationChecks.push('Masked Aadhaar needs re-upload and approval');
+      unmetVerificationChecks.push('Selfie needs re-upload and approval');
     } else if (verificationStatus === 'ON_HOLD') {
-      unmetVerificationChecks.push('Masked Aadhaar verification is on hold');
+      unmetVerificationChecks.push('Selfie verification is on hold');
     } else {
-      unmetVerificationChecks.push('Masked Aadhaar is not admin approved');
+      unmetVerificationChecks.push('Selfie verification is not admin approved');
     }
   }
 
@@ -406,8 +409,10 @@ export function resolveProfileVerification(input = {}) {
     : 'Still needed for full verification';
 
   const verificationHint = verified
-    ? 'Fully verified: profile is 100% complete, phone is OTP verified, email is verified, and masked Aadhaar has been approved.'
-    : `Verification pending: ${unmetVerificationChecks.join('; ')}. Full verification checks completion, phone OTP, email link, and masked Aadhaar approval.`;
+    ? (selfieFeatureOn
+      ? 'Fully verified: profile is 100% complete, phone is OTP verified, email is verified, and selfie verification has been approved.'
+      : 'Fully verified: profile is 100% complete, phone is OTP verified, and email is verified.')
+    : `Verification pending: ${unmetVerificationChecks.join('; ')}. Full verification checks completion, phone OTP, and email${selfieFeatureOn ? ', and selfie approval' : ''}.`;
 
   return {
     verified,
@@ -415,13 +420,18 @@ export function resolveProfileVerification(input = {}) {
     emailVerified,
     profileCompletionScore,
     verificationStatus,
-    aadhaarApproved,
+    selfieApproved,
+    selfieRequired: selfieFeatureOn,
+    // Legacy aliases used by checklist UI until Phase 2 rename.
+    aadhaarApproved: selfieApproved,
+    aadhaarRequired: selfieFeatureOn,
     unmetVerificationChecks,
     badgeLabel,
     hintTitle,
     verificationHint,
-    meaning:
-      'Verified profile = 100% profile completion + phone OTP + verified email + masked Aadhaar approved by admin.',
+    meaning: selfieFeatureOn
+      ? 'Verified profile = 100% profile completion + phone OTP + verified email + selfie approved by admin.'
+      : 'Verified profile = 100% profile completion + phone OTP + verified email.',
   };
 }
 

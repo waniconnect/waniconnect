@@ -1,6 +1,7 @@
 /**
  * Discover browse ranking for the community pool.
- * For You recommendations are filtered + ranked on the backend (`mode=forYou`).
+ * For You recommendations are filtered + ranked on the backend (`mode=forYou`),
+ * with the same quality tie-break (completion → photos → verification tasks).
  */
 
 import { hasPartnerFitCriteria } from '../profile/compatibility';
@@ -134,17 +135,37 @@ function lastSeenBoost(lastSeenAt, windows) {
   return 0;
 }
 
-function createdBoost(createdAt) {
-  if (!createdAt) return 0;
-  const date = new Date(createdAt);
-  if (Number.isNaN(date.getTime())) return 0;
-  const days = (Date.now() - date.getTime()) / (1000 * 60 * 60 * 24);
-  if (days < 7) return 40;
-  if (days < 30) return 18;
+function photoCountOf(match) {
+  const n = Number(match?.photoCount);
+  if (Number.isFinite(n) && n > 0) return n;
+  return match?.photo ? 1 : 0;
+}
+
+function completionOf(match) {
+  const n = Number(match?.profileCompletionScore);
+  if (Number.isFinite(n) && n >= 0) return Math.min(100, n);
   return 0;
 }
 
-/** Personalized recommendation score (higher = earlier in For You). */
+/** Phone + email + Aadhaar checklist progress (0–3). Falls back from `verified`. */
+export function verificationTaskCountOf(match) {
+  const n = Number(match?.verificationTaskCount);
+  if (Number.isFinite(n) && n >= 0) return Math.min(3, n);
+  return match?.verified ? 3 : 0;
+}
+
+/**
+ * Profile quality: completion (primary) → photo count → verification tasks.
+ * Weights keep 100% completion ahead of any photo/task gap.
+ */
+export function scoreProfileQuality(match) {
+  const completion = completionOf(match);
+  const photos = photoCountOf(match);
+  const tasks = verificationTaskCountOf(match);
+  return completion * 10_000 + photos * 100 + tasks;
+}
+
+/** Personalized recommendation score (higher = earlier in For You). Prefs stay above quality. */
 export function scoreForYou(match, { online = null } = {}) {
   const allowPresence = Boolean(match?.showLastSeen);
   let score = 0;
@@ -159,18 +180,9 @@ export function scoreForYou(match, { online = null } = {}) {
   return score;
 }
 
-/** Exploratory browse score (higher = earlier in Discover). */
-export function scoreDiscover(match, { online = null } = {}) {
-  const allowPresence = Boolean(match?.showLastSeen);
-  let score = 0;
-  score += createdBoost(match.createdAt);
-  if (allowPresence) {
-    score += lastSeenBoost(match.lastSeenAt, [[1, 55], [3, 35], [14, 15]]);
-  }
-  if (allowPresence && online === true) score += 42;
-  if (match.verified) score += 28;
-  if (!match.interestSent) score += 22;
-  return score;
+/** Discover browse score — profile completeness first, then photos & verification. */
+export function scoreDiscover(match) {
+  return scoreProfileQuality(match);
 }
 
 /**
@@ -181,15 +193,19 @@ export function scoreDiscover(match, { online = null } = {}) {
 export function rankDiscoverFeed(feed, matches, getOnlineStatus) {
   const list = Array.isArray(matches) ? [...matches] : [];
   const mode = normalizeDiscoverFeed(feed);
-  const scorer = mode === DISCOVER_FEED.FOR_YOU ? scoreForYou : scoreDiscover;
 
   list.sort((a, b) => {
-    const aUser = a?.candidateUserId || a?.createdByUserId || a?.userId || null;
-    const bUser = b?.candidateUserId || b?.createdByUserId || b?.userId || null;
-    const aOnline = a?.showLastSeen && aUser && getOnlineStatus ? getOnlineStatus(aUser) : null;
-    const bOnline = b?.showLastSeen && bUser && getOnlineStatus ? getOnlineStatus(bUser) : null;
-    const diff = scorer(b, { online: bOnline }) - scorer(a, { online: aOnline });
-    if (diff !== 0) return diff;
+    if (mode === DISCOVER_FEED.FOR_YOU) {
+      const aUser = a?.candidateUserId || a?.createdByUserId || a?.userId || null;
+      const bUser = b?.candidateUserId || b?.createdByUserId || b?.userId || null;
+      const aOnline = a?.showLastSeen && aUser && getOnlineStatus ? getOnlineStatus(aUser) : null;
+      const bOnline = b?.showLastSeen && bUser && getOnlineStatus ? getOnlineStatus(bUser) : null;
+      const prefDiff = scoreForYou(b, { online: bOnline }) - scoreForYou(a, { online: aOnline });
+      if (prefDiff !== 0) return prefDiff;
+    }
+
+    const qualityDiff = scoreProfileQuality(b) - scoreProfileQuality(a);
+    if (qualityDiff !== 0) return qualityDiff;
     return String(a?.name || '').localeCompare(String(b?.name || ''));
   });
 

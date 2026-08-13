@@ -1,6 +1,15 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
+import { LegalConsentFieldsDto } from '../../common/dto/legal-consent.dto';
 
-export class SignupSelfDto {
+/** Treat blank strings as absent so @IsOptional skips @IsEmail / password rules. */
+function emptyToUndefined(value: unknown): unknown {
+	if (typeof value !== 'string') return value;
+	const trimmed = value.trim();
+	return trimmed ? trimmed : undefined;
+}
+
+export class SignupSelfDto extends LegalConsentFieldsDto {
 	/** Preferred: given name at Candidate self-signup. */
 	@ValidateIf((o) => !o.name?.trim())
 	@IsString()
@@ -19,8 +28,11 @@ export class SignupSelfDto {
 	@MinLength(2)
 	name?: string;
 
+	/** Optional — candidates can add an email later from Settings. */
+	@Transform(({ value }) => emptyToUndefined(value))
+	@IsOptional()
 	@IsEmail()
-	email!: string;
+	email?: string;
 
 	@Matches(/^\+?\d{6,15}$/)
 	phone!: string;
@@ -37,11 +49,14 @@ export class SignupSelfDto {
 	@IsString()
 	dob?: string;
 
+	/** Optional — candidates can set a password later from Settings. */
+	@Transform(({ value }) => emptyToUndefined(value))
+	@IsOptional()
 	@Matches(/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/, {
 		message:
 			'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
 	})
-	password!: string;
+	password?: string;
 
 	/** One-time proof from POST /auth/otp/verify (WhatsApp). */
 	@IsString()

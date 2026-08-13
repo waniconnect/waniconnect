@@ -420,6 +420,8 @@ export function SearchScreen() {
           ...m,
           photo: m.photo || null,
           photoCount: Number(m.photoCount) || (m.photo ? 1 : 0),
+          profileCompletionScore: Number(m.profileCompletionScore) || 0,
+          verificationTaskCount: Number(m.verificationTaskCount) || (m.verified ? 3 : 0),
           location: m.location || t('discover.locationNotSet'),
           name: m.name || t('discover.unnamedProfile'),
           occupation: m.occupation || m.employmentStatus || '',
@@ -849,7 +851,7 @@ export function SearchScreen() {
 
   const displayedMatches = useMemo(() => {
     const eligible = serverMatches.filter((m) => !m.skipped);
-    // Backend already ranks For You; Discover still uses browse ranking locally.
+    // Backend ranks both modes; Discover also re-ranks locally for presence/quality.
     const ranked = feedMode === DISCOVER_FEED.FOR_YOU
       ? eligible
       : rankDiscoverFeed(DISCOVER_FEED.DISCOVER, eligible, getOnlineStatus);

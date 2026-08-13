@@ -12,6 +12,7 @@ import { SetAccountPausedDto } from './dto/set-account-paused.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
 import { UpdateSettingsAccountDto } from './dto/update-settings-account.dto';
 import { UpdateSettingsPreferencesDto } from './dto/update-settings-preferences.dto';
+import { WithdrawConsentDto } from './dto/withdraw-consent.dto';
 import { SettingsService } from './settings.service';
 
 @UseGuards(JwtAuthGuard)
@@ -111,6 +112,14 @@ export class SettingsController {
   @Get('export')
   exportMyData(@Request() req: { user: AuthenticatedUser }) {
     return this.settingsService.exportMyData(req.user);
+  }
+
+  @Post('consent/withdraw')
+  withdrawConsent(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: WithdrawConsentDto,
+  ) {
+    return this.settingsService.withdrawConsent(req.user, dto);
   }
 
   @Delete('account')

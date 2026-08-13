@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export const PHOTO_REQUIRED_FOR_MORE_INTEREST = 'PHOTO_REQUIRED_FOR_MORE_INTEREST';
 
 /** How many INTEREST sends are allowed with zero profile photos. */
-export const FREE_INTERESTS_WITHOUT_PHOTO = 3;
+export const FREE_INTERESTS_WITHOUT_PHOTO = 1;
 
 export const PHOTO_INTEREST_REDIRECT_PATH = '/profile/me/edit?step=2&tab=photos';
 
@@ -69,7 +69,7 @@ export async function assertPhotoInterestQuota(params: {
     throw new ForbiddenException({
       code: PHOTO_REQUIRED_FOR_MORE_INTEREST,
       message:
-        'You have sent interest to 3 profiles. Add a profile photo to continue sending interest.',
+        'You have sent interest to 1 profile. Add a profile photo to continue sending interest.',
       redirectPath: PHOTO_INTEREST_REDIRECT_PATH,
       limit: FREE_INTERESTS_WITHOUT_PHOTO,
     });

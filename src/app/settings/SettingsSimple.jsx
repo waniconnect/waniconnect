@@ -31,6 +31,7 @@ import { AppNavbar } from '../common/navbar';
 import { ContactUpdateCard } from '../editProfile/ContactUpdateCard';
 import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
+import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
 import {
   changeSettingsPassword,
   deleteMyAccount,
@@ -38,6 +39,7 @@ import {
   getMySettings,
   setSettingsPaused,
   updateSettingsPreferences,
+  withdrawConsent,
 } from '../../services/settingsService';
 import {
   getPushDeliveryStatus,
@@ -620,15 +622,30 @@ export function SettingsScreen() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `waniconnect-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `wani-connect-my-data-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Data export downloaded');
+      showToast('Your data export downloaded');
     } catch (e) {
       const msg = e?.response?.data?.message || e?.message || 'Could not export data';
       showToast(typeof msg === 'string' ? msg : 'Could not export data');
+    }
+  };
+
+  const handleWithdrawConsent = async () => {
+    const ok = window.confirm(
+      'Withdraw consent? Your profile will be hidden from matching. You can delete your account afterward to erase data.',
+    );
+    if (!ok) return;
+    try {
+      const res = await withdrawConsent('user-requested');
+      showToast(res?.message || 'Consent withdrawn. Profile hidden from matching.');
+      await loadSettings();
+    } catch (e) {
+      const msg = e?.response?.data?.message || e?.message || 'Could not withdraw consent';
+      showToast(typeof msg === 'string' ? msg : 'Could not withdraw consent');
     }
   };
 
@@ -898,14 +915,15 @@ export function SettingsScreen() {
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.securityProfile')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
-                        {!isCandidate ? null : (
+                        {/* Trusted Member / selfie verification */}
+                        {isCandidate && isSelfieVerificationEnabled() ? (
                         <SettingRow
                           icon={Shield}
                           label={t('settings.account.trustedMember')}
                           sublabel={t('settings.account.trustedMemberSub')}
                           onClick={() => navigate('/profile/verification')}
                         />
-                        )}
+                        ) : null}
                         <SettingRow
                           icon={KeyRound}
                           label={user?.hasPassword ? t('settings.account.changePassword') : t('settings.account.setPassword')}
@@ -1189,6 +1207,17 @@ export function SettingsScreen() {
                           sublabel={t('settings.support.usagePolicySub')}
                           onClick={() => openLegalInBrowser('usage')}
                         />
+                        <SettingRow
+                          icon={Shield}
+                          label="Withdraw privacy consent"
+                          sublabel={
+                            settingsData?.consent?.active
+                              ? 'Hide your profile from matching (DPDP withdraw). Delete account to erase data.'
+                              : 'No active consent on file — profile may already be hidden.'
+                          }
+                          onClick={() => void handleWithdrawConsent()}
+                          danger
+                        />
                       </div>
                     </div>
                   </div>
@@ -1241,7 +1270,7 @@ export function SettingsScreen() {
                         <SettingRow
                           icon={Download}
                           label="Download my data"
-                          sublabel="Export a JSON copy of your account, profile, and consents"
+                          sublabel="Account, profile, activity & consents (no internal IDs)"
                           onClick={() => void handleExportMyData()}
                         />
                       </div>

@@ -25,6 +25,8 @@ import {
 import { UpdateSettingsAccountDto } from './dto/update-settings-account.dto';
 import { UpdateSettingsPreferencesDto } from './dto/update-settings-preferences.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
+import { CURRENT_POLICY_VERSION } from '../common/consent.util';
+import { WithdrawConsentDto } from './dto/withdraw-consent.dto';
 import { UploadService } from '../upload/upload.service';
 
 @Injectable()
@@ -41,7 +43,7 @@ export class SettingsService {
     const context = await this.getContext(actor);
     const { user, profile } = context;
     const settings = await this.expirePausedIfNeeded(user.id, context.settings);
-    const [blockedUsersCount, reportedUsersCount, hiddenUsersCount] = await Promise.all([
+    const [blockedUsersCount, reportedUsersCount, hiddenUsersCount, activeConsents] = await Promise.all([
       this.prisma.profileBlock.count({
         where: { blockerUserId: actor.userId },
       }),
@@ -53,6 +55,11 @@ export class SettingsService {
           actorUserId: actor.userId,
           type: InteractionType.SKIP,
         },
+      }),
+      this.prisma.consentRecord.findMany({
+        where: { userId: actor.userId, withdrawnAt: null },
+        orderBy: { acceptedAt: 'desc' },
+        take: 40,
       }),
     ]);
 
@@ -72,6 +79,16 @@ export class SettingsService {
         plan: 'Free',
       },
       preferences: this.mapPreferences(settings),
+      consent: {
+        policyVersion: CURRENT_POLICY_VERSION,
+        active: activeConsents.length > 0,
+        purposes: activeConsents.map((row) => ({
+          purpose: row.purpose,
+          policyVersion: row.policyVersion,
+          acceptedAt: row.acceptedAt,
+          source: row.source,
+        })),
+      },
       metadata: {
         role: user.role,
         profileId: profile?.id || null,
@@ -83,19 +100,90 @@ export class SettingsService {
     };
   }
 
-  /** Self-serve DSAR-style export of the caller's own personal data (JSON). */
+  /**
+   * DPDP: withdraw consent as easily as it was given.
+   * Hides the profile from matching and marks all purpose consents withdrawn.
+   * Full erasure remains available via Delete Account.
+   */
+  async withdrawConsent(actor: AuthenticatedUser, _dto: WithdrawConsentDto = {}) {
+    await this.getContext(actor);
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.consentRecord.updateMany({
+        where: { userId: actor.userId, withdrawnAt: null },
+        data: { withdrawnAt: now },
+      });
+
+      await tx.userSettings.upsert({
+        where: { userId: actor.userId },
+        create: {
+          userId: actor.userId,
+          profileVisible: false,
+        },
+        update: {
+          profileVisible: false,
+        },
+      });
+    });
+
+    return {
+      success: true,
+      message:
+        'Consent withdrawn. Your profile is hidden from matching. Delete your account from Settings if you want your data erased.',
+      withdrawnAt: now.toISOString(),
+    };
+  }
+
+  /**
+   * Self-serve personal-data export for the Data Principal (DPDP access / product download).
+   * Human-readable summary of *their* data — no internal DB IDs, no other users' profile IDs.
+   */
   async exportMyData(actor: AuthenticatedUser) {
     const context = await this.getContext(actor);
     const { user, profile, settings } = context;
+
+    const profileForExport = profile
+      ? await this.prisma.profile.findUnique({
+          where: { id: profile.id },
+          select: {
+            candidateFullName: true,
+            candidateFirstName: true,
+            candidateLastName: true,
+            candidateEmail: true,
+            candidatePhone: true,
+            candidatePhoneCountryCode: true,
+            candidateGender: true,
+            candidateDateOfBirth: true,
+            about: true,
+            expectations: true,
+            community: true,
+            maritalStatus: true,
+            occupation: true,
+            currentCity: true,
+            currentState: true,
+            currentCountry: true,
+            verificationStatus: true,
+            verificationSubmittedAt: true,
+            verificationReviewedAt: true,
+            profileFor: true,
+            createdAt: true,
+            updatedAt: true,
+            _count: { select: { photos: true } },
+          },
+        })
+      : null;
 
     const [interactions, consents, closures, visitsGiven] = await Promise.all([
       this.prisma.profileInteraction.findMany({
         where: { actorUserId: actor.userId },
         select: {
           type: true,
-          targetProfileId: true,
           createdAt: true,
           updatedAt: true,
+          targetProfile: {
+            select: { candidateFullName: true, candidateFirstName: true },
+          },
         },
         orderBy: { updatedAt: 'desc' },
         take: 2000,
@@ -111,17 +199,33 @@ export class SettingsService {
       }),
       this.prisma.profileVisit.findMany({
         where: { viewerUserId: actor.userId },
-        select: { targetProfileId: true, viewedAt: true },
+        select: {
+          viewedAt: true,
+          targetProfile: {
+            select: { candidateFullName: true, candidateFirstName: true },
+          },
+        },
         orderBy: { viewedAt: 'desc' },
         take: 500,
       }),
     ]);
 
+    const displayName = (row: {
+      candidateFullName?: string | null;
+      candidateFirstName?: string | null;
+    } | null | undefined) => {
+      const full = String(row?.candidateFullName || '').trim();
+      if (full) return full;
+      const first = String(row?.candidateFirstName || '').trim();
+      return first || 'A Wani Connect member';
+    };
+
     return {
+      title: 'Wani Connect — My Data',
+      documentType: 'account_and_profile_export',
       exportedAt: new Date().toISOString(),
-      policyVersion: '2026-08-09',
+      policyVersion: CURRENT_POLICY_VERSION,
       account: {
-        id: user.id,
         role: user.role,
         firstName: user.firstName,
         lastName: user.lastName,
@@ -131,34 +235,157 @@ export class SettingsService {
         email: user.email,
         phone: user.phone,
         phoneCountryCode: user.phoneCountryCode,
-        emailVerified: user.emailVerified,
-        phoneVerified: user.phoneVerified,
-        createdAt: user.createdAt,
+        emailVerified: Boolean(user.emailVerified),
+        phoneVerified: Boolean(user.phoneVerified),
+        memberSince: user.createdAt,
       },
-      settings: this.mapPreferences(settings),
-      profile: profile
+      profile: profileForExport
         ? {
-            id: profile.id,
-            candidateFullName: profile.candidateFullName,
-            candidateEmail: profile.candidateEmail,
-            candidatePhone: profile.candidatePhone,
-            about: profile.about,
-            verificationStatus: profile.verificationStatus,
+            displayName: displayName(profileForExport),
+            firstName: profileForExport.candidateFirstName,
+            lastName: profileForExport.candidateLastName,
+            emailOnProfile: profileForExport.candidateEmail,
+            phoneOnProfile: profileForExport.candidatePhone,
+            phoneCountryCode: profileForExport.candidatePhoneCountryCode,
+            gender: profileForExport.candidateGender,
+            dateOfBirth: profileForExport.candidateDateOfBirth,
+            about: profileForExport.about,
+            expectations: profileForExport.expectations,
+            community: profileForExport.community,
+            maritalStatus: profileForExport.maritalStatus,
+            occupation: profileForExport.occupation,
+            location: {
+              city: profileForExport.currentCity,
+              state: profileForExport.currentState,
+              country: profileForExport.currentCountry,
+            },
+            profileFor: profileForExport.profileFor,
+            photoCount: profileForExport._count?.photos ?? 0,
+            profileCreatedAt: profileForExport.createdAt,
+            profileUpdatedAt: profileForExport.updatedAt,
           }
         : null,
-      interactions,
-      consents,
+      verification: profileForExport
+        ? {
+            status: profileForExport.verificationStatus,
+            submittedAt: profileForExport.verificationSubmittedAt,
+            reviewedAt: profileForExport.verificationReviewedAt,
+            note:
+              'Identity-document files (if any were ever uploaded) are not included. Status only.',
+          }
+        : null,
+      settings: this.mapPreferences(settings),
+      activity: {
+        interactions: interactions.map((row) => ({
+          type: row.type,
+          typeLabel: this.interactionTypeLabel(row.type),
+          withMember: displayName(row.targetProfile),
+          date: this.toDateOnly(row.updatedAt || row.createdAt),
+          at: row.updatedAt || row.createdAt,
+        })),
+        profilesViewed: visitsGiven.map((row) => ({
+          member: displayName(row.targetProfile),
+          date: this.toDateOnly(row.viewedAt),
+          viewedAt: row.viewedAt,
+        })),
+      },
+      consentHistory: consents.map((row) => ({
+        purpose: row.purpose,
+        purposeLabel: this.consentPurposeLabel(row.purpose),
+        policyVersion: row.policyVersion,
+        acceptedAt: row.acceptedAt,
+        withdrawnAt: row.withdrawnAt,
+        status: row.withdrawnAt ? 'Withdrawn' : 'Active',
+        source: row.source,
+      })),
       accountClosureEvents: closures.map((row) => ({
         action: row.action,
         reasonCode: row.reasonCode,
         createdAt: row.createdAt,
       })),
-      profileVisitsGiven: visitsGiven,
+      dataSharing: {
+        note:
+          'Categories of processors/service providers that may process your data to run the Service (not a list of other members).',
+        processors: [
+          {
+            category: 'Hosting & database',
+            purpose: 'Run the app and store your account/profile securely',
+          },
+          {
+            category: 'Email delivery (e.g. Resend)',
+            purpose: 'Transactional email such as verification links',
+          },
+          {
+            category: 'WhatsApp Business messaging',
+            purpose: 'OTP and invite delivery you request or that is required for the Service',
+          },
+          {
+            category: 'File storage (e.g. AWS S3)',
+            purpose: 'Store photos and limited verification files when that feature is used',
+          },
+          {
+            category: 'Optional biodata assist (e.g. Google Vertex/Gemini)',
+            purpose: 'Suggest profile fields from a biodata you upload; you confirm before saving',
+          },
+          {
+            category: 'App stores / payment processors (when you purchase)',
+            purpose: 'Subscriptions and purchase restore',
+          },
+        ],
+      },
       notes: [
-        'Chat message bodies are encrypted at rest and are not included in this export.',
-        'Photos are referenced by your live profile; download them from Edit Profile if needed.',
+        'This file is an account & profile data export for your use under DPDP access rights — not a raw database dump.',
+        'Internal database IDs and other members’ profile IDs are intentionally omitted.',
+        'Chat message bodies are not included in this download yet. Ask support@waniconnect.com or privacy@waniconnect.in if you need help accessing your messages.',
+        'Photos are not embedded here; download them from Edit Profile while your account is active.',
+        'For full erasure, use Delete Account in Settings.',
       ],
     };
+  }
+
+  private toDateOnly(value: Date | string | null | undefined): string | null {
+    if (!value) return null;
+    const d = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(d.getTime())) return null;
+    return d.toISOString().slice(0, 10);
+  }
+
+  private interactionTypeLabel(type: string): string {
+    switch (String(type || '').toUpperCase()) {
+      case 'INTEREST':
+        return 'Interest sent';
+      case 'LIKE':
+        return 'Liked';
+      case 'SHORTLIST':
+        return 'Shortlisted';
+      case 'SKIP':
+        return 'Skipped / hidden';
+      case 'DENY':
+        return 'Declined';
+      default:
+        return String(type || 'Activity');
+    }
+  }
+
+  private consentPurposeLabel(purpose: string): string {
+    switch (String(purpose || '').toUpperCase()) {
+      case 'ACCOUNT':
+        return 'Account processing';
+      case 'MATCHING_DISPLAY':
+        return 'Profile matching & display';
+      case 'MESSAGING':
+        return 'Messaging';
+      case 'PHOTO_PUBLIC':
+        return 'Photo visibility on the Service';
+      case 'PRIVACY_POLICY':
+        return 'Privacy Policy acknowledgement';
+      case 'TERMS':
+        return 'Consumer Terms acknowledgement';
+      case 'USAGE_POLICY':
+        return 'Usage Policy acknowledgement';
+      default:
+        return String(purpose || 'Consent');
+    }
   }
 
   async getReportedUsers(actor: AuthenticatedUser) {

@@ -26,8 +26,39 @@ import {
 import { normalizeCandidateFullName, interestSenderKindFromRole, pickLatestInterestForProfile, type InterestSenderKind } from '../interactions/interaction-identity.util';
 import { discoverableProfileWhere } from './discoverability.util';
 import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
-import { resolveProfileCardVerified } from '../profile/profile-verified.util';
+import {
+	estimateProfileCompletionScore,
+	resolveProfileCardVerified,
+} from '../profile/profile-verified.util';
 import { getBlockedRelationshipProfileIds } from '../common/profile-block.util';
+
+/** Phone OTP + email + selfie approval (badge checklist). */
+function countVerificationTasks(
+	owner?: { emailVerified?: boolean | null; phoneVerified?: boolean | null } | null,
+	profile?: { verificationStatus?: string | null; candidatePhoneVerified?: boolean | null } | null,
+): number {
+	let n = 0;
+	if (owner?.phoneVerified || profile?.candidatePhoneVerified) n += 1;
+	if (owner?.emailVerified) n += 1;
+	if (String(profile?.verificationStatus || '').toUpperCase() === 'APPROVED') n += 1;
+	return n;
+}
+
+/**
+ * Profile quality for Discover / For You tie-breaks.
+ * Completion is primary (0–100), then photos, then verification tasks (0–3).
+ */
+function profileQualityScore(row: {
+	profileCompletionScore?: number | null;
+	photoCount?: number | null;
+	verificationTaskCount?: number | null;
+}): number {
+	const completion = Math.max(0, Math.min(100, Number(row.profileCompletionScore) || 0));
+	const photos = Math.max(0, Number(row.photoCount) || 0);
+	const tasks = Math.max(0, Math.min(3, Number(row.verificationTaskCount) || 0));
+	// Weights keep completion dominant: 100% beats any photo/task gap.
+	return completion * 10_000 + photos * 100 + tasks;
+}
 
 const EDUCATION_RANK: Record<string, number> = {
 	'10th (ssc)': 1,
@@ -133,6 +164,7 @@ export class SearchService {
 					siblings: { select: { id: true }, take: 1 },
 					relatives: { select: { id: true }, take: 1 },
 					addresses: { select: { id: true }, take: 1 },
+					_count: { select: { photos: true } },
 					candidateUser: {
 						select: {
 							lastSeenAt: true,
@@ -197,6 +229,12 @@ export class SearchService {
 			const lastSeenAt = ownerUser?.lastSeenAt || null;
 			const showLastSeen = ownerUser?.settings?.showOnlineStatus ?? false;
 			const verified = resolveProfileCardVerified(p, ownerUser);
+			const profileCompletionScore = estimateProfileCompletionScore(p);
+			const photoCount = Math.max(
+				Number(p._count?.photos) || 0,
+				p.photos.filter((x) => x.url?.trim()).length,
+			);
+			const verificationTaskCount = countVerificationTasks(ownerUser, p);
 			return {
 				id: p.id,
 				candidateUserId: p.candidateUserId || null,
@@ -225,7 +263,9 @@ export class SearchService {
 					p.businesses[0]?.businessName ||
 					'',
 				photo,
-				photoCount: p.photos.filter((x) => x.url?.trim()).length,
+				photoCount,
+				profileCompletionScore,
+				verificationTaskCount,
 				height: p.height || '',
 				gotra: p.gotra || '',
 				kuldevi: p.kuldevi || '',
@@ -263,7 +303,7 @@ export class SearchService {
 		if (forYou) {
 			mapped.sort((a, b) => this.sortForYouRows(a, b));
 		} else {
-			mapped.sort((a, b) => this.sortRows(a, b, effectiveQuery.sort || 'age_asc'));
+			mapped.sort((a, b) => this.sortDiscoverQualityRows(a, b));
 		}
 
 		const total =
@@ -656,6 +696,9 @@ export class SearchService {
 			interestSent?: boolean;
 			shortlisted?: boolean;
 			lastSeenAt?: Date | string | null;
+			profileCompletionScore?: number | null;
+			photoCount?: number | null;
+			verificationTaskCount?: number | null;
 			name: string;
 		},
 		b: {
@@ -664,11 +707,38 @@ export class SearchService {
 			interestSent?: boolean;
 			shortlisted?: boolean;
 			lastSeenAt?: Date | string | null;
+			profileCompletionScore?: number | null;
+			photoCount?: number | null;
+			verificationTaskCount?: number | null;
 			name: string;
 		},
 	): number {
-		const diff = this.scoreForYou(b) - this.scoreForYou(a);
-		if (diff !== 0) return diff;
+		// Partner-fit already filtered the pool. Keep engagement prefs first,
+		// then profile quality (completion → photos → verification tasks).
+		const engagementDiff = this.scoreForYou(b) - this.scoreForYou(a);
+		if (engagementDiff !== 0) return engagementDiff;
+		const qualityDiff = profileQualityScore(b) - profileQualityScore(a);
+		if (qualityDiff !== 0) return qualityDiff;
+		return String(a.name || '').localeCompare(String(b.name || ''));
+	}
+
+	/** Discover: completion first, then photos, then verification tasks. */
+	private sortDiscoverQualityRows(
+		a: {
+			profileCompletionScore?: number | null;
+			photoCount?: number | null;
+			verificationTaskCount?: number | null;
+			name: string;
+		},
+		b: {
+			profileCompletionScore?: number | null;
+			photoCount?: number | null;
+			verificationTaskCount?: number | null;
+			name: string;
+		},
+	): number {
+		const qualityDiff = profileQualityScore(b) - profileQualityScore(a);
+		if (qualityDiff !== 0) return qualityDiff;
 		return String(a.name || '').localeCompare(String(b.name || ''));
 	}
 

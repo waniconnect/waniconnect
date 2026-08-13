@@ -1,6 +1,7 @@
 import { IsEmail, IsOptional, IsString, Matches, MinLength } from 'class-validator';
+import { LegalConsentFieldsDto } from '../../common/dto/legal-consent.dto';
 
-export class AcceptInviteDto {
+export class AcceptInviteDto extends LegalConsentFieldsDto {
   @IsString()
   token!: string;
 

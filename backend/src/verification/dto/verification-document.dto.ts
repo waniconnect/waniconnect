@@ -1,9 +1,9 @@
 import { ArrayNotEmpty, IsArray, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
+/** Selfie verification accepts face photos only (no PDF / ID card scans). */
 export const VERIFICATION_DOCUMENT_MIME_TYPES = [
   'image/jpeg',
   'image/png',
-  'application/pdf',
 ] as const;
 
 export class PresignVerificationDocumentDto {

@@ -1,10 +1,25 @@
 import { ProfileFor, ProfileVerificationStatus } from '../prisma/client';
+import { isSelfieVerificationEnabled } from './aadhaar-feature';
 
 export const AADHAAR_BROWSE_LIMIT_CODE = 'AADHAAR_BROWSE_LIMIT_REACHED';
 export const DEFAULT_AADHAAR_BROWSE_LIMIT = 7;
 
+function browseEnvOn(raw: string | undefined, defaultOn: boolean): boolean {
+  const value = String(raw ?? '').trim().toLowerCase();
+  if (!value) return defaultOn;
+  return value !== 'false' && value !== '0' && value !== 'off';
+}
+
 export function isAadhaarBrowseGateEnabled(): boolean {
-  return String(process.env.AADHAAR_BROWSE_GATE_ENABLED || '').trim().toLowerCase() === 'true';
+  // Selfie master flag must be on; browse soft-limit defaults ON with selfie.
+  if (!isSelfieVerificationEnabled()) return false;
+  if (process.env.SELFIE_BROWSE_GATE_ENABLED !== undefined) {
+    return browseEnvOn(process.env.SELFIE_BROWSE_GATE_ENABLED, true);
+  }
+  if (process.env.AADHAAR_BROWSE_GATE_ENABLED !== undefined) {
+    return browseEnvOn(process.env.AADHAAR_BROWSE_GATE_ENABLED, true);
+  }
+  return true;
 }
 
 export function getAadhaarBrowseLimit(): number {
@@ -13,7 +28,7 @@ export function getAadhaarBrowseLimit(): number {
   return DEFAULT_AADHAAR_BROWSE_LIMIT;
 }
 
-/** Unlock browsing after masked Aadhaar upload (not only after admin approval). */
+/** Unlock browsing after selfie upload (not only after admin approval). */
 export function isAadhaarBrowseUnlocked(
   verificationStatus: ProfileVerificationStatus | string | null | undefined,
 ): boolean {
@@ -53,7 +68,7 @@ export function aadhaarBrowseCopy(input: {
 }) {
   const possessive = relationPossessiveLabel(input.profileFor, input.profileForOther);
   const isSelf = String(input.profileFor || 'SELF').toUpperCase() === 'SELF';
-  const whose = isSelf ? 'your masked Aadhaar' : `${possessive} masked Aadhaar`;
+  const whose = isSelf ? 'your selfie' : `${possessive} selfie`;
   const status = String(input.verificationStatus || '').toUpperCase();
 
   // Only show "submitted" when a document is actually awaiting review — never because
@@ -67,18 +82,18 @@ export function aadhaarBrowseCopy(input: {
   if (status === 'APPROVED') {
     return {
       title: 'Profile verified',
-      body: 'Your Aadhaar verification is complete. You have the Verified badge and can chat freely.',
+      body: 'Your selfie verification is complete. You have the Verified badge and can chat freely.',
     };
   }
   if (status === 'REJECTED') {
     return {
       title: 'Verification needs a new upload',
-      body: `Please re-upload ${whose} (last 4 digits visible). Once approved you get the Verified badge and can continue chatting.`,
+      body: `Please re-upload a clear ${whose}. Once approved you get the Verified badge and can continue chatting.`,
     };
   }
 
   return {
-    title: 'Upload masked Aadhaar to verify',
+    title: 'Upload a selfie to verify',
     body: `Upload ${whose} to get the Verified badge and unlock chatting. Other features stay available meanwhile. The file is deleted after approval — it is only used to keep genuine profiles on WaniConnect.`,
   };
 }

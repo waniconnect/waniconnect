@@ -1042,6 +1042,7 @@ export function ProfileViewScreen() {
       emailVerified: verification.emailVerified,
       verificationStatus: verification.verificationStatus,
       aadhaarApproved: verification.aadhaarApproved,
+      aadhaarRequired: verification.aadhaarRequired,
       verified,
       verificationHint: verification.verificationHint,
       unmetVerificationChecks: verification.unmetVerificationChecks,
@@ -2835,20 +2836,23 @@ export function ProfileViewScreen() {
                   ok: Boolean(derived?.emailVerified),
                   detail: derived?.emailVerified ? t('profileView.confirmed') : t('profileView.stillPending'),
                 },
-                {
-                  label: t('profileView.checkAadhaarApproved'),
-                  ok: Boolean(derived?.aadhaarApproved),
-                  detail:
-                    derived?.verificationStatus === 'PENDING_REVIEW'
-                      ? t('profileView.aadhaarPendingReview')
-                      : derived?.verificationStatus === 'REJECTED'
-                        ? t('profileView.aadhaarRejected')
-                        : derived?.verificationStatus === 'ON_HOLD'
-                          ? t('profileView.aadhaarOnHold')
-                          : derived?.verificationStatus === 'APPROVED'
-                            ? t('profileView.aadhaarApproved')
-                            : t('profileView.aadhaarUpload'),
-                },
+                // Selfie / Trusted Member row — when selfie verification feature is on
+                ...(derived?.aadhaarRequired
+                  ? [{
+                    label: t('profileView.checkAadhaarApproved'),
+                    ok: Boolean(derived?.aadhaarApproved),
+                    detail:
+                      derived?.verificationStatus === 'PENDING_REVIEW'
+                        ? t('profileView.aadhaarPendingReview')
+                        : derived?.verificationStatus === 'REJECTED'
+                          ? t('profileView.aadhaarRejected')
+                          : derived?.verificationStatus === 'ON_HOLD'
+                            ? t('profileView.aadhaarOnHold')
+                            : derived?.verificationStatus === 'APPROVED'
+                              ? t('profileView.aadhaarApproved')
+                              : t('profileView.aadhaarUpload'),
+                  }]
+                  : []),
               ].map((item) => (
                 <div key={item.label} className='flex items-center justify-between gap-3'>
                   <div className='min-w-0 flex items-center gap-3'>

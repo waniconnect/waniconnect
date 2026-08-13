@@ -1,6 +1,6 @@
 /**
  * Thin signup analytics helper.
- * No PII (email, phone, name, OTP, DOB, biodata, Aadhaar).
+ * No PII (email, phone, name, OTP, DOB, biodata, selfie).
  * Safe no-op until a provider is wired; also logs in development.
  */
 
@@ -17,7 +17,8 @@ const ALLOWED_EVENTS = new Set([
   'signup_continue_later',
   'signup_biodata_uploaded',
   'signup_biodata_skipped',
-  'signup_aadhaar_uploaded',
+  'signup_selfie_uploaded',
+  'signup_aadhaar_uploaded', // legacy alias
   'signup_photo_added',
   'signup_completed',
   'invite_sent',
@@ -26,7 +27,7 @@ const ALLOWED_EVENTS = new Set([
 
 const PII_KEYS = new Set([
   'email', 'phone', 'name', 'fullName', 'otp', 'code', 'password',
-  'dob', 'dateOfBirth', 'aadhaar', 'biodata', 'token',
+  'dob', 'dateOfBirth', 'aadhaar', 'selfie', 'biodata', 'token',
 ]);
 
 function sanitizeProps(props = {}) {

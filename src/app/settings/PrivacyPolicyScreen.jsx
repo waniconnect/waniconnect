@@ -111,7 +111,10 @@ export function PrivacyPolicyScreen() {
           <LegalLi>Show profiles, matches, interests, and chat to authorized users under your settings.</LegalLi>
           <LegalLi>Operate invites between creators and candidates and send transactional notices.</LegalLi>
           <LegalLi>Run optional biodata import (including AI-assisted field suggestions via Google Vertex/Gemini) to help you fill profile fields you then confirm.</LegalLi>
-          <LegalLi>Process verification documents for the Verified badge and related trust features (including chat unlock where applicable).</LegalLi>
+          <LegalLi>
+            Support optional identity verification when that feature is enabled (otherwise the green Verified badge is
+            based on profile completion, verified WhatsApp, and verified email).
+          </LegalLi>
           <LegalLi>Process subscriptions and restore purchases when paid plans exist.</LegalLi>
           <LegalLi>Improve reliability, moderate content, enforce our Terms and Usage Policy, and comply with law.</LegalLi>
         </ul>
@@ -187,7 +190,17 @@ export function PrivacyPolicyScreen() {
 
       <LegalSection title="10. Your rights under DPDP & account deletion">
         <ul className="space-y-2 mt-1">
+          <LegalLi>
+            <strong className={legalTextHeading}>Consent:</strong> before we create an account (or you accept an invite),
+            you must tick one unticked checkbox confirming our Privacy Policy, Consumer Terms, and Usage Policy, plus a
+            short DPDP notice of what we collect and why. Creators also confirm they are authorised to share the
+            candidate’s details.
+          </LegalLi>
           <LegalLi>Access and correct profile information in Edit Profile / Settings.</LegalLi>
+          <LegalLi>
+            <strong className={legalTextHeading}>Withdraw consent</strong> from Settings → Support → Withdraw privacy
+            consent. We hide your profile from matching. For full erasure, use Delete Account.
+          </LegalLi>
           <LegalLi>
             <strong className={legalTextHeading}>Erase / delete your account</strong> from Settings where available, via our
             public instructions at{' '}
@@ -195,8 +208,9 @@ export function PrivacyPolicyScreen() {
             , or by emailing {LEGAL_SUPPORT_EMAIL} or {LEGAL_PRIVACY_EMAIL}. We process verified deletion
             requests within a reasonable time consistent with law and security needs (typically within 30 days).
           </LegalLi>
-          <LegalLi>Withdraw non-essential processing (notifications, push, photo visibility, pause account) in Settings.</LegalLi>
-          <LegalLi>Request help exporting key profile data where reasonable by emailing {LEGAL_PRIVACY_EMAIL}.</LegalLi>
+          <LegalLi>Adjust notifications, push, photo visibility, and pause account in Settings.</LegalLi>
+          <LegalLi>Export your data from Settings (account, profile, activity, consents — without internal database IDs or other members’ profile IDs) or by emailing {LEGAL_PRIVACY_EMAIL}.</LegalLi>
+          <LegalLi>Complain to the Data Protection Board of India if you are not satisfied with our response.</LegalLi>
         </ul>
         <LegalP>
           Contact <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_PRIVACY_EMAIL}</span> for privacy requests.

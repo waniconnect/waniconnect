@@ -22,6 +22,7 @@ import {
   DecideVerificationDocumentDto,
   PresignVerificationDocumentDto,
 } from './dto/verification-document.dto';
+import { isSelfieVerificationEnabled } from './aadhaar-feature';
 import {
   AADHAAR_BROWSE_LIMIT_CODE,
   aadhaarBrowseCopy,
@@ -45,7 +46,6 @@ const REVIEW_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 const EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
-  'application/pdf': 'pdf',
 };
 
 @Injectable()
@@ -66,16 +66,17 @@ export class VerificationService {
   }
 
   async presignDocument(actor: AuthenticatedUser, dto: PresignVerificationDocumentDto) {
+    this.assertSelfieFeatureEnabled();
     this.assertStorageConfigured();
     const profile = await this.assertCanManageProfile(actor, dto.profileId);
     await this.purgeDueDocuments();
 
     const ext = EXTENSIONS[dto.contentType];
     if (!ext || dto.fileSizeBytes > MAX_DOCUMENT_BYTES) {
-      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+      throw new BadRequestException('Upload a clear selfie as JPG or PNG under 10 MB.');
     }
 
-    const storageKey = `masked-aadhaar/${profile.id}/${crypto.randomUUID()}.${ext}`;
+    const storageKey = `verification-selfie/${profile.id}/${crypto.randomUUID()}.${ext}`;
     const originalFileName = this.sanitizeFileName(dto.originalFileName, ext);
     const uploadExpiresAt = new Date(Date.now() + UPLOAD_TTL_MS);
 
@@ -128,6 +129,7 @@ export class VerificationService {
     verificationDocumentId: string,
     file: { buffer: Buffer; mimetype?: string; size?: number; originalname?: string },
   ) {
+    this.assertSelfieFeatureEnabled();
     this.assertStorageConfigured();
     const document = await this.prisma.verificationDocument.findUnique({
       where: { id: verificationDocumentId },
@@ -159,15 +161,15 @@ export class VerificationService {
 
     const buffer = file?.buffer;
     if (!buffer?.length) {
-      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+      throw new BadRequestException('Upload a clear selfie as JPG or PNG under 10 MB.');
     }
     if (buffer.length > MAX_DOCUMENT_BYTES) {
-      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+      throw new BadRequestException('Upload a clear selfie as JPG or PNG under 10 MB.');
     }
 
     const mime = String(file.mimetype || document.mimeType || '').toLowerCase();
     if (!EXTENSIONS[mime]) {
-      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+      throw new BadRequestException('Upload a clear selfie as JPG or PNG under 10 MB.');
     }
 
     const ext = EXTENSIONS[mime];
@@ -210,6 +212,7 @@ export class VerificationService {
   }
 
   async completeDocument(actor: AuthenticatedUser, dto: CompleteVerificationDocumentDto) {
+    this.assertSelfieFeatureEnabled();
     this.assertStorageConfigured();
     const document = await this.prisma.verificationDocument.findUnique({
       where: { id: dto.verificationDocumentId },
@@ -256,7 +259,7 @@ export class VerificationService {
     const signature = await this.readSignature(document.storageKey);
     if (!this.hasValidSignature(document.mimeType, signature)) {
       await this.rejectInvalidUpload(document.id, document.storageKey);
-      throw new BadRequestException('The uploaded file content is not a valid PDF, JPG, or PNG.');
+      throw new BadRequestException('The uploaded file content is not a valid JPG or PNG.');
     }
 
     const submittedAt = new Date();
@@ -336,7 +339,7 @@ export class VerificationService {
     const limit = getAadhaarBrowseLimit();
     const profile = await this.findManagedProfile(actor);
     const verificationStatus = profile?.verificationStatus || 'DOCUMENT_PENDING';
-    // Parents / creators never need Aadhaar — browse is always open for them.
+    // Parents / creators never need selfie verification — browse is always open for them.
     const unlocked =
       actor.role === Role.CREATOR
       || !enabled
@@ -434,8 +437,8 @@ export class VerificationService {
   }
 
   /**
-   * Soft Aadhaar browse gate: allow up to N unique other-profile views, then
-   * require masked Aadhaar upload (PENDING_REVIEW / APPROVED unlocks).
+   * Soft selfie browse gate: allow up to N unique other-profile views, then
+   * require selfie upload (PENDING_REVIEW / APPROVED unlocks).
    * When the env flag is off, this is a no-op allow.
    */
   async assertAndRecordBrowseView(
@@ -449,7 +452,7 @@ export class VerificationService {
     if (!isAadhaarBrowseGateEnabled()) {
       return this.getBrowseAccess(actor);
     }
-    // Parents never need Aadhaar to browse.
+    // Parents never need selfie verification to browse.
     if (actor.role === Role.CREATOR) {
       return this.getBrowseAccess(actor);
     }
@@ -886,6 +889,14 @@ export class VerificationService {
     });
   }
 
+  private assertSelfieFeatureEnabled() {
+    if (!isSelfieVerificationEnabled()) {
+      throw new BadRequestException(
+        'Selfie verification is temporarily disabled. Verified badge uses email, phone, and profile completion.',
+      );
+    }
+  }
+
   private assertStorageConfigured() {
     if (!this.bucket) {
       throw new ServiceUnavailableException(
@@ -900,7 +911,7 @@ export class VerificationService {
       .replace(/\d{4,}/g, 'redacted')
       .trim()
       .slice(0, 140);
-    return safe || `masked-aadhaar.${fallbackExt}`;
+    return safe || `verification-selfie.${fallbackExt}`;
   }
 
   private async readSignature(storageKey: string): Promise<Uint8Array> {
@@ -914,9 +925,6 @@ export class VerificationService {
   }
 
   private hasValidSignature(mimeType: string, bytes: Uint8Array) {
-    if (mimeType === 'application/pdf') {
-      return String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-';
-    }
     if (mimeType === 'image/jpeg') {
       return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
     }

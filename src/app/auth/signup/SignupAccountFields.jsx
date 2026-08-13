@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { PhoneCodeSelect } from '../../components/PhoneInput';
 import { getPhoneCountryCodes, normalizeCountryCodeDigits, normalizePhoneDigits, getWhatsAppFormatHint } from '../../utils/phoneData';
 import {
@@ -282,8 +282,8 @@ function RelationQuickPick({ profileFor, value, onSelect, error, lang = 'en' }) 
 
 /**
  * Renders only the fields belonging to the current Step 1 sub-screen.
- * `email` and `phone` are pre-bound by the caller to either the creator's or
- * the candidate's state, so this component never branches on that itself.
+ * `phone` is pre-bound by the caller to either the creator's or the candidate's
+ * state, so this component never branches on that itself.
  */
 export function AccountScreenFields({
   screen,
@@ -291,9 +291,7 @@ export function AccountScreenFields({
   f, set, patch,
   handleCandidateGenderChange,
   handleCreatorRelationQuickPick,
-  passwordRegex,
-  showPwd, showCPwd, setShowPwd, setShowCPwd,
-  email, phone,
+  phone,
   onEditContact,
   whatsappSendError,
   onRetryWhatsApp,
@@ -437,8 +435,6 @@ export function AccountScreenFields({
   }
 
   if (screen === 'contact') {
-    const showEmail = isSelf;
-    const emailLabel = ui.yourEmail;
     const phoneLabel = isCreator || isSelf
       ? ui.yourWhatsapp
       : (resolvedLang === 'mr' ? `${childWho} यांचा WhatsApp` : `${childCap}'s WhatsApp`);
@@ -448,31 +444,6 @@ export function AccountScreenFields({
 
     const fields = (
       <>
-        {showEmail ? (
-          <FlowField
-            label={emailLabel}
-            fieldKey="email"
-            error={fieldErrors.email}
-          >
-            <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-              <input
-                type="email"
-                value={email.value}
-                onChange={(e) => {
-                  clearError('email');
-                  email.onChange(e.target.value);
-                }}
-                onBlur={() => blurField('email')}
-                placeholder="yourname@example.com"
-                autoComplete="email"
-                aria-invalid={fieldErrors.email ? 'true' : undefined}
-                className={inputClass(Boolean(fieldErrors.email), 'pl-11')}
-              />
-            </div>
-          </FlowField>
-        ) : null}
-
         <FlowField
           label={phoneLabel}
           fieldKey="phone"
@@ -756,119 +727,6 @@ export function AccountScreenFields({
           </div>
         ) : null}
       </FlowField>
-    );
-  }
-
-  if (screen === 'password') {
-    const inviteName = f.name || (resolvedLang === 'mr' ? 'उमेदवार' : 'the candidate');
-    const invitePhone = f.phone || '';
-    const passwordError = fieldErrors.password
-      || (f.password && !passwordRegex.test(f.password)
-        ? (resolvedLang === 'mr' ? 'पासवर्ड अजून अटी पूर्ण करत नाही.' : 'Password does not meet the requirements yet.')
-        : null);
-    const confirmError = fieldErrors.confirmPassword
-      || (f.confirmPassword && f.password !== f.confirmPassword
-        ? (resolvedLang === 'mr' ? 'दोन्ही पासवर्ड जुळत नाहीत.' : 'Passwords do not match.')
-        : null);
-    return (
-      <>
-        {isCreator && invitePhone ? (
-          <div className="rounded-2xl border border-[#E8D5A3] bg-[#FFFBF5] px-4 py-4 space-y-2">
-            <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#9A8470]">
-              {resolvedLang === 'mr' ? 'पुढे काय होते' : 'What happens next'}
-            </p>
-            <p className="text-[15px] text-[#1A1A1A] leading-relaxed">
-              {resolvedLang === 'mr' ? (
-                <>
-                  पूर्ण झाल्यावर आम्ही{' '}
-                  <span className="font-semibold">{inviteName}</span>
-                  {' '}यांना WhatsApp वर आमंत्रण पाठवू (
-                  <span className="font-semibold">{invitePhone}</span>
-                  ). ते स्वतःचे लॉगिन बनवतील. दोघेही प्रोफाइल अपडेट करू शकता — फक्त तेच मॅचशी चॅट करू शकतात.
-                </>
-              ) : (
-                <>
-                  After you finish, we&apos;ll WhatsApp an invite to{' '}
-                  <span className="font-semibold">{inviteName}</span>
-                  {' '}at <span className="font-semibold">{invitePhone}</span>
-                  . They create their own login. Both of you can update the shared profile — only they can chat with matches.
-                </>
-              )}
-            </p>
-            {onEditContact ? (
-              <button
-                type="button"
-                onClick={onEditContact}
-                className="text-[13px] font-semibold text-[#6B1428] underline underline-offset-4"
-              >
-                {resolvedLang === 'mr' ? 'तुमचा संपर्क बदला' : 'Edit your contact details'}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        <FlowField
-          label={ui.password}
-          fieldKey="password"
-          error={passwordError}
-        >
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-            <input
-              type={showPwd ? 'text' : 'password'}
-              value={f.password}
-              onChange={(e) => {
-                clearError('password');
-                set('password', e.target.value);
-              }}
-              onBlur={() => blurField('password')}
-              placeholder={ui.passwordPlaceholder}
-              autoComplete="new-password"
-              aria-invalid={passwordError ? 'true' : undefined}
-              className={inputClass(Boolean(passwordError), 'pl-11 pr-12')}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPwd((p) => !p)}
-              aria-label={showPwd ? 'Hide password' : 'Show password'}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A69384]"
-            >
-              {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-        </FlowField>
-
-        <FlowField
-          label={ui.confirmPassword}
-          fieldKey="confirmPassword"
-          error={confirmError}
-        >
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-            <input
-              type={showCPwd ? 'text' : 'password'}
-              value={f.confirmPassword}
-              onChange={(e) => {
-                clearError('confirmPassword');
-                set('confirmPassword', e.target.value);
-              }}
-              onBlur={() => blurField('confirmPassword')}
-              placeholder={ui.confirmPlaceholder}
-              autoComplete="new-password"
-              aria-invalid={confirmError ? 'true' : undefined}
-              className={inputClass(Boolean(confirmError), 'pl-11 pr-12')}
-            />
-            <button
-              type="button"
-              onClick={() => setShowCPwd((p) => !p)}
-              aria-label={showCPwd ? 'Hide password' : 'Show password'}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A69384]"
-            >
-              {showCPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-        </FlowField>
-      </>
     );
   }
 

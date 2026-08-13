@@ -42,8 +42,7 @@ import {
 } from './auth-session.service';
 import { sessionMetaFromRequest } from './session-meta';
 
-/** Privacy / DPDP policy version stamped into consent_records on signup. */
-export const CURRENT_POLICY_VERSION = '2026-08-09';
+import { recordAffirmativeConsents } from '../common/consent.util';
 
 const EMAIL_VERIFY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const EMAIL_VERIFY_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -151,18 +150,21 @@ export class AuthService {
 	) {}
 
 	async signupSelf(dto: SignupSelfDto, options: { requireProofs?: boolean; meta?: SessionRequestMeta } = {}) {
-		const email = this.normalizeEmail(dto.email);
+		this.assertLegalConsent(dto, options.requireProofs !== false);
+		const email = this.normalizeOptionalEmail(dto.email);
 		const phone = this.normalizePhone(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
 
-		await this.assertPreSignupVerifications(email, phone, phoneCountryCode, {
+		await this.assertPreSignupVerifications(email || '', phone, phoneCountryCode, {
 			phoneProof: dto.phoneProof,
 			requireProofs: options.requireProofs !== false,
 		});
 
 		await this.ensureUniqueUserIdentity(email, phone);
 
-		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const passwordHash = dto.password?.trim()
+			? await bcrypt.hash(dto.password, 10)
+			: null;
 		const dob = this.parseOptionalDate(dto.dob);
 		assertEligibleDob(dob, dto.gender);
 		const candidateName = resolvePersonNameParts({
@@ -181,12 +183,12 @@ export class AuthService {
 					fullName: candidateName.fullName,
 					gender: dto.gender,
 					dateOfBirth: dob,
-					email,
+					email: email || undefined,
 					phone,
 					phoneCountryCode,
 					emailVerified: false,
 					phoneVerified: true,
-					passwordHash,
+					passwordHash: passwordHash ?? null,
 				},
 			});
 
@@ -214,7 +216,9 @@ export class AuthService {
 			return { user, profile };
 		});
 
-		await this.issueAndSendEmailVerification(result.user.id).catch(() => undefined);
+		if (email) {
+			await this.issueAndSendEmailVerification(result.user.id).catch(() => undefined);
+		}
 
 		return {
 			user: this.safeUser(result.user),
@@ -684,6 +688,7 @@ export class AuthService {
 						dob: item.dob,
 						password: item.password,
 						phoneProof: 'staff-bulk',
+						legalConsentAccepted: true,
 					}, { requireProofs: false });
 					results.push({
 						index,
@@ -710,6 +715,7 @@ export class AuthService {
 							gender: item.gender,
 							dob: item.dob,
 							phoneProof: 'staff-bulk',
+							legalConsentAccepted: true,
 						},
 						{
 							enforceCandidateVerification: false,
@@ -1140,6 +1146,8 @@ export class AuthService {
 			dob?: string;
 			emailProof?: string;
 			phoneProof?: string;
+			legalConsentAccepted?: boolean;
+			legalConsentPolicyVersion?: string;
 		},
 		options: {
 			enforceCandidateVerification?: boolean;
@@ -1148,6 +1156,7 @@ export class AuthService {
 			sendInviteWhatsApp?: boolean;
 		} = {},
 	) {
+		this.assertLegalConsent(dto, options.requireProofs !== false);
 		if (dto.profileFor === 'Self') {
 			throw new BadRequestException(
 				'Self profile should use /auth/signup/self endpoint',
@@ -1663,23 +1672,21 @@ export class AuthService {
 	}
 
 	/** Record DPDP-aligned purpose consents at account creation (policy versioned). */
-	private async recordSignupConsents(tx: any, userId: string) {
-		const purposes = [
-			'ACCOUNT',
-			'MATCHING_DISPLAY',
-			'MESSAGING',
-			'PHOTO_PUBLIC',
-			'PRIVACY_POLICY',
-			'TERMS',
-		];
-		await tx.consentRecord.createMany({
-			data: purposes.map((purpose: string) => ({
-				userId,
-				purpose,
-				policyVersion: CURRENT_POLICY_VERSION,
-				source: 'signup',
-			})),
-		});
+	private async recordSignupConsents(tx: any, userId: string, source = 'signup') {
+		await recordAffirmativeConsents(tx, userId, source);
+	}
+
+	/** Public signup/invite must send legalConsentAccepted=true from the unticked checkbox. */
+	private assertLegalConsent(
+		dto: { legalConsentAccepted?: boolean },
+		required = true,
+	) {
+		if (!required) return;
+		if (dto?.legalConsentAccepted !== true) {
+			throw new BadRequestException(
+				'You must accept the Privacy Policy, Terms, and Usage Policy to continue.',
+			);
+		}
 	}
 
 	private generateOtpCode(): string {

@@ -12,10 +12,10 @@ describe('getSignupStageMeta', () => {
     });
   });
 
-  it('labels biodata, aadhaar, confirm and whats-next stages', () => {
+  it('labels biodata, selfie, confirm and whats-next stages', () => {
     expect(getSignupStageMeta({ step: 2, gateStage: 'biodata' }).stepLabel)
       .toContain('biodata');
-    expect(getSignupStageMeta({ step: 2, gateStage: 'aadhaar' }).stepLabel)
+    expect(getSignupStageMeta({ step: 2, gateStage: 'selfie' }).stepLabel)
       .toContain('verification');
     expect(getSignupStageMeta({ step: 2, gateStage: 'confirm' }).stepLabel)
       .toContain('confirm');

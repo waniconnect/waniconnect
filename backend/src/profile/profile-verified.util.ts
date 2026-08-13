@@ -1,6 +1,9 @@
+import { isSelfieVerificationEnabled } from '../verification/aadhaar-feature';
+
 /**
- * Full “Verified” badge = all four checks.
- * Used by profile APIs so clients do not invent their own rules.
+ * Green “Verified” badge rules.
+ * When selfie verification is ON (default): email + phone + 100% completion + selfie APPROVED.
+ * When SELFIE_VERIFICATION_ENABLED=false: email + phone + 100% completion only.
  */
 export function resolveIsFullyVerified(input: {
   emailVerified?: boolean | null;
@@ -11,9 +14,10 @@ export function resolveIsFullyVerified(input: {
 }): boolean {
   const emailVerified = Boolean(input.emailVerified);
   const phoneVerified = Boolean(input.phoneVerified);
-  const aadhaarApproved = String(input.verificationStatus || '').toUpperCase() === 'APPROVED';
   const completion = Number(input.profileCompletionScore) || 0;
-  return emailVerified && phoneVerified && aadhaarApproved && completion >= 100;
+  const selfieOk = !isSelfieVerificationEnabled()
+    || String(input.verificationStatus || '').toUpperCase() === 'APPROVED';
+  return emailVerified && phoneVerified && selfieOk && completion >= 100;
 }
 
 /**

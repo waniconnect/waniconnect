@@ -43,6 +43,7 @@ import {
 import { ContactUpdateCard } from './ContactUpdateCard';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { getVerificationStatus } from '../../services/verificationService';
+import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
 import {
   EMPTY_ADDRESS,
   EMPTY_BUSINESS,
@@ -1496,12 +1497,12 @@ function ProfileStrengthAndVerification({
               <button type="button" onClick={scrollToVerification}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors">
                 <ShieldCheck className="w-4 h-4" />
-                {verificationStatus === 'REJECTED' ? 'Re-verify identity' : 'Become a Trusted Member'}
+                {verificationStatus === 'REJECTED' ? 'Re-upload selfie' : 'Verify with selfie'}
               </button>
             )}
             {showIdentityVerification && aadhaarUnderReview && (
               <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DBEAFE] text-[#1E40AF]">
-                <Clock3 className="w-4 h-4" /> Identity under review
+                <Clock3 className="w-4 h-4" /> Selfie under review
               </span>
             )}
             {photos.length === 0 && (
@@ -2361,7 +2362,8 @@ export function EditProfileScreen() {
     .join(', ');
   const needsEmailVerify = Boolean(contactInfo.email) && !contactInfo.emailVerified;
   const needsPhoneVerify = Boolean(contactInfo.phone) && !contactInfo.phoneVerified;
-  const showIdentityVerification = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+  const showIdentityVerification = isSelfieVerificationEnabled()
+    && String(user?.role || '').toUpperCase() === 'CANDIDATE';
   const aadhaarNeedsUpload = showIdentityVerification
     && ['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus);
   const aadhaarUnderReview = showIdentityVerification && verificationStatus === 'PENDING_REVIEW';

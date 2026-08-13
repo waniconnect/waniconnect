@@ -6,6 +6,7 @@ import { AppNavbar } from '../common/navbar';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { useAuthContext } from '../../context/AuthContext';
 import { getVerificationStatus } from '../../services/verificationService';
+import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
 
 function isBrowseUnlocked(status) {
   const value = String(status?.verificationStatus || '').toUpperCase();
@@ -17,9 +18,10 @@ export function ProfileVerificationScreen() {
   const { user } = useAuthContext();
   const [status, setStatus] = useState(null);
   const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+  const selfieOn = isSelfieVerificationEnabled();
 
   useEffect(() => {
-    if (!isCandidate) {
+    if (!selfieOn || !isCandidate) {
       navigate('/settings', { replace: true });
       return undefined;
     }
@@ -32,7 +34,7 @@ export function ProfileVerificationScreen() {
         // Keep null status; card will still load its own status.
       });
     return () => { cancelled = true; };
-  }, [isCandidate, navigate]);
+  }, [selfieOn, isCandidate, navigate]);
 
   const browse = status?.browseAccess;
   const unlocked = isBrowseUnlocked(status);
@@ -48,16 +50,16 @@ export function ProfileVerificationScreen() {
     : pendingReview
       ? (copy?.title || 'Verification submitted')
       : rejected
-        ? (copy?.title || 'Upload a corrected Aadhaar')
-        : (copy?.title || 'Verify to unlock chat');
+        ? (copy?.title || 'Upload a clearer selfie')
+        : (copy?.title || 'Verify with a selfie');
   const body = approved
-    ? (copy?.body || 'Your Aadhaar verification is complete. You have the Verified badge and can chat freely.')
+    ? (copy?.body || 'Your selfie verification is complete. You have the Verified badge and can chat freely.')
     : pendingReview
-      ? (copy?.body || `Thanks — ${relation} masked Aadhaar is with our team. After approval the file is deleted.`)
+      ? (copy?.body || `Thanks — ${relation} selfie is with our team. After approval the file is deleted.`)
       : rejected
-        ? (copy?.body || `Please re-upload ${relation} masked Aadhaar so we can complete verification.`)
+        ? (copy?.body || `Please re-upload ${relation} selfie so we can complete verification.`)
         : (copy?.body
-          || `Upload ${relation} masked Aadhaar to get the Verified badge and unlock chatting. Other features stay available meanwhile.`);
+          || `Upload ${relation} selfie to get the Verified badge and unlock chatting. Other features stay available meanwhile.`);
 
   return (
     <div className="wani-app-shell flex overflow-hidden bg-[linear-gradient(165deg,#FFF8F0_0%,#F8ECEF_42%,#F3E4D7_100%)] dark:bg-background">
@@ -86,12 +88,12 @@ export function ProfileVerificationScreen() {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <h2 className="font-semibold">
-                      {approved ? 'Verified' : 'Document under review'}
+                      {approved ? 'Verified' : 'Selfie under review'}
                     </h2>
                     <p className="mt-1 text-sm opacity-80">
                       {approved
                         ? 'You have the Verified badge and can chat with matches.'
-                        : 'We are reviewing your Aadhaar. You will get the Verified badge and chat access after approval.'}
+                        : 'We are reviewing your selfie. You will get the Verified badge and chat access after approval.'}
                     </p>
                   </div>
                 </div>
@@ -107,7 +109,7 @@ export function ProfileVerificationScreen() {
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-[#7A5C20] dark:text-muted-foreground">
                   All features stay available except chatting and the Verified badge.
-                  Once you upload your masked Aadhaar and it is approved, you get the badge and can continue chatting with matches.
+                  Once you upload a selfie and it is approved, you get the badge and can continue chatting with matches.
                 </p>
               </section>
             ) : null}

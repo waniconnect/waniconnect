@@ -51,7 +51,45 @@ export class VerificationController {
     return this.verificationService.recordDiscoverBrowseView(req.user, profileId);
   }
 
-  /** Masked Aadhaar upload is candidate-only — parents/creators never upload. */
+  /** Selfie verification upload — candidate-only (parents/creators never upload). */
+  @Post('selfie/presign')
+  @Roles(Role.CANDIDATE)
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
+  selfiePresign(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: PresignVerificationDocumentDto,
+  ) {
+    return this.verificationService.presignDocument(req.user, dto);
+  }
+
+  @Post('selfie/:verificationDocumentId/upload')
+  @Roles(Role.CANDIDATE)
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 10 * 1024 * 1024 },
+    }),
+  )
+  selfieUpload(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('verificationDocumentId') verificationDocumentId: string,
+    @UploadedFile()
+    file: { buffer: Buffer; mimetype?: string; size?: number; originalname?: string },
+  ) {
+    return this.verificationService.uploadViaServer(req.user, verificationDocumentId, file);
+  }
+
+  @Post('selfie/complete')
+  @Roles(Role.CANDIDATE)
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
+  selfieComplete(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: CompleteVerificationDocumentDto,
+  ) {
+    return this.verificationService.completeDocument(req.user, dto);
+  }
+
+  /** @deprecated Alias — prefer /verification/selfie/* (Phase 1 selfie migration). */
   @Post('masked-aadhaar/presign')
   @Roles(Role.CANDIDATE)
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
@@ -62,6 +100,7 @@ export class VerificationController {
     return this.verificationService.presignDocument(req.user, dto);
   }
 
+  /** @deprecated Alias — prefer /verification/selfie/* */
   @Post('masked-aadhaar/:verificationDocumentId/upload')
   @Roles(Role.CANDIDATE)
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
@@ -79,6 +118,7 @@ export class VerificationController {
     return this.verificationService.uploadViaServer(req.user, verificationDocumentId, file);
   }
 
+  /** @deprecated Alias — prefer /verification/selfie/* */
   @Post('masked-aadhaar/complete')
   @Roles(Role.CANDIDATE)
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
