@@ -128,8 +128,12 @@ export class AdminService {
     role?: string;
     status?: string;
     verified?: string;
+    verificationStatus?: string;
+    lastSeen?: string;
   }): Prisma.UserWhereInput {
     const where: Prisma.UserWhereInput = {};
+    const andClauses: Prisma.UserWhereInput[] = [];
+
     const search = params?.search?.trim();
     if (search) {
       where.OR = [
@@ -137,6 +141,7 @@ export class AdminService {
         { email: { contains: search, mode: 'insensitive' } },
         { phone: { contains: search } },
         { id: { contains: search } },
+        { candidateProfile: { candidateFullName: { contains: search, mode: 'insensitive' } } },
       ];
     }
 
@@ -161,12 +166,32 @@ export class AdminService {
       where.emailVerified = true;
       where.phoneVerified = true;
     } else if (verified === 'NO') {
-      where.AND = [
-        ...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []),
-        {
-          OR: [{ emailVerified: false }, { phoneVerified: false }],
-        },
-      ];
+      andClauses.push({ OR: [{ emailVerified: false }, { phoneVerified: false }] });
+    }
+
+    const vs = (params?.verificationStatus || '').toUpperCase();
+    if (vs && vs !== 'ALL') {
+      if (vs === 'NONE') {
+        andClauses.push({ candidateProfile: { verificationStatus: null } });
+      } else {
+        andClauses.push({ candidateProfile: { verificationStatus: vs as any } });
+      }
+    }
+
+    // lastSeen filter: active in past N days
+    const lastSeenDays = Number(params?.lastSeen || 0);
+    if (lastSeenDays > 0) {
+      const since = new Date(Date.now() - lastSeenDays * 24 * 60 * 60 * 1000);
+      andClauses.push({ lastSeenAt: { gte: since } });
+    } else if (params?.lastSeen === 'inactive30') {
+      const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      andClauses.push({
+        OR: [{ lastSeenAt: { lt: cutoff } }, { lastSeenAt: null }],
+      });
+    }
+
+    if (andClauses.length) {
+      where.AND = andClauses;
     }
 
     return where;
@@ -177,12 +202,23 @@ export class AdminService {
     role?: string;
     status?: string;
     verified?: string;
+    verificationStatus?: string;
+    lastSeen?: string;
+    orderBy?: string;
     page?: number;
     pageSize?: number;
   }) {
     const pageSize = Math.min(Math.max(Number(params?.pageSize) || 25, 1), 100);
     const page = Math.max(Number(params?.page) || 1, 1);
     const where = this.buildUserWhere(params);
+
+    const orderByMap: Record<string, Prisma.UserOrderByWithRelationInput> = {
+      newest: { createdAt: 'desc' },
+      oldest: { createdAt: 'asc' },
+      lastSeen: { lastSeenAt: { sort: 'desc', nulls: 'last' } },
+      name: { fullName: 'asc' },
+    };
+    const orderBy = orderByMap[params?.orderBy || ''] ?? { createdAt: 'desc' };
 
     const total = await this.prisma.user.count({ where });
     const pageCount = Math.max(1, Math.ceil(total / pageSize) || 1);
@@ -207,10 +243,11 @@ export class AdminService {
           select: {
             id: true,
             verificationStatus: true,
+            username: true,
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy,
       skip: (safePage - 1) * pageSize,
       take: pageSize,
     });
@@ -268,6 +305,8 @@ export class AdminService {
             currentCity: true,
             community: true,
             maritalStatus: true,
+            username: true,
+            usernameSearchable: true,
             photos: { take: 1, select: { url: true }, orderBy: { sortOrder: 'asc' } },
           },
         },

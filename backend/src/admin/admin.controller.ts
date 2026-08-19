@@ -61,6 +61,9 @@ export class AdminController {
     @Query('role') role?: string,
     @Query('status') status?: string,
     @Query('verified') verified?: string,
+    @Query('verificationStatus') verificationStatus?: string,
+    @Query('lastSeen') lastSeen?: string,
+    @Query('orderBy') orderBy?: string,
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
   ) {
@@ -69,6 +72,9 @@ export class AdminController {
       role,
       status,
       verified,
+      verificationStatus,
+      lastSeen,
+      orderBy,
       page: page ? Number(page) : undefined,
       pageSize: pageSize ? Number(pageSize) : undefined,
     });
