@@ -105,6 +105,26 @@ export async function respondToIntro(introId, approve) {
   return res.data;
 }
 
+export async function listSuggestedMatches(params = {}) {
+  const res = await api.get('/community/match/suggested', { params });
+  return res.data;
+}
+
+export async function getProfileShareLink(profileId) {
+  const res = await api.get(`/community/share/profile/${profileId}`);
+  return res.data;
+}
+
+export async function getCommunityProfileSettings() {
+  const res = await api.get('/community/community-profile');
+  return res.data;
+}
+
+export async function updateCommunityProfileSettings(data) {
+  const res = await api.patch('/community/community-profile', data);
+  return res.data;
+}
+
 export async function listReadyToMatch(params = {}) {
   const res = await api.get('/community/match/ready', { params });
   return res.data;

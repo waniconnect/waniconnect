@@ -44,6 +44,7 @@ import type { Request as ExpressRequest } from 'express';
 import { sessionMetaFromRequest } from '../auth/session-meta';
 import { CommunityCrmFeature } from './community-crm-feature.decorator';
 import { CommunityCrmFeatureGuard } from './community-crm-feature.guard';
+import { UpdateCommunityProfileDto } from './dto/update-community-profile.dto';
 import { getCommunityCrmFlags } from './community-crm-flags';
 
 @Controller('community')
@@ -239,6 +240,16 @@ export class CommunityManagerController {
 		return this.service.listReadyToMatch(req.user.userId, query.limit ?? 40);
 	}
 
+	@Get('match/suggested')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	listSuggestedMatches(
+		@Request() req: { user: AuthenticatedUser },
+		@Query() query: MatchReadyQueryDto,
+	) {
+		return this.service.listSuggestedMatches(req.user.userId, query.limit ?? 24);
+	}
+
 	@Get('match/compare')
 	@UseGuards(JwtAuthGuard, RolesGuard)
 	@Roles(Role.COMMUNITY_MANAGER)
@@ -296,6 +307,33 @@ export class CommunityManagerController {
 		@Body() body: EscalateReferralDto,
 	) {
 		return this.service.escalateReferral(req.user.userId, profileId, body);
+	}
+
+	@Get('share/profile/:profileId')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getProfileShareLink(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+	) {
+		return this.service.getProfileShareLink(req.user.userId, profileId);
+	}
+
+	@Get('community-profile')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getCommunityProfileSettings(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.getCommunityProfileSettings(req.user.userId);
+	}
+
+	@Patch('community-profile')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateCommunityProfileSettings(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() body: UpdateCommunityProfileDto,
+	) {
+		return this.service.updateCommunityProfileSettings(req.user.userId, body);
 	}
 
 	@Get('link')

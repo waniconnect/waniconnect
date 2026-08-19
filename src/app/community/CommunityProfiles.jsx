@@ -35,6 +35,7 @@ import {
   upsertCommunityFilterPreset,
   deleteCommunityFilterPreset,
 } from './communityFilterPresets';
+import { lifecycleLabel } from './communityPartnerLifecycle';
 import {
   CompletionBar,
   GenderBadge,
@@ -260,6 +261,10 @@ export function CommunityProfilesScreen() {
                 <th className="text-left font-semibold px-5 py-3">Name</th>
                 <th className="text-left font-semibold px-5 py-3">Source</th>
                 <th className="text-left font-semibold px-5 py-3">Contact</th>
+                <th className="text-left font-semibold px-5 py-3">Age</th>
+                <th className="text-left font-semibold px-5 py-3">Education</th>
+                <th className="text-left font-semibold px-5 py-3">Occupation</th>
+                <th className="text-left font-semibold px-5 py-3">Lifecycle</th>
                 <th className="text-left font-semibold px-5 py-3">Status</th>
                 <th className="text-left font-semibold px-5 py-3">Added</th>
                 <th className="text-left font-semibold px-5 py-3">Completion</th>
@@ -268,9 +273,9 @@ export function CommunityProfilesScreen() {
             </thead>
             <tbody className="divide-y divide-border">
               {loadingReferrals ? (
-                <tr><td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">Loading…</td></tr>
+                <tr><td colSpan={11} className="px-5 py-10 text-center text-muted-foreground">Loading…</td></tr>
               ) : referrals.length === 0 ? (
-                <tr><td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">No profiles found.</td></tr>
+                <tr><td colSpan={11} className="px-5 py-10 text-center text-muted-foreground">No profiles found.</td></tr>
               ) : (
                 referrals.map((ref) => {
                   const completion = ref.completion ?? 0;
@@ -300,8 +305,14 @@ export function CommunityProfilesScreen() {
                           </>
                         )}
                       </td>
+                      <td className="px-5 py-3 text-muted-foreground tabular-nums">{ref.age ?? '—'}</td>
+                      <td className="px-5 py-3 text-xs max-w-[140px] truncate">{ref.education || '—'}</td>
+                      <td className="px-5 py-3 text-xs max-w-[120px] truncate">{ref.occupation || '—'}</td>
                       <td className="px-5 py-3">
-                        <span className="text-[11px] font-medium">{(ref.crmStatus || 'NEW').replace(/_/g, ' ')}</span>
+                        <span className="text-[11px] font-medium">{lifecycleLabel(ref.lifecycleStage)}</span>
+                      </td>
+                      <td className="px-5 py-3">
+                        <span className="text-[11px] font-medium text-muted-foreground">{(ref.crmStatus || 'NEW').replace(/_/g, ' ')}</span>
                         <div className="mt-1"><CommunityTag community={ref.community} /></div>
                       </td>
                       <td className="px-5 py-3 text-muted-foreground">{formatPartnerDate(ref.createdAt)}</td>

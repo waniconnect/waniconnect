@@ -1,274 +1,290 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import toast from 'react-hot-toast';
 import {
-  GitCompare,
+  Heart,
   Loader2,
   Sparkles,
+  Eye,
+  GitCompare,
+  MessageCircle,
+  Building2,
 } from 'lucide-react';
 import {
-  listReadyToMatch,
+  listSuggestedMatches,
   compareProfiles,
   createIntro,
+  getProfileShareLink,
 } from '../../services/communityService';
-import { formatMoney } from '../../config/constants';
 import { CommunityMatchGridSkeleton } from './CommunitySkeletons';
 import { CommunityEmptyState } from './CommunityEmptyState';
-import { CommunityMobileStickyBar } from './CommunityMobileStickyBar';
 import { useCommunityLayout } from './communityLayoutContext';
+import { GenderBadge } from './communityPartnerUi';
+import { buildWhatsAppShareText } from './communityPartnerLifecycle';
+import { whatsappShareUrl } from './communityPartnerUi';
 
-function FieldRow({ label, a, b }) {
-  const same = a != null && b != null && String(a) === String(b);
+function CompatibilityChecks({ checks = [] }) {
+  if (!checks.length) return null;
   return (
-    <div className="grid grid-cols-3 gap-2 py-2 border-b border-border text-sm">
-      <p className="text-xs text-muted-foreground self-center">{label}</p>
-      <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{a ?? '—'}</p>
-      <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{b ?? '—'}</p>
-    </div>
+    <ul className="flex flex-wrap gap-1.5 mt-2">
+      {checks.map((c) => (
+        <li
+          key={c.key}
+          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+            c.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-muted text-muted-foreground'
+          }`}
+        >
+          {c.label}{c.ok ? ' ✓' : ''}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function CommunityMatchScreen() {
-  const { online } = useCommunityLayout();
-  const [ready, setReady] = useState([]);
+  const navigate = useNavigate();
+  const { online, groupName } = useCommunityLayout();
+  const [suggestions, setSuggestions] = useState([]);
+  const [meta, setMeta] = useState({ total: 0, networkMatchCount: 0, ownCandidateCount: 0 });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [selected, setSelected] = useState([]);
+  const [selectedPair, setSelectedPair] = useState(null);
   const [compare, setCompare] = useState(null);
   const [comparing, setComparing] = useState(false);
-  const [note, setNote] = useState('');
   const [creating, setCreating] = useState(false);
   const [orgRole, setOrgRole] = useState('STAFF');
-  const [genderFilter, setGenderFilter] = useState('all');
 
-  useEffect(() => {
+  const load = () => {
     setLoading(true);
     setLoadError(false);
-    listReadyToMatch({ limit: 60 })
+    listSuggestedMatches({ limit: 30 })
       .then((data) => {
-        setReady(data.items || []);
+        setSuggestions(data.items || []);
+        setMeta({
+          total: data.total ?? 0,
+          networkMatchCount: data.networkMatchCount ?? 0,
+          ownCandidateCount: data.ownCandidateCount ?? 0,
+        });
         setOrgRole(data.orgRole || 'STAFF');
       })
       .catch(() => {
         setLoadError(true);
-        toast.error('Failed to load ready profiles');
+        toast.error('Failed to load suggested matches');
       })
       .finally(() => setLoading(false));
-  }, []);
-
-  const filtered = useMemo(() => {
-    if (genderFilter === 'all') return ready;
-    return ready.filter((p) => p.gender === genderFilter);
-  }, [ready, genderFilter]);
-
-  const toggleSelect = (profileId) => {
-    setSelected((prev) => {
-      if (prev.includes(profileId)) return prev.filter((id) => id !== profileId);
-      if (prev.length >= 2) return [prev[1], profileId];
-      return [...prev, profileId];
-    });
-    setCompare(null);
   };
 
-  const runCompare = async () => {
-    if (selected.length !== 2) {
-      toast.error('Select exactly two profiles');
-      return;
-    }
+  useEffect(() => { load(); }, []);
+
+  const openCompare = async (item) => {
+    setSelectedPair(item);
     setComparing(true);
     try {
-      const data = await compareProfiles(selected[0], selected[1]);
+      const data = await compareProfiles(item.candidate.profileId, item.match.profileId);
       setCompare(data);
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Compare failed');
+      toast.error(err?.response?.data?.message || 'Could not load match details');
+      setCompare(null);
     } finally {
       setComparing(false);
     }
   };
 
-  const suggestIntro = async () => {
-    if (!compare?.canCreateIntro) {
-      toast.error('Only community admins can create intros');
+  const requestIntroduction = async () => {
+    if (!selectedPair) return;
+    if (orgRole !== 'ADMIN') {
+      toast.error('Only community admins can request introductions');
       return;
     }
     setCreating(true);
     try {
       await createIntro({
-        profileAId: compare.a.profileId,
-        profileBId: compare.b.profileId,
-        note: note.trim() || undefined,
+        profileAId: selectedPair.candidate.profileId,
+        profileBId: selectedPair.match.profileId,
       });
-      toast.success('Intro proposed — candidates will approve in Settings');
-      setNote('');
-      setSelected([]);
+      toast.success('Introduction requested — families approve in Wani Connect');
+      setSelectedPair(null);
       setCompare(null);
+      load();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to create intro');
+      toast.error(err?.response?.data?.message || 'Failed to request introduction');
     } finally {
       setCreating(false);
     }
   };
 
+  const shareMatchOnWhatsApp = async (item) => {
+    try {
+      const linkData = await getProfileShareLink(item.match.profileId);
+      const path = `${window.location.origin}${linkData.path || `/community/profile/${item.match.profileId}`}`;
+      const text = buildWhatsAppShareText({
+        type: 'match',
+        communityName: groupName,
+        candidateName: item.candidate.fullName,
+        matchName: item.match.fullName,
+        score: item.compatibility?.score,
+        link: path,
+      });
+      window.open(whatsappShareUrl(text), '_blank', 'noopener,noreferrer');
+    } catch {
+      toast.error('Could not share match');
+    }
+  };
+
   return (
-    <div className="w-full space-y-4 text-foreground">
-        <div className="flex flex-wrap gap-2 items-center">
-          {['all', 'Male', 'Female'].map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => setGenderFilter(g)}
-              className={`h-8 px-3 rounded-lg text-xs font-semibold ${
-                genderFilter === g ? 'bg-primary text-primary-foreground' : 'border border-border'
-              }`}
+    <div className="w-full space-y-4 text-foreground pb-8">
+      <header>
+        <h1 className="text-xl font-bold inline-flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-primary" />
+          Suggested matches
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Potential matches from the Wani Connect network for your community&apos;s profiles.
+          {meta.networkMatchCount > 0 && (
+            <> We found {meta.total} suggestion{meta.total === 1 ? '' : 's'} across the network.</>
+          )}
+        </p>
+      </header>
+
+      {loading ? (
+        <CommunityMatchGridSkeleton count={6} />
+      ) : loadError ? (
+        <CommunityEmptyState
+          icon={Heart}
+          title="Could not load matches"
+          description={online ? 'Tap retry to reload.' : 'You appear to be offline.'}
+          actionLabel="Retry"
+          onAction={load}
+          offline={!online}
+        />
+      ) : suggestions.length === 0 ? (
+        <CommunityEmptyState
+          icon={Heart}
+          title="No suggested matches yet"
+          description="Add more complete profiles or expand preferences to discover matches across the Wani Connect network."
+          actionLabel="View profiles"
+          onAction={() => navigate('/community/profiles?bucket=active')}
+        />
+      ) : (
+        <div className="grid gap-3">
+          {suggestions.map((item) => (
+            <article
+              key={`${item.candidate.profileId}-${item.match.profileId}`}
+              className="rounded-2xl border border-border bg-card p-4 shadow-sm"
             >
-              {g === 'all' ? 'All' : g}
-            </button>
-          ))}
-          <span className="text-xs text-muted-foreground ml-auto">{selected.length}/2 selected</span>
-          <button
-            type="button"
-            disabled={selected.length !== 2 || comparing}
-            onClick={runCompare}
-            className="hidden lg:inline-flex h-9 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold items-center gap-1.5 disabled:opacity-50"
-          >
-            {comparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompare className="w-4 h-4" />}
-            Compare
-          </button>
-        </div>
-
-        {loading ? (
-          <CommunityMatchGridSkeleton count={6} />
-        ) : loadError ? (
-          <CommunityEmptyState
-            title="Could not load profiles"
-            description={online ? 'Tap retry to reload ready-to-match referrals.' : 'You appear to be offline.'}
-            actionLabel="Retry"
-            onAction={() => {
-              setLoading(true);
-              setLoadError(false);
-              listReadyToMatch({ limit: 60 })
-                .then((data) => {
-                  setReady(data.items || []);
-                  setOrgRole(data.orgRole || 'STAFF');
-                })
-                .catch(() => {
-                  setLoadError(true);
-                  toast.error('Failed to load ready profiles');
-                })
-                .finally(() => setLoading(false));
-            }}
-            offline={!online}
-          />
-        ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filtered.map((p) => {
-              const active = selected.includes(p.profileId);
-              return (
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-bold text-primary tabular-nums">
+                  {item.compatibility?.score ?? 0}% compatibility
+                </span>
+                {item.crossCommunity && (
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary inline-flex items-center gap-1">
+                    <Building2 className="w-3 h-3" />
+                    Cross-community
+                  </span>
+                )}
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div className="rounded-xl border p-3">
+                  <p className="text-[10px] uppercase text-muted-foreground mb-1">Your candidate</p>
+                  <p className="font-semibold flex items-center gap-2">
+                    {item.candidate.fullName || '—'}
+                    <GenderBadge gender={item.candidate.gender} />
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {[item.candidate.age && `${item.candidate.age} yrs`, item.candidate.currentCity, item.candidate.occupation].filter(Boolean).join(' · ')}
+                  </p>
+                  {item.candidate.originManager?.groupName && (
+                    <p className="text-[10px] text-primary mt-1">Profile by {item.candidate.originManager.groupName}</p>
+                  )}
+                </div>
+                <div className="rounded-xl border p-3">
+                  <p className="text-[10px] uppercase text-muted-foreground mb-1">Potential match</p>
+                  <p className="font-semibold flex items-center gap-2">
+                    {item.match.fullName || '—'}
+                    <GenderBadge gender={item.match.gender} />
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {[item.match.age && `${item.match.age} yrs`, item.match.currentCity, item.match.occupation].filter(Boolean).join(' · ')}
+                  </p>
+                  {item.match.originManager?.groupName && (
+                    <p className="text-[10px] text-primary mt-1">Profile by {item.match.originManager.groupName}</p>
+                  )}
+                </div>
+              </div>
+              <CompatibilityChecks checks={item.compatibility?.checks} />
+              <div className="flex flex-wrap gap-2 mt-3">
                 <button
-                  key={p.profileId}
                   type="button"
-                  onClick={() => toggleSelect(p.profileId)}
-                  className={`text-left rounded-2xl border p-4 min-h-[112px] transition-colors ${
-                    active
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border bg-card'
-                  }`}
+                  onClick={() => openCompare(item)}
+                  className="h-9 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold">{p.fullName}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {p.age ? `${p.age} yrs` : '—'} · {p.gender || '—'} · {p.currentCity || '—'}
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-bold text-primary">
-                      {Math.round(p.completion || 0)}%
-                    </span>
-                  </div>
-                  <p className="text-[11px] mt-2 text-muted-foreground">
-                    {p.originManager?.groupName || '—'} · {p.crmStatus || '—'}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-1 truncate">
-                    {p.occupation || '—'} · {p.community || '—'}
-                  </p>
+                  <GitCompare className="w-3.5 h-3.5" />
+                  View match
                 </button>
-              );
-            })}
-            {filtered.length === 0 && (
-              <p className="col-span-full text-center text-muted-foreground py-10">
-                No suggested matches yet. Add more complete profiles or expand preferences to discover matches across the Wani Connect network.
-              </p>
-            )}
+                <button
+                  type="button"
+                  onClick={() => navigate(`/community/profile/${item.match.profileId}`)}
+                  className="h-9 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => shareMatchOnWhatsApp(item)}
+                  className="h-9 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  WhatsApp
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {selectedPair && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40" role="presentation">
+          <div className="bg-card rounded-2xl border w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 shadow-xl" role="dialog">
+            <h2 className="text-base font-bold mb-1">Suggested introduction</h2>
+            <p className="text-xs text-muted-foreground mb-4">
+              Contact stays private until both sides approve on Wani Connect.
+            </p>
+            {comparing ? (
+              <div className="py-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+            ) : compare ? (
+              <>
+                <p className="text-2xl font-bold text-primary tabular-nums mb-2">
+                  {compare.compatibility?.score ?? selectedPair.compatibility?.score ?? 0}%
+                </p>
+                <CompatibilityChecks checks={compare.compatibility?.checks || selectedPair.compatibility?.checks} />
+                {compare.signals?.crossCommunity && (
+                  <p className="text-xs text-muted-foreground mt-3">
+                    Match spans communities — attribution remains with each partner.
+                  </p>
+                )}
+                <div className="flex gap-2 mt-4">
+                  <button
+                    type="button"
+                    disabled={creating || orgRole !== 'ADMIN'}
+                    onClick={requestIntroduction}
+                    className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
+                  >
+                    {creating ? 'Requesting…' : 'Request introduction'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedPair(null); setCompare(null); }}
+                    className="h-10 px-4 rounded-xl border text-sm font-semibold"
+                  >
+                    Close
+                  </button>
+                </div>
+              </>
+            ) : null}
           </div>
-        )}
-
-        {compare && (
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <h2 className="font-semibold">Side-by-side compare</h2>
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1">
-              <span>Field</span>
-              <span>{compare.a.fullName}</span>
-              <span>{compare.b.fullName}</span>
-            </div>
-            <FieldRow label="Age" a={compare.a.age} b={compare.b.age} />
-            <FieldRow label="Gender" a={compare.a.gender} b={compare.b.gender} />
-            <FieldRow label="Community" a={compare.a.community} b={compare.b.community} />
-            <FieldRow label="City" a={compare.a.currentCity} b={compare.b.currentCity} />
-            <FieldRow label="Manglik" a={compare.a.manglik} b={compare.b.manglik} />
-            <FieldRow label="Gotra" a={compare.a.gotra} b={compare.b.gotra} />
-            <FieldRow label="Occupation" a={compare.a.occupation} b={compare.b.occupation} />
-            <FieldRow label="Income" a={formatMoney(compare.a.annualIncome, compare.a.annualIncomeCurrency)} b={formatMoney(compare.b.annualIncome, compare.b.annualIncomeCurrency)} />
-            <FieldRow label="Completion" a={`${compare.a.completion}%`} b={`${compare.b.completion}%`} />
-            <FieldRow label="Brought by" a={compare.a.originManager?.groupName} b={compare.b.originManager?.groupName} />
-
-            <div className="flex flex-wrap gap-2 mt-3 text-xs">
-              {compare.signals?.oppositeGender && (
-                <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">Opposite gender</span>
-              )}
-              {compare.signals?.sameCommunity && (
-                <span className="px-2 py-1 rounded-lg bg-brand/10 text-brand dark:bg-brand-muted/20 dark:text-brand-muted">Same community</span>
-              )}
-              {compare.signals?.bothReady && (
-                <span className="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Both ready</span>
-              )}
-            </div>
-
-            <div className="mt-4 space-y-2">
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={2}
-                placeholder="Optional note for candidates"
-                className="w-full rounded-xl border border-border bg-transparent px-3 py-2 text-sm"
-              />
-              <button
-                type="button"
-                disabled={creating || orgRole !== 'ADMIN'}
-                onClick={suggestIntro}
-                className="h-10 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
-              >
-                {creating ? 'Proposing…' : orgRole === 'ADMIN' ? 'Suggest intro' : 'Admin only: suggest intro'}
-              </button>
-            </div>
-          </section>
-        )}
-
-      <CommunityMobileStickyBar>
-        <span className="text-xs font-medium text-muted-foreground px-2 shrink-0">
-          {selected.length}/2
-        </span>
-        <button
-          type="button"
-          disabled={selected.length !== 2 || comparing}
-          onClick={runCompare}
-          className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
-        >
-          {comparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompare className="w-4 h-4" />}
-          Compare selected
-        </button>
-      </CommunityMobileStickyBar>
+        </div>
+      )}
     </div>
   );
 }

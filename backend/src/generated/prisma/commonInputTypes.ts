@@ -96,6 +96,13 @@ export type EnumCrmReferralStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCrmReferralStatusFilter<$PrismaModel> | $Enums.CrmReferralStatus
 }
 
+export type EnumPartnerProfileLifecycleNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.PartnerProfileLifecycle | Prisma.EnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPartnerProfileLifecycleNullableFilter<$PrismaModel> | $Enums.PartnerProfileLifecycle | null
+}
+
 export type SortOrderInput = {
   sort: Prisma.SortOrder
   nulls?: Prisma.NullsOrder
@@ -207,6 +214,16 @@ export type EnumCrmReferralStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCrmReferralStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCrmReferralStatusFilter<$PrismaModel>
+}
+
+export type EnumPartnerProfileLifecycleNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PartnerProfileLifecycle | Prisma.EnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPartnerProfileLifecycleNullableWithAggregatesFilter<$PrismaModel> | $Enums.PartnerProfileLifecycle | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPartnerProfileLifecycleNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPartnerProfileLifecycleNullableFilter<$PrismaModel>
 }
 
 export type JsonFilter<$PrismaModel = never> =
@@ -1100,6 +1117,13 @@ export type NestedEnumCrmReferralStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumCrmReferralStatusFilter<$PrismaModel> | $Enums.CrmReferralStatus
 }
 
+export type NestedEnumPartnerProfileLifecycleNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.PartnerProfileLifecycle | Prisma.EnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPartnerProfileLifecycleNullableFilter<$PrismaModel> | $Enums.PartnerProfileLifecycle | null
+}
+
 export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1226,6 +1250,16 @@ export type NestedEnumCrmReferralStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCrmReferralStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCrmReferralStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumPartnerProfileLifecycleNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PartnerProfileLifecycle | Prisma.EnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.PartnerProfileLifecycle[] | Prisma.ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumPartnerProfileLifecycleNullableWithAggregatesFilter<$PrismaModel> | $Enums.PartnerProfileLifecycle | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPartnerProfileLifecycleNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPartnerProfileLifecycleNullableFilter<$PrismaModel>
 }
 
 export type NestedJsonFilter<$PrismaModel = never> =

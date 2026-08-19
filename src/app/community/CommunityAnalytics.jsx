@@ -118,10 +118,10 @@ export function CommunityAnalyticsScreen() {
         <div>
           <h1 className="text-xl font-bold inline-flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-primary" />
-            Analytics
+            Community performance
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Funnel, profile quality, assignments, and actionable alerts for {data?.groupName || 'your community'}.
+            Partner-specific metrics for {data?.groupName || 'your community'} — profile funnel, interests, and introductions.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -159,6 +159,49 @@ export function CommunityAnalyticsScreen() {
         />
       ) : data ? (
         <>
+          {data.partnerPerformance && (
+            <>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <StatCard icon={Users} label="Profiles contributed" value={data.partnerPerformance.profilesContributed} color="var(--brand)" />
+                <StatCard icon={UserCheck} label="Active" value={data.partnerPerformance.active} color="hsl(var(--chart-2))" />
+                <StatCard icon={TrendingUp} label="Profiles viewed" value={data.partnerPerformance.profileViews} color="hsl(var(--chart-4))" />
+                <StatCard icon={Heart} label="Successful matches" value={data.partnerPerformance.successfulMatches} color="hsl(var(--chart-5))" />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <StatCard icon={Heart} label="Interests received" value={data.partnerPerformance.interestsReceived} />
+                <StatCard icon={Heart} label="Interests sent" value={data.partnerPerformance.interestsSent} />
+                <StatCard icon={UserCheck} label="Verified" value={data.partnerPerformance.verified} />
+                <StatCard icon={Clock} label="Introductions" value={data.partnerPerformance.introductions} />
+              </div>
+              {data.partnerPerformance.profileFunnel?.length > 0 && (
+                <section className="rounded-2xl border bg-card p-5 shadow-sm">
+                  <h2 className="text-sm font-semibold mb-4">Profile funnel</h2>
+                  <div className="space-y-3">
+                    {data.partnerPerformance.profileFunnel.map((step, i, arr) => (
+                      <div key={step.stage}>
+                        <div className="flex justify-between text-sm mb-1">
+                          <span>{step.stage}</span>
+                          <span className="font-bold tabular-nums">{step.count}</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-primary transition-all"
+                            style={{
+                              width: `${arr[0]?.count ? Math.round((step.count / arr[0].count) * 100) : 0}%`,
+                            }}
+                          />
+                        </div>
+                        {i < arr.length - 1 && (
+                          <p className="text-center text-muted-foreground text-xs py-0.5">↓</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+
           {(data.alerts?.staleNewCount > 0
             || data.alerts?.overdueAssignments > 0
             || data.alerts?.lowCompletionCount > 0) && (

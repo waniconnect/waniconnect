@@ -18,6 +18,9 @@ import {
   StickyNote,
   Building2,
   History,
+  MessageCircle,
+  CheckCircle2,
+  Circle,
 } from 'lucide-react';
 import {
   getReferralProfile,
@@ -26,9 +29,16 @@ import {
   updateReferralCrmStatus,
   requestAdopt,
   escalateCommunityReferral,
+  getProfileShareLink,
 } from '../../services/communityService';
 import { formatFullLocation, formatMoney, formatPersonName } from '../../config/constants';
 import { useCommunityLayout } from './communityLayoutContext';
+import {
+  PARTNER_LIFECYCLE_ORDER,
+  lifecycleLabel,
+  buildWhatsAppShareText,
+} from './communityPartnerLifecycle';
+import { whatsappShareUrl, formatPartnerDate } from './communityPartnerUi';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../components/ui/select';
@@ -101,6 +111,9 @@ export function CommunityProfileViewScreen() {
   const [escalating, setEscalating] = useState(false);
   const [attributionLineage, setAttributionLineage] = useState([]);
   const [historyTimeline, setHistoryTimeline] = useState([]);
+  const [lifecycleStage, setLifecycleStage] = useState(null);
+  const [waniConnectStatus, setWaniConnectStatus] = useState(null);
+  const [sourceAttribution, setSourceAttribution] = useState(null);
   const [meta, setMeta] = useState({
     isOwnReferral: true,
     canRequestEdit: true,
@@ -119,6 +132,9 @@ export function CommunityProfileViewScreen() {
     setCrmStatus(data.crmStatus || 'NEW');
     setAttributionLineage(data.attributionLineage || []);
     setHistoryTimeline(data.historyTimeline || []);
+    setLifecycleStage(data.lifecycleStage || null);
+    setWaniConnectStatus(data.waniConnectStatus || null);
+    setSourceAttribution(data.sourceAttribution || null);
     setMeta({
       isOwnReferral: data.isOwnReferral !== false,
       canRequestEdit: Boolean(data.canRequestEdit),
@@ -243,6 +259,25 @@ export function CommunityProfileViewScreen() {
       toast.error(err?.response?.data?.message || 'Failed to escalate referral');
     } finally {
       setEscalating(false);
+    }
+  };
+
+  const shareProfileOnWhatsApp = async () => {
+    try {
+      const linkData = await getProfileShareLink(id);
+      const path = linkData.path?.startsWith('http')
+        ? linkData.path
+        : `${window.location.origin}${linkData.path || `/community/profile/${id}`}`;
+      const name = profile?.candidateFullName || profile?.fullName || 'this profile';
+      const text = buildWhatsAppShareText({
+        type: 'profile',
+        communityName: sourceAttribution?.communityName || meta.originManager?.groupName,
+        candidateName: name,
+        link: path,
+      });
+      window.open(whatsappShareUrl(text), '_blank', 'noopener,noreferrer');
+    } catch {
+      toast.error('Could not create share link');
     }
   };
 
@@ -374,6 +409,85 @@ export function CommunityProfileViewScreen() {
             </p>
           )}
         </div>
+
+        <div className="grid lg:grid-cols-2 gap-4">
+          <Section icon={Building2} title="Source & ownership">
+            <dl className="grid gap-2 text-sm">
+              <div>
+                <dt className="text-xs text-muted-foreground">Source</dt>
+                <dd className="font-semibold text-primary">
+                  {sourceAttribution?.communityName || meta.originManager?.groupName || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Added by</dt>
+                <dd>{sourceAttribution?.addedBy || '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Added</dt>
+                <dd>{formatPartnerDate(sourceAttribution?.addedAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Lifecycle</dt>
+                <dd className="font-medium">{lifecycleLabel(lifecycleStage)}</dd>
+              </div>
+            </dl>
+            <button
+              type="button"
+              onClick={shareProfileOnWhatsApp}
+              className="mt-4 h-9 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              Share on WhatsApp
+            </button>
+          </Section>
+
+          <Section icon={ShieldCheck} title="Wani Connect status">
+            <ul className="space-y-2 text-sm">
+              {[
+                { ok: waniConnectStatus?.profileCreated, label: 'Profile created' },
+                { ok: waniConnectStatus?.contactVerified, label: 'Contact verified' },
+                { ok: waniConnectStatus?.profileVerified, label: 'Profile verified' },
+                { ok: waniConnectStatus?.availableForMatchmaking, label: 'Available for matchmaking' },
+              ].map(({ ok, label }) => (
+                <li key={label} className="flex items-center gap-2">
+                  {ok ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  ) : (
+                    <Circle className="w-4 h-4 text-muted-foreground" />
+                  )}
+                  <span className={ok ? 'font-medium' : 'text-muted-foreground'}>{label}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        </div>
+
+        {lifecycleStage && (
+          <Section icon={History} title="Profile lifecycle">
+            <div className="flex flex-wrap gap-1.5">
+              {PARTNER_LIFECYCLE_ORDER.map((stage) => {
+                const idx = PARTNER_LIFECYCLE_ORDER.indexOf(lifecycleStage);
+                const stageIdx = PARTNER_LIFECYCLE_ORDER.indexOf(stage);
+                const done = stageIdx <= idx;
+                return (
+                  <span
+                    key={stage}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-semibold ${
+                      stage === lifecycleStage
+                        ? 'bg-primary text-primary-foreground'
+                        : done
+                          ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                          : 'bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    {lifecycleLabel(stage)}
+                  </span>
+                );
+              })}
+            </div>
+          </Section>
+        )}
 
         <Section icon={Clock} title="CRM status">
           {meta.canUpdateCrmStatus ? (

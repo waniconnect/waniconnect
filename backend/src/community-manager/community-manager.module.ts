@@ -7,6 +7,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AuthModule } from '../auth/auth.module';
 import { ReferralModule } from '../referral/referral.module';
+import { ShareProfileModule } from '../share-profile/ShareProfile.module';
 import { getAccessTokenExpiresIn } from '../auth/auth-cookie';
 
 @Module({
@@ -15,6 +16,7 @@ import { getAccessTokenExpiresIn } from '../auth/auth-cookie';
 		NotificationsModule,
 		AuthModule,
 		ReferralModule,
+		ShareProfileModule,
 		JwtModule.register({
 			secret: process.env.JWT_SECRET,
 			signOptions: { expiresIn: getAccessTokenExpiresIn() },

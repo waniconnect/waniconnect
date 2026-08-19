@@ -171,6 +171,19 @@ enum CrmReferralStatus {
   CLOSED
 }
 
+/// Partner-sourced profile journey (Community Partner CRM lifecycle)
+enum PartnerProfileLifecycle {
+  IMPORTED
+  CONTACTED
+  INVITED
+  CLAIMED
+  PROFILE_COMPLETED
+  VERIFIED
+  ACTIVE
+  MATCHED
+  SUCCESS_CLOSED
+}
+
 enum ChatConversationStatus {
   ACTIVE
   FROZEN
@@ -375,6 +388,8 @@ model User {
   referredByManager   CommunityManager? @relation("ReferredUsers", fields: [referredByManagerId], references: [id], onDelete: SetNull)
   /// CRM pipeline status for referred users (set by managers; first-touch attribution stays on referredByManagerId)
   crmStatus           CrmReferralStatus @default(NEW)
+  /// Optional partner lifecycle stage (computed or set by Community Partner CRM)
+  partnerLifecycleStage PartnerProfileLifecycle?
   communityManager    CommunityManager? @relation("CommunityManagerUser")
   communityOrgMemberships CommunityOrgMember[]
   communityAssignments    CommunityReferralAssignment[] @relation("AssignmentAssignee")
@@ -1527,6 +1542,9 @@ model CommunityManager {
   slug          String   @unique
   phone         String?
   description   String?
+  logoUrl       String?
+  /// JSON array of WhatsApp group names/links (stored as text)
+  whatsappGroups String?
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt

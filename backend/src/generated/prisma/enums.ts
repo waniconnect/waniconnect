@@ -230,6 +230,21 @@ export const CrmReferralStatus = {
 export type CrmReferralStatus = (typeof CrmReferralStatus)[keyof typeof CrmReferralStatus]
 
 
+export const PartnerProfileLifecycle = {
+  IMPORTED: 'IMPORTED',
+  CONTACTED: 'CONTACTED',
+  INVITED: 'INVITED',
+  CLAIMED: 'CLAIMED',
+  PROFILE_COMPLETED: 'PROFILE_COMPLETED',
+  VERIFIED: 'VERIFIED',
+  ACTIVE: 'ACTIVE',
+  MATCHED: 'MATCHED',
+  SUCCESS_CLOSED: 'SUCCESS_CLOSED'
+} as const
+
+export type PartnerProfileLifecycle = (typeof PartnerProfileLifecycle)[keyof typeof PartnerProfileLifecycle]
+
+
 export const ChatConversationStatus = {
   ACTIVE: 'ACTIVE',
   FROZEN: 'FROZEN',

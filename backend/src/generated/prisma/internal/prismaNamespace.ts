@@ -4823,7 +4823,8 @@ export const UserScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   referredByManagerId: 'referredByManagerId',
-  crmStatus: 'crmStatus'
+  crmStatus: 'crmStatus',
+  partnerLifecycleStage: 'partnerLifecycleStage'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -5714,6 +5715,8 @@ export const CommunityManagerScalarFieldEnum = {
   slug: 'slug',
   phone: 'phone',
   description: 'description',
+  logoUrl: 'logoUrl',
+  whatsappGroups: 'whatsappGroups',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -6038,6 +6041,20 @@ export type EnumCrmReferralStatusFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'CrmReferralStatus[]'
  */
 export type ListEnumCrmReferralStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CrmReferralStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PartnerProfileLifecycle'
+ */
+export type EnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PartnerProfileLifecycle'>
+    
+
+
+/**
+ * Reference to a field of type 'PartnerProfileLifecycle[]'
+ */
+export type ListEnumPartnerProfileLifecycleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PartnerProfileLifecycle[]'>
     
 
 

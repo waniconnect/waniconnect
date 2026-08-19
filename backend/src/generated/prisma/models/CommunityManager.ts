@@ -31,6 +31,8 @@ export type CommunityManagerMinAggregateOutputType = {
   slug: string | null
   phone: string | null
   description: string | null
+  logoUrl: string | null
+  whatsappGroups: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,6 +45,8 @@ export type CommunityManagerMaxAggregateOutputType = {
   slug: string | null
   phone: string | null
   description: string | null
+  logoUrl: string | null
+  whatsappGroups: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,6 +59,8 @@ export type CommunityManagerCountAggregateOutputType = {
   slug: number
   phone: number
   description: number
+  logoUrl: number
+  whatsappGroups: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -69,6 +75,8 @@ export type CommunityManagerMinAggregateInputType = {
   slug?: true
   phone?: true
   description?: true
+  logoUrl?: true
+  whatsappGroups?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -81,6 +89,8 @@ export type CommunityManagerMaxAggregateInputType = {
   slug?: true
   phone?: true
   description?: true
+  logoUrl?: true
+  whatsappGroups?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +103,8 @@ export type CommunityManagerCountAggregateInputType = {
   slug?: true
   phone?: true
   description?: true
+  logoUrl?: true
+  whatsappGroups?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -178,6 +190,8 @@ export type CommunityManagerGroupByOutputType = {
   slug: string
   phone: string | null
   description: string | null
+  logoUrl: string | null
+  whatsappGroups: string | null
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -211,6 +225,8 @@ export type CommunityManagerWhereInput = {
   slug?: Prisma.StringFilter<"CommunityManager"> | string
   phone?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
   description?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
+  logoUrl?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
+  whatsappGroups?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
   isActive?: Prisma.BoolFilter<"CommunityManager"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CommunityManager"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommunityManager"> | Date | string
@@ -234,6 +250,8 @@ export type CommunityManagerOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  whatsappGroups?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -260,6 +278,8 @@ export type CommunityManagerWhereUniqueInput = Prisma.AtLeast<{
   groupName?: Prisma.StringFilter<"CommunityManager"> | string
   phone?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
   description?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
+  logoUrl?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
+  whatsappGroups?: Prisma.StringNullableFilter<"CommunityManager"> | string | null
   isActive?: Prisma.BoolFilter<"CommunityManager"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CommunityManager"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommunityManager"> | Date | string
@@ -283,6 +303,8 @@ export type CommunityManagerOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  whatsappGroups?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -301,6 +323,8 @@ export type CommunityManagerScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"CommunityManager"> | string
   phone?: Prisma.StringNullableWithAggregatesFilter<"CommunityManager"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"CommunityManager"> | string | null
+  logoUrl?: Prisma.StringNullableWithAggregatesFilter<"CommunityManager"> | string | null
+  whatsappGroups?: Prisma.StringNullableWithAggregatesFilter<"CommunityManager"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"CommunityManager"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CommunityManager"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CommunityManager"> | Date | string
@@ -312,6 +336,8 @@ export type CommunityManagerCreateInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -335,6 +361,8 @@ export type CommunityManagerUncheckedCreateInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -356,6 +384,8 @@ export type CommunityManagerUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -379,6 +409,8 @@ export type CommunityManagerUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -401,6 +433,8 @@ export type CommunityManagerCreateManyInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -412,6 +446,8 @@ export type CommunityManagerUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -424,6 +460,8 @@ export type CommunityManagerUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -441,6 +479,8 @@ export type CommunityManagerCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
+  whatsappGroups?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -453,6 +493,8 @@ export type CommunityManagerMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
+  whatsappGroups?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -465,6 +507,8 @@ export type CommunityManagerMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
+  whatsappGroups?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -657,6 +701,8 @@ export type CommunityManagerCreateWithoutReferredUsersInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -679,6 +725,8 @@ export type CommunityManagerUncheckedCreateWithoutReferredUsersInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -704,6 +752,8 @@ export type CommunityManagerCreateWithoutUserInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -725,6 +775,8 @@ export type CommunityManagerUncheckedCreateWithoutUserInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -762,6 +814,8 @@ export type CommunityManagerUpdateWithoutReferredUsersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -784,6 +838,8 @@ export type CommunityManagerUncheckedUpdateWithoutReferredUsersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -815,6 +871,8 @@ export type CommunityManagerUpdateWithoutUserInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -836,6 +894,8 @@ export type CommunityManagerUncheckedUpdateWithoutUserInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -857,6 +917,8 @@ export type CommunityManagerCreateWithoutReferralAttributionLogsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -879,6 +941,8 @@ export type CommunityManagerUncheckedCreateWithoutReferralAttributionLogsInput =
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -915,6 +979,8 @@ export type CommunityManagerUpdateWithoutReferralAttributionLogsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -937,6 +1003,8 @@ export type CommunityManagerUncheckedUpdateWithoutReferralAttributionLogsInput =
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -957,6 +1025,8 @@ export type CommunityManagerCreateWithoutOrgMembersInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -979,6 +1049,8 @@ export type CommunityManagerUncheckedCreateWithoutOrgMembersInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1015,6 +1087,8 @@ export type CommunityManagerUpdateWithoutOrgMembersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1037,6 +1111,8 @@ export type CommunityManagerUncheckedUpdateWithoutOrgMembersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1057,6 +1133,8 @@ export type CommunityManagerCreateWithoutAdoptRequestsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1079,6 +1157,8 @@ export type CommunityManagerUncheckedCreateWithoutAdoptRequestsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1115,6 +1195,8 @@ export type CommunityManagerUpdateWithoutAdoptRequestsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1137,6 +1219,8 @@ export type CommunityManagerUncheckedUpdateWithoutAdoptRequestsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1157,6 +1241,8 @@ export type CommunityManagerCreateWithoutIntrosRequestedInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1179,6 +1265,8 @@ export type CommunityManagerUncheckedCreateWithoutIntrosRequestedInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1215,6 +1303,8 @@ export type CommunityManagerUpdateWithoutIntrosRequestedInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1237,6 +1327,8 @@ export type CommunityManagerUncheckedUpdateWithoutIntrosRequestedInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1257,6 +1349,8 @@ export type CommunityManagerCreateWithoutReferralAssignmentsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1279,6 +1373,8 @@ export type CommunityManagerUncheckedCreateWithoutReferralAssignmentsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1315,6 +1411,8 @@ export type CommunityManagerUpdateWithoutReferralAssignmentsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1337,6 +1435,8 @@ export type CommunityManagerUncheckedUpdateWithoutReferralAssignmentsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1357,6 +1457,8 @@ export type CommunityManagerCreateWithoutAuditLogsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1379,6 +1481,8 @@ export type CommunityManagerUncheckedCreateWithoutAuditLogsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1415,6 +1519,8 @@ export type CommunityManagerUpdateWithoutAuditLogsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1437,6 +1543,8 @@ export type CommunityManagerUncheckedUpdateWithoutAuditLogsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1457,6 +1565,8 @@ export type CommunityManagerCreateWithoutNetworkMembershipsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1479,6 +1589,8 @@ export type CommunityManagerUncheckedCreateWithoutNetworkMembershipsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1515,6 +1627,8 @@ export type CommunityManagerUpdateWithoutNetworkMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1537,6 +1651,8 @@ export type CommunityManagerUncheckedUpdateWithoutNetworkMembershipsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1557,6 +1673,8 @@ export type CommunityManagerCreateWithoutProfileNotesInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1579,6 +1697,8 @@ export type CommunityManagerUncheckedCreateWithoutProfileNotesInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1615,6 +1735,8 @@ export type CommunityManagerUpdateWithoutProfileNotesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1637,6 +1759,8 @@ export type CommunityManagerUncheckedUpdateWithoutProfileNotesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1657,6 +1781,8 @@ export type CommunityManagerCreateWithoutEditPermissionsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1679,6 +1805,8 @@ export type CommunityManagerUncheckedCreateWithoutEditPermissionsInput = {
   slug: string
   phone?: string | null
   description?: string | null
+  logoUrl?: string | null
+  whatsappGroups?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1715,6 +1843,8 @@ export type CommunityManagerUpdateWithoutEditPermissionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1737,6 +1867,8 @@ export type CommunityManagerUncheckedUpdateWithoutEditPermissionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsappGroups?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1870,6 +2002,8 @@ export type CommunityManagerSelect<ExtArgs extends runtime.Types.Extensions.Inte
   slug?: boolean
   phone?: boolean
   description?: boolean
+  logoUrl?: boolean
+  whatsappGroups?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1894,6 +2028,8 @@ export type CommunityManagerSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   slug?: boolean
   phone?: boolean
   description?: boolean
+  logoUrl?: boolean
+  whatsappGroups?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1907,6 +2043,8 @@ export type CommunityManagerSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   slug?: boolean
   phone?: boolean
   description?: boolean
+  logoUrl?: boolean
+  whatsappGroups?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1920,12 +2058,14 @@ export type CommunityManagerSelectScalar = {
   slug?: boolean
   phone?: boolean
   description?: boolean
+  logoUrl?: boolean
+  whatsappGroups?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CommunityManagerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "groupName" | "slug" | "phone" | "description" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["communityManager"]>
+export type CommunityManagerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "groupName" | "slug" | "phone" | "description" | "logoUrl" | "whatsappGroups" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["communityManager"]>
 export type CommunityManagerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   referredUsers?: boolean | Prisma.CommunityManager$referredUsersArgs<ExtArgs>
@@ -1969,6 +2109,11 @@ export type $CommunityManagerPayload<ExtArgs extends runtime.Types.Extensions.In
     slug: string
     phone: string | null
     description: string | null
+    logoUrl: string | null
+    /**
+     * JSON array of WhatsApp group names/links (stored as text)
+     */
+    whatsappGroups: string | null
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -2412,6 +2557,8 @@ export interface CommunityManagerFieldRefs {
   readonly slug: Prisma.FieldRef<"CommunityManager", 'String'>
   readonly phone: Prisma.FieldRef<"CommunityManager", 'String'>
   readonly description: Prisma.FieldRef<"CommunityManager", 'String'>
+  readonly logoUrl: Prisma.FieldRef<"CommunityManager", 'String'>
+  readonly whatsappGroups: Prisma.FieldRef<"CommunityManager", 'String'>
   readonly isActive: Prisma.FieldRef<"CommunityManager", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"CommunityManager", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CommunityManager", 'DateTime'>

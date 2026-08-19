@@ -8,5 +8,6 @@ import { VerificationModule } from '../verification/verification.module';
 	imports: [PrismaModule, VerificationModule],
 	controllers: [ShareProfileController],
 	providers: [ShareProfileService],
+	exports: [ShareProfileService],
 })
 export class ShareProfileModule {}

@@ -232,6 +232,38 @@ docker exec -i waniconnect-prod-postgres-1 psql -U wani -d wani_connect -v ON_ER
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "adminNotes" TEXT;
 SQL
 
+echo "==> PROD additive partner CRM lifecycle SQL (idempotent; never drops data)"
+docker exec -i waniconnect-prod-postgres-1 psql -U wani -d wani_connect -v ON_ERROR_STOP=1 <<'SQL' || true
+DO $$ BEGIN
+  CREATE TYPE "PartnerProfileLifecycle" AS ENUM (
+    'IMPORTED', 'CONTACTED', 'INVITED', 'CLAIMED', 'PROFILE_COMPLETED',
+    'VERIFIED', 'ACTIVE', 'MATCHED', 'SUCCESS_CLOSED'
+  );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "partnerLifecycleStage" "PartnerProfileLifecycle";
+ALTER TABLE "community_managers" ADD COLUMN IF NOT EXISTS "logoUrl" TEXT;
+ALTER TABLE "community_managers" ADD COLUMN IF NOT EXISTS "whatsappGroups" TEXT;
+SQL
+
+docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 <<'SQL' || true
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "adminNotes" TEXT;
+SQL
+
+echo "==> STAGING additive partner CRM lifecycle SQL (idempotent)"
+docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 <<'SQL' || true
+DO $$ BEGIN
+  CREATE TYPE "PartnerProfileLifecycle" AS ENUM (
+    'IMPORTED', 'CONTACTED', 'INVITED', 'CLAIMED', 'PROFILE_COMPLETED',
+    'VERIFIED', 'ACTIVE', 'MATCHED', 'SUCCESS_CLOSED'
+  );
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "partnerLifecycleStage" "PartnerProfileLifecycle";
+ALTER TABLE "community_managers" ADD COLUMN IF NOT EXISTS "logoUrl" TEXT;
+ALTER TABLE "community_managers" ADD COLUMN IF NOT EXISTS "whatsappGroups" TEXT;
+SQL
+
 docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 <<'SQL' || true
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "adminNotes" TEXT;
 SQL

@@ -8,12 +8,15 @@ import {
   Copy,
   Settings,
   ChevronRight,
+  Save,
 } from 'lucide-react';
 import { useCommunityLayout } from './communityLayoutContext';
 import {
   getCommunityDashboard,
   getReferralLink,
   getCommunityTeam,
+  getCommunityProfileSettings,
+  updateCommunityProfileSettings,
 } from '../../services/communityService';
 import { referralJoinUrl } from './communityPartnerUi';
 import { COMMUNITY_PARTNER_ROLE_LABEL } from './communityPartnerNav';
@@ -30,17 +33,16 @@ function SettingsNav({ currentPath }) {
   return (
     <nav className="flex flex-wrap gap-2 mb-5">
       {SETTINGS_NAV.map(({ path, label, exact }) => {
-        const active = exact ? currentPath === path : currentPath.startsWith(path) && path !== '/community/settings';
-        const isOverview = path === '/community/settings' && currentPath === '/community/settings';
+        const active = exact
+          ? currentPath === path
+          : currentPath.startsWith(path) && path !== '/community/settings';
         return (
           <button
             key={path}
             type="button"
             onClick={() => navigate(path)}
             className={`h-9 px-3 rounded-xl text-xs font-semibold ${
-              (exact && isOverview) || (!exact && active)
-                ? 'bg-primary text-primary-foreground'
-                : 'border border-border text-muted-foreground'
+              active ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground'
             }`}
           >
             {label}
@@ -53,20 +55,34 @@ function SettingsNav({ currentPath }) {
 
 export function CommunitySettingsScreen() {
   const location = useLocation();
-  const { groupName } = useCommunityLayout();
+  const navigate = useNavigate();
+  const { groupName, refreshCommunityMeta } = useCommunityLayout();
   const [stats, setStats] = useState(null);
   const [team, setTeam] = useState(null);
+  const [profileSettings, setProfileSettings] = useState(null);
   const [slug, setSlug] = useState('');
+  const [form, setForm] = useState({ description: '', whatsappGroups: '', logoUrl: '' });
+  const [saving, setSaving] = useState(false);
   const path = location.pathname;
 
   useEffect(() => {
     getCommunityDashboard().then(setStats).catch(() => {});
     getReferralLink().then((d) => setSlug(d.slug || '')).catch(() => {});
     getCommunityTeam().then(setTeam).catch(() => {});
+    getCommunityProfileSettings()
+      .then((data) => {
+        setProfileSettings(data);
+        setForm({
+          description: data.description || '',
+          whatsappGroups: data.whatsappGroups || '',
+          logoUrl: data.logoUrl || '',
+        });
+      })
+      .catch(() => {});
   }, []);
 
   const joinUrl = referralJoinUrl(slug);
-  const communityName = groupName || stats?.groupName || 'Your community';
+  const communityName = groupName || stats?.groupName || profileSettings?.groupName || 'Your community';
   const buckets = stats?.profileBuckets;
   const impact = stats?.communityImpact;
 
@@ -76,6 +92,21 @@ export function CommunitySettingsScreen() {
       toast.success('Invite link copied');
     } catch {
       toast.error('Copy failed');
+    }
+  };
+
+  const saveCommunityProfile = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const updated = await updateCommunityProfileSettings(form);
+      setProfileSettings(updated);
+      refreshCommunityMeta();
+      toast.success('Community profile updated');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to save');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -95,7 +126,7 @@ export function CommunitySettingsScreen() {
         <section className="rounded-2xl border bg-card p-5 shadow-sm space-y-3">
           <h2 className="font-semibold">{communityName}</h2>
           <p className="text-sm text-muted-foreground">
-            {stats?.description || 'Your community partner workspace for matrimonial profiles.'}
+            {profileSettings?.description || stats?.description || 'Your community partner workspace.'}
           </p>
           <div className="grid grid-cols-2 gap-3 pt-2">
             <div className="rounded-xl border p-3">
@@ -108,12 +139,12 @@ export function CommunitySettingsScreen() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2 pt-2">
-            <a href="/community/settings/community" className="text-sm font-semibold text-primary inline-flex items-center gap-1">
+            <button type="button" onClick={() => navigate('/community/settings/community')} className="text-sm font-semibold text-primary inline-flex items-center gap-1">
               Community profile <ChevronRight className="w-4 h-4" />
-            </a>
-            <a href="/community/settings/team" className="text-sm font-semibold text-primary inline-flex items-center gap-1">
+            </button>
+            <button type="button" onClick={() => navigate('/community/settings/team')} className="text-sm font-semibold text-primary inline-flex items-center gap-1">
               Team <ChevronRight className="w-4 h-4" />
-            </a>
+            </button>
           </div>
         </section>
       )}
@@ -121,36 +152,74 @@ export function CommunitySettingsScreen() {
       {path === '/community/settings/community' && (
         <section className="rounded-2xl border bg-card p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-3">
-            <span className="w-12 h-12 rounded-xl bg-primary/10 text-primary inline-flex items-center justify-center">
-              <Building2 className="w-6 h-6" />
-            </span>
+            {form.logoUrl ? (
+              <img src={form.logoUrl} alt="" className="w-12 h-12 rounded-xl object-cover border" />
+            ) : (
+              <span className="w-12 h-12 rounded-xl bg-primary/10 text-primary inline-flex items-center justify-center">
+                <Building2 className="w-6 h-6" />
+              </span>
+            )}
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Community Partner</p>
               <h2 className="text-lg font-bold">{communityName}</h2>
             </div>
           </div>
-          <dl className="grid gap-3 text-sm">
-            <div>
-              <dt className="text-muted-foreground text-xs">Community name</dt>
-              <dd className="font-medium">{communityName}</dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground text-xs">Description</dt>
-              <dd>{stats?.description || '—'}</dd>
-            </div>
+
+          <dl className="grid gap-2 text-sm mb-2">
             <div>
               <dt className="text-muted-foreground text-xs">{COMMUNITY_PARTNER_ROLE_LABEL}</dt>
-              <dd>{stats?.managerName || '—'}</dd>
+              <dd>{profileSettings?.managerName || stats?.managerName || '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground text-xs">Members represented</dt>
               <dd className="font-semibold tabular-nums">{impact?.profilesContributed ?? stats?.totalReferrals ?? 0}</dd>
             </div>
-            <div>
-              <dt className="text-muted-foreground text-xs">Successful matches</dt>
-              <dd className="font-semibold tabular-nums">{impact?.successfulMatches ?? 0}</dd>
-            </div>
           </dl>
+
+          {profileSettings?.orgRole === 'ADMIN' ? (
+            <form onSubmit={saveCommunityProfile} className="space-y-3 border-t pt-4">
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Description</label>
+                <textarea
+                  value={form.description}
+                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  rows={3}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Logo URL</label>
+                <input
+                  value={form.logoUrl}
+                  onChange={(e) => setForm((f) => ({ ...f, logoUrl: e.target.value }))}
+                  placeholder="https://…"
+                  className="mt-1 w-full h-10 rounded-xl border px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">WhatsApp groups</label>
+                <textarea
+                  value={form.whatsappGroups}
+                  onChange={(e) => setForm((f) => ({ ...f, whatsappGroups: e.target.value }))}
+                  placeholder="One group name or link per line"
+                  rows={3}
+                  className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={saving}
+                className="h-10 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <Save className="w-4 h-4" />
+                {saving ? 'Saving…' : 'Save community profile'}
+              </button>
+            </form>
+          ) : (
+            <p className="text-xs text-muted-foreground border-t pt-4">
+              Only community admins can edit the public community profile.
+            </p>
+          )}
         </section>
       )}
 
@@ -194,9 +263,9 @@ export function CommunitySettingsScreen() {
             <button type="button" onClick={copyLink} className="h-10 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-2">
               <Copy className="w-4 h-4" /> Copy
             </button>
-            <a href="/community/whatsapp?tool=invite" className="h-10 px-4 rounded-xl border text-sm font-semibold inline-flex items-center">
+            <button type="button" onClick={() => navigate('/community/whatsapp?tool=invite')} className="h-10 px-4 rounded-xl border text-sm font-semibold">
               WhatsApp tools
-            </a>
+            </button>
           </div>
         </section>
       )}

@@ -16,6 +16,7 @@ import {
 	ReferralAttributionSource,
 	ReferralAttributionEventType,
 } from '../prisma/client';
+import { Role as AuthRole } from '../auth/roles.enum';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -31,6 +32,15 @@ import { CreateManualReferralDto } from './dto/create-manual-referral.dto';
 import { AuthService } from '../auth/auth.service';
 import { AuthSessionService, type SessionRequestMeta } from '../auth/auth-session.service';
 import { sessionMetaFromRequest } from '../auth/session-meta';
+import { ShareProfileService } from '../share-profile/ShareProfile.service';
+import {
+	buildWaniConnectStatus,
+	computeMatchCompatibility,
+	computePartnerLifecycle,
+	educationSummary,
+	type PartnerLifecycleStage,
+} from './partner-lifecycle.util';
+import { UpdateCommunityProfileDto } from './dto/update-community-profile.dto';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -50,6 +60,7 @@ export class CommunityManagerService {
 		private readonly authService: AuthService,
 		private readonly authSessions: AuthSessionService,
 		private readonly referralAttribution: ReferralAttributionService,
+		private readonly shareProfileService: ShareProfileService,
 	) {}
 
 	private get profileInclude() {
@@ -313,6 +324,7 @@ export class CommunityManagerService {
 	}
 
 	private summarizeProfileForMatch(profile: any, user?: any) {
+		const edSummary = educationSummary(profile);
 		return {
 			profileId: profile.id,
 			fullName: profile.candidateFullName,
@@ -326,12 +338,15 @@ export class CommunityManagerService {
 			height: profile.height,
 			diet: profile.diet,
 			occupation: profile.occupation,
+			educationSummary: edSummary,
 			annualIncome: profile.annualIncome,
 			currentCity: profile.currentCity,
 			currentState: profile.currentState,
 			about: profile.about,
 			completion: this.calculateProfileCompletion(profile),
 			crmStatus: user?.crmStatus || null,
+			verificationStatus: profile.verificationStatus ?? null,
+			username: profile.username ?? null,
 			originManager: user?.referredByManager
 				? {
 						id: user.referredByManager.id,
@@ -343,6 +358,61 @@ export class CommunityManagerService {
 			birthTime: profile.birthTime,
 			rashi: profile.rashi,
 			nakshatra: profile.nakshatra,
+		};
+	}
+
+	private async resolveReferralLifecycleContext(userId: string, profile: any) {
+		const user = await this.prisma.user.findUnique({
+			where: { id: userId },
+			select: {
+				id: true,
+				crmStatus: true,
+				emailVerified: true,
+				phoneVerified: true,
+				partnerLifecycleStage: true,
+				createdAt: true,
+				fullName: true,
+			},
+		});
+		if (!user) {
+			return {
+				lifecycleStage: 'IMPORTED' as PartnerLifecycleStage,
+				waniConnectStatus: buildWaniConnectStatus({}),
+			};
+		}
+		const completion = profile
+			? this.calculateProfileCompletion(profile)
+			: 0;
+		const connectedIntro = profile?.id
+			? await this.prisma.communityIntro.count({
+					where: {
+						status: 'CONNECTED',
+						OR: [{ profileAId: profile.id }, { profileBId: profile.id }],
+					},
+				})
+			: 0;
+		const lifecycleStage = computePartnerLifecycle({
+			partnerLifecycleStage: user.partnerLifecycleStage as PartnerLifecycleStage | null,
+			crmStatus: user.crmStatus,
+			emailVerified: user.emailVerified,
+			phoneVerified: user.phoneVerified,
+			hasProfile: Boolean(profile),
+			completion,
+			verificationStatus: profile?.verificationStatus ?? null,
+			hasConnectedIntro: connectedIntro > 0,
+		});
+		return {
+			lifecycleStage,
+			waniConnectStatus: buildWaniConnectStatus({
+				hasProfile: Boolean(profile),
+				emailVerified: user.emailVerified,
+				phoneVerified: user.phoneVerified,
+				verificationStatus: profile?.verificationStatus ?? null,
+				completion,
+				crmStatus: user.crmStatus,
+			}),
+			addedAt: user.createdAt,
+			addedByName: user.fullName,
 		};
 	}
 
@@ -803,6 +873,89 @@ export class CommunityManagerService {
 			.sort(([a], [b]) => a.localeCompare(b))
 			.map(([month, count]) => ({ month, count }));
 
+		const profileIds = referredUsers
+			.map((u) => u.candidateProfile?.id)
+			.filter((id): id is string => Boolean(id));
+		const referredUserIds = referredUsers.map((u) => u.id);
+
+		const [
+			profileViews,
+			interestsReceived,
+			interestsSent,
+			introductions,
+			successfulMatches,
+		] = await Promise.all([
+			profileIds.length
+				? this.prisma.profileVisit.count({
+						where: { targetProfileId: { in: profileIds } },
+					})
+				: Promise.resolve(0),
+			profileIds.length
+				? this.prisma.profileInteraction.count({
+						where: {
+							targetProfileId: { in: profileIds },
+							type: 'INTEREST',
+						},
+					})
+				: Promise.resolve(0),
+			referredUserIds.length
+				? this.prisma.profileInteraction.count({
+						where: {
+							actorUserId: { in: referredUserIds },
+							type: 'INTEREST',
+						},
+					})
+				: Promise.resolve(0),
+			this.prisma.communityIntro.count({
+				where: { requestingManagerId: cm.id },
+			}),
+			this.prisma.communityIntro.count({
+				where: { requestingManagerId: cm.id, status: 'CONNECTED' },
+			}),
+		]);
+
+		let claimed = 0;
+		let completed = 0;
+		let verified = 0;
+		let active = 0;
+		const lifecycleCounts: Record<string, number> = {};
+
+		for (const user of referredUsers) {
+			const profile = user.candidateProfile;
+			const completion = profile
+				? this.calculateProfileCompletion(profile)
+				: 0;
+			if (profile) claimed += 1;
+			if (completion >= 80) completed += 1;
+			if (profile?.verificationStatus === 'APPROVED') verified += 1;
+			if (
+				user.crmStatus === CrmReferralStatus.READY_TO_MATCH
+				|| (completion >= 80 && profile?.verificationStatus === 'APPROVED')
+			) {
+				active += 1;
+			}
+			const stage = computePartnerLifecycle({
+				partnerLifecycleStage: user.partnerLifecycleStage as PartnerLifecycleStage | null,
+				crmStatus: user.crmStatus,
+				emailVerified: user.emailVerified,
+				phoneVerified: user.phoneVerified,
+				hasProfile: Boolean(profile),
+				completion,
+				verificationStatus: profile?.verificationStatus ?? null,
+			});
+			lifecycleCounts[stage] = (lifecycleCounts[stage] || 0) + 1;
+		}
+
+		const profileFunnel = [
+			{ stage: 'Added', count: referredUsers.length },
+			{ stage: 'Claimed', count: claimed },
+			{ stage: 'Completed', count: completed },
+			{ stage: 'Verified', count: verified },
+			{ stage: 'Active', count: active },
+			{ stage: 'Introductions', count: introductions },
+			{ stage: 'Successful matches', count: successfulMatches },
+		];
+
 		return {
 			groupName: cm.groupName,
 			windowDays,
@@ -812,6 +965,19 @@ export class CommunityManagerService {
 				signupsComplete,
 				conversionPct:
 					linkVisits > 0 ? Math.round((signupsComplete / linkVisits) * 100) : null,
+			},
+			partnerPerformance: {
+				profilesContributed: referredUsers.length,
+				active,
+				claimed,
+				verified,
+				profileViews,
+				interestsReceived,
+				interestsSent,
+				introductions,
+				successfulMatches,
+				profileFunnel,
+				lifecycleCounts,
 			},
 			completionBuckets,
 			crmStatusCounts,
@@ -1133,6 +1299,16 @@ export class CommunityManagerService {
 			const profileId = u.candidateProfile?.id ?? null;
 			const adopted = profileId ? adoptedSet.has(profileId) : false;
 			const canSeeContact = isOwnReferral || adopted;
+			const profile = u.candidateProfile;
+			const lifecycleStage = computePartnerLifecycle({
+				partnerLifecycleStage: u.partnerLifecycleStage as PartnerLifecycleStage | null,
+				crmStatus: u.crmStatus,
+				emailVerified: u.emailVerified,
+				phoneVerified: u.phoneVerified,
+				hasProfile: Boolean(profile),
+				completion,
+				verificationStatus: profile?.verificationStatus ?? null,
+			});
 			return {
 				userId: u.id,
 				fullName: u.fullName,
@@ -1141,13 +1317,19 @@ export class CommunityManagerService {
 				contactHidden: !canSeeContact,
 				adopted,
 				profileId,
-				profilePhoto: u.candidateProfile?.photos?.[0]?.url ?? null,
+				profilePhoto: profile?.photos?.[0]?.url ?? null,
 				createdAt: u.createdAt,
 				completion,
-				gender: u.candidateProfile?.candidateGender || u.gender,
-				maritalStatus: u.candidateProfile?.maritalStatus ?? null,
-				community: u.candidateProfile?.community ?? null,
-				currentCity: u.candidateProfile?.currentCity ?? null,
+				age: profile?.candidateDateOfBirth
+					? this.ageFromDob(profile.candidateDateOfBirth)
+					: null,
+				occupation: profile?.occupation ?? null,
+				education: educationSummary(profile),
+				lifecycleStage,
+				gender: profile?.candidateGender || u.gender,
+				maritalStatus: profile?.maritalStatus ?? null,
+				community: profile?.community ?? null,
+				currentCity: profile?.currentCity ?? null,
 				crmStatus: u.crmStatus,
 				isOwnReferral,
 				originManager: u.referredByManager
@@ -1261,6 +1443,11 @@ export class CommunityManagerService {
 			attributionLineage,
 		);
 
+		const lifecycleCtx = await this.resolveReferralLifecycleContext(
+			candidateUser.id,
+			profile,
+		);
+
 		return {
 			...profile,
 			candidateUser: maskedCandidateUser,
@@ -1282,6 +1469,13 @@ export class CommunityManagerService {
 			canUpdateCrmStatus: isOwnReferral,
 			orgRole: cm.orgRole,
 			crmStatus: fullUser?.crmStatus ?? CrmReferralStatus.NEW,
+			lifecycleStage: lifecycleCtx.lifecycleStage,
+			waniConnectStatus: lifecycleCtx.waniConnectStatus,
+			sourceAttribution: {
+				communityName: fullUser?.referredByManager?.groupName ?? cm.groupName,
+				addedBy: lifecycleCtx.addedByName,
+				addedAt: lifecycleCtx.addedAt,
+			},
 			originManager: fullUser?.referredByManager
 				? {
 						id: fullUser.referredByManager.id,
@@ -2128,24 +2322,201 @@ export class CommunityManagerService {
 
 		const [a, b] = await Promise.all([load(profileAId), load(profileBId)]);
 
+		const compatibility = computeMatchCompatibility(a, b);
 		const sameCommunity = Boolean(a.community && a.community === b.community);
 		const oppositeGender =
 			a.gender && b.gender ? a.gender !== b.gender : null;
 		const bothReady =
 			(a.crmStatus === 'READY_TO_MATCH' || (a.completion ?? 0) >= 80) &&
 			(b.crmStatus === 'READY_TO_MATCH' || (b.completion ?? 0) >= 80);
+		const crossCommunity = Boolean(
+			a.originManager?.id && b.originManager?.id
+			&& a.originManager.id !== b.originManager.id,
+		);
 
 		return {
 			a,
 			b,
+			compatibility,
 			signals: {
 				sameCommunity,
 				oppositeGender,
 				bothReady,
+				crossCommunity,
 				manglikPair: [a.manglik, b.manglik],
 				cityPair: [a.currentCity, b.currentCity],
 			},
 			canCreateIntro: cm.orgRole === 'ADMIN',
+		};
+	}
+
+	async listSuggestedMatches(userId: string, limit = 24) {
+		const cm = await this.getCommunityManager(userId);
+		const managerIds = await this.getNetworkManagerIds(cm.id);
+		const cap = Math.min(Math.max(limit, 1), 60);
+
+		const users = await this.prisma.user.findMany({
+			where: {
+				referredByManagerId: { in: managerIds },
+				candidateProfile: { isNot: null },
+			},
+			include: {
+				candidateProfile: { include: { educations: true } },
+				referredByManager: {
+					select: { id: true, groupName: true, slug: true },
+				},
+			},
+			orderBy: { updatedAt: 'desc' },
+			take: 300,
+		});
+
+		const summaries = users
+			.filter((u) => u.candidateProfile)
+			.map((u) => ({
+				...this.summarizeProfileForMatch(u.candidateProfile!, u),
+				userId: u.id,
+				isOwnReferral: u.referredByManagerId === cm.id,
+			}))
+			.filter((p) => (p.completion ?? 0) >= 55 && p.gender);
+
+		const ownCandidates = summaries.filter((p) => p.isOwnReferral);
+		const suggestions: Array<{
+			candidate: (typeof summaries)[0];
+			match: (typeof summaries)[0];
+			compatibility: ReturnType<typeof computeMatchCompatibility>;
+			crossCommunity: boolean;
+		}> = [];
+
+		for (const candidate of ownCandidates.slice(0, 12)) {
+			const targetGender = candidate.gender === 'Male' ? 'Female' : 'Male';
+			const matches = summaries
+				.filter(
+					(p) =>
+						p.profileId !== candidate.profileId
+						&& p.gender === targetGender,
+				)
+				.map((p) => ({
+					match: p,
+					compatibility: computeMatchCompatibility(candidate, p),
+				}))
+				.filter((m) => m.compatibility.score >= 45)
+				.sort((x, y) => y.compatibility.score - x.compatibility.score)
+				.slice(0, 4);
+
+			for (const { match, compatibility } of matches) {
+				suggestions.push({
+					candidate,
+					match,
+					compatibility,
+					crossCommunity: Boolean(
+						candidate.originManager?.id
+						&& match.originManager?.id
+						&& candidate.originManager.id !== match.originManager.id,
+					),
+				});
+			}
+		}
+
+		suggestions.sort(
+			(x, y) => y.compatibility.score - x.compatibility.score,
+		);
+
+		const networkMatchCount = new Set(
+			suggestions.map((s) => s.match.profileId),
+		).size;
+
+		return {
+			items: suggestions.slice(0, cap),
+			total: suggestions.length,
+			networkMatchCount,
+			ownCandidateCount: ownCandidates.length,
+			orgRole: cm.orgRole,
+		};
+	}
+
+	async getProfileShareLink(userId: string, profileId: string) {
+		const cm = await this.getCommunityManager(userId);
+		const profile = await this.prisma.profile.findUnique({
+			where: { id: profileId },
+			select: { id: true, candidateUserId: true, username: true },
+		});
+		if (!profile?.candidateUserId) {
+			throw new NotFoundException('Profile not found');
+		}
+		const user = await this.prisma.user.findUnique({
+			where: { id: profile.candidateUserId },
+			select: { referredByManagerId: true },
+		});
+		await this.assertCanViewReferredUser(cm.id, user?.referredByManagerId);
+
+		const actor = await this.prisma.user.findUniqueOrThrow({
+			where: { id: userId },
+			select: { id: true, role: true, email: true },
+		});
+
+		try {
+			const link = await this.shareProfileService.createShareLink(profileId, {
+				userId: actor.id,
+				role: actor.role as AuthRole,
+			});
+			return link;
+		} catch {
+			if (profile.username) {
+				return {
+					slug: profile.username,
+					code: '',
+					path: `/profile/${profile.username}`,
+					expiresAt: null,
+				};
+			}
+			return {
+				slug: '',
+				code: '',
+				path: `/community/profile/${profileId}`,
+				expiresAt: null,
+			};
+		}
+	}
+
+	async getCommunityProfileSettings(userId: string) {
+		const cm = await this.getCommunityManager(userId);
+		return {
+			groupName: cm.groupName,
+			slug: cm.slug,
+			description: cm.description,
+			logoUrl: cm.logoUrl,
+			whatsappGroups: cm.whatsappGroups,
+			phone: cm.phone,
+			managerName: cm.user?.fullName ?? null,
+			orgRole: cm.orgRole,
+		};
+	}
+
+	async updateCommunityProfileSettings(
+		userId: string,
+		dto: UpdateCommunityProfileDto,
+	) {
+		const cm = await this.getCommunityManager(userId);
+		if (cm.orgRole !== 'ADMIN') {
+			throw new ForbiddenException('Only community admins can update profile');
+		}
+		const updated = await this.prisma.communityManager.update({
+			where: { id: cm.id },
+			data: {
+				description: dto.description?.trim() ?? cm.description,
+				logoUrl: dto.logoUrl?.trim() ?? cm.logoUrl,
+				whatsappGroups: dto.whatsappGroups?.trim() ?? cm.whatsappGroups,
+			},
+		});
+		return {
+			groupName: updated.groupName,
+			slug: updated.slug,
+			description: updated.description,
+			logoUrl: updated.logoUrl,
+			whatsappGroups: updated.whatsappGroups,
+			phone: updated.phone,
+			managerName: cm.user?.fullName ?? null,
+			orgRole: cm.orgRole,
 		};
 	}
 

@@ -66,6 +66,7 @@ export type UserMinAggregateOutputType = {
   updatedAt: Date | null
   referredByManagerId: string | null
   crmStatus: $Enums.CrmReferralStatus | null
+  partnerLifecycleStage: $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -100,6 +101,7 @@ export type UserMaxAggregateOutputType = {
   updatedAt: Date | null
   referredByManagerId: string | null
   crmStatus: $Enums.CrmReferralStatus | null
+  partnerLifecycleStage: $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -134,6 +136,7 @@ export type UserCountAggregateOutputType = {
   updatedAt: number
   referredByManagerId: number
   crmStatus: number
+  partnerLifecycleStage: number
   _all: number
 }
 
@@ -178,6 +181,7 @@ export type UserMinAggregateInputType = {
   updatedAt?: true
   referredByManagerId?: true
   crmStatus?: true
+  partnerLifecycleStage?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -212,6 +216,7 @@ export type UserMaxAggregateInputType = {
   updatedAt?: true
   referredByManagerId?: true
   crmStatus?: true
+  partnerLifecycleStage?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -246,6 +251,7 @@ export type UserCountAggregateInputType = {
   updatedAt?: true
   referredByManagerId?: true
   crmStatus?: true
+  partnerLifecycleStage?: true
   _all?: true
 }
 
@@ -367,6 +373,7 @@ export type UserGroupByOutputType = {
   updatedAt: Date
   referredByManagerId: string | null
   crmStatus: $Enums.CrmReferralStatus
+  partnerLifecycleStage: $Enums.PartnerProfileLifecycle | null
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
   _sum: UserSumAggregateOutputType | null
@@ -424,6 +431,7 @@ export type UserWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableFilter<"User"> | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFilter<"User"> | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.EnumPartnerProfileLifecycleNullableFilter<"User"> | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileListRelationFilter
   candidateProfile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   sentInvites?: Prisma.ProfileInviteListRelationFilter
@@ -496,6 +504,7 @@ export type UserOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrderInput | Prisma.SortOrder
   crmStatus?: Prisma.SortOrder
+  partnerLifecycleStage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdProfiles?: Prisma.ProfileOrderByRelationAggregateInput
   candidateProfile?: Prisma.ProfileOrderByWithRelationInput
   sentInvites?: Prisma.ProfileInviteOrderByRelationAggregateInput
@@ -571,6 +580,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableFilter<"User"> | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFilter<"User"> | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.EnumPartnerProfileLifecycleNullableFilter<"User"> | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileListRelationFilter
   candidateProfile?: Prisma.XOR<Prisma.ProfileNullableScalarRelationFilter, Prisma.ProfileWhereInput> | null
   sentInvites?: Prisma.ProfileInviteListRelationFilter
@@ -643,6 +653,7 @@ export type UserOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrderInput | Prisma.SortOrder
   crmStatus?: Prisma.SortOrder
+  partnerLifecycleStage?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -685,6 +696,7 @@ export type UserScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusWithAggregatesFilter<"User"> | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.EnumPartnerProfileLifecycleNullableWithAggregatesFilter<"User"> | $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserCreateInput = {
@@ -718,6 +730,7 @@ export type UserCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -790,6 +803,7 @@ export type UserUncheckedCreateInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -860,6 +874,7 @@ export type UserUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -932,6 +947,7 @@ export type UserUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -1003,6 +1019,7 @@ export type UserCreateManyInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -1036,6 +1053,7 @@ export type UserUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -1070,6 +1088,7 @@ export type UserUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -1104,6 +1123,7 @@ export type UserCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrder
   crmStatus?: Prisma.SortOrder
+  partnerLifecycleStage?: Prisma.SortOrder
 }
 
 export type UserAvgOrderByAggregateInput = {
@@ -1142,6 +1162,7 @@ export type UserMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrder
   crmStatus?: Prisma.SortOrder
+  partnerLifecycleStage?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -1176,6 +1197,7 @@ export type UserMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrder
   crmStatus?: Prisma.SortOrder
+  partnerLifecycleStage?: Prisma.SortOrder
 }
 
 export type UserSumOrderByAggregateInput = {
@@ -1236,6 +1258,10 @@ export type DateTimeFieldUpdateOperationsInput = {
 
 export type EnumCrmReferralStatusFieldUpdateOperationsInput = {
   set?: $Enums.CrmReferralStatus
+}
+
+export type NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput = {
+  set?: $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserCreateNestedOneWithoutAuthSessionsInput = {
@@ -1847,6 +1873,7 @@ export type UserCreateWithoutAuthSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -1918,6 +1945,7 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -2003,6 +2031,7 @@ export type UserUpdateWithoutAuthSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -2074,6 +2103,7 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -2143,6 +2173,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -2214,6 +2245,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -2299,6 +2331,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -2370,6 +2403,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -2439,6 +2473,7 @@ export type UserCreateWithoutSettingsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -2510,6 +2545,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -2595,6 +2631,7 @@ export type UserUpdateWithoutSettingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -2666,6 +2703,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -2735,6 +2773,7 @@ export type UserCreateWithoutAccountClosureEventsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -2806,6 +2845,7 @@ export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -2891,6 +2931,7 @@ export type UserUpdateWithoutAccountClosureEventsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -2962,6 +3003,7 @@ export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -3031,6 +3073,7 @@ export type UserCreateWithoutConsentRecordsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -3102,6 +3145,7 @@ export type UserUncheckedCreateWithoutConsentRecordsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -3187,6 +3231,7 @@ export type UserUpdateWithoutConsentRecordsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -3258,6 +3303,7 @@ export type UserUncheckedUpdateWithoutConsentRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -3327,6 +3373,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
@@ -3398,6 +3445,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
@@ -3472,6 +3520,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
@@ -3543,6 +3592,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
@@ -3628,6 +3678,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
@@ -3699,6 +3750,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
@@ -3779,6 +3831,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
@@ -3850,6 +3903,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
@@ -3919,6 +3973,7 @@ export type UserCreateWithoutUsernameHandleInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -3990,6 +4045,7 @@ export type UserUncheckedCreateWithoutUsernameHandleInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -4075,6 +4131,7 @@ export type UserUpdateWithoutUsernameHandleInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -4146,6 +4203,7 @@ export type UserUncheckedUpdateWithoutUsernameHandleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -4215,6 +4273,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -4286,6 +4345,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -4371,6 +4431,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -4442,6 +4503,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -4511,6 +4573,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -4582,6 +4645,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -4656,6 +4720,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -4727,6 +4792,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -4812,6 +4878,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -4883,6 +4950,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -4963,6 +5031,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -5034,6 +5103,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -5103,6 +5173,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -5174,6 +5245,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -5259,6 +5331,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -5330,6 +5403,7 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -5399,6 +5473,7 @@ export type UserCreateWithoutSentInvitesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
@@ -5470,6 +5545,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
@@ -5555,6 +5631,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
@@ -5626,6 +5703,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
@@ -5695,6 +5773,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -5766,6 +5845,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -5851,6 +5931,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -5922,6 +6003,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -5991,6 +6073,7 @@ export type UserCreateWithoutNotificationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -6062,6 +6145,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -6147,6 +6231,7 @@ export type UserUpdateWithoutNotificationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -6218,6 +6303,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -6287,6 +6373,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -6358,6 +6445,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -6443,6 +6531,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -6514,6 +6603,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -6583,6 +6673,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -6654,6 +6745,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -6728,6 +6820,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -6799,6 +6892,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -6884,6 +6978,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -6955,6 +7050,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -7035,6 +7131,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -7106,6 +7203,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -7175,6 +7273,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -7246,6 +7345,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -7331,6 +7431,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -7402,6 +7503,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -7471,6 +7573,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -7542,6 +7645,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -7627,6 +7731,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -7698,6 +7803,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -7767,6 +7873,7 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -7838,6 +7945,7 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -7923,6 +8031,7 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -7994,6 +8103,7 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -8063,6 +8173,7 @@ export type UserCreateWithoutChatMessageStatesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -8134,6 +8245,7 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -8219,6 +8331,7 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -8290,6 +8403,7 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -8359,6 +8473,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -8430,6 +8545,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -8515,6 +8631,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -8586,6 +8703,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -8655,6 +8773,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -8726,6 +8845,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -8811,6 +8931,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -8882,6 +9003,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -8951,6 +9073,7 @@ export type UserCreateWithoutProfileReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -9022,6 +9145,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -9096,6 +9220,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -9167,6 +9292,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -9252,6 +9378,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -9323,6 +9450,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -9403,6 +9531,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -9474,6 +9603,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -9543,6 +9673,7 @@ export type UserCreateWithoutBugReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -9614,6 +9745,7 @@ export type UserUncheckedCreateWithoutBugReportsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -9688,6 +9820,7 @@ export type UserCreateWithoutAssignedBugReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -9759,6 +9892,7 @@ export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -9844,6 +9978,7 @@ export type UserUpdateWithoutBugReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -9915,6 +10050,7 @@ export type UserUncheckedUpdateWithoutBugReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -9995,6 +10131,7 @@ export type UserUpdateWithoutAssignedBugReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -10066,6 +10203,7 @@ export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -10135,6 +10273,7 @@ export type UserCreateWithoutProductFeedbacksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -10206,6 +10345,7 @@ export type UserUncheckedCreateWithoutProductFeedbacksInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -10280,6 +10420,7 @@ export type UserCreateWithoutAssignedProductFeedbacksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -10351,6 +10492,7 @@ export type UserUncheckedCreateWithoutAssignedProductFeedbacksInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -10436,6 +10578,7 @@ export type UserUpdateWithoutProductFeedbacksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -10507,6 +10650,7 @@ export type UserUncheckedUpdateWithoutProductFeedbacksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -10587,6 +10731,7 @@ export type UserUpdateWithoutAssignedProductFeedbacksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -10658,6 +10803,7 @@ export type UserUncheckedUpdateWithoutAssignedProductFeedbacksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -10727,6 +10873,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -10798,6 +10945,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -10883,6 +11031,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -10954,6 +11103,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -11023,6 +11173,7 @@ export type UserCreateWithoutOtpCodesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -11094,6 +11245,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -11179,6 +11331,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -11250,6 +11403,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -11319,6 +11473,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -11390,6 +11545,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -11464,6 +11620,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -11534,6 +11691,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -11625,6 +11783,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -11696,6 +11855,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -11785,6 +11945,7 @@ export type UserScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableFilter<"User"> | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFilter<"User"> | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.EnumPartnerProfileLifecycleNullableFilter<"User"> | $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserCreateWithoutReferralAttributionLogsInput = {
@@ -11818,6 +11979,7 @@ export type UserCreateWithoutReferralAttributionLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -11889,6 +12051,7 @@ export type UserUncheckedCreateWithoutReferralAttributionLogsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -11974,6 +12137,7 @@ export type UserUpdateWithoutReferralAttributionLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -12045,6 +12209,7 @@ export type UserUncheckedUpdateWithoutReferralAttributionLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -12114,6 +12279,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -12185,6 +12351,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -12270,6 +12437,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -12341,6 +12509,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -12410,6 +12579,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -12481,6 +12651,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -12566,6 +12737,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -12637,6 +12809,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -12706,6 +12879,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
@@ -12777,6 +12951,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   updatedAt?: Date | string
   referredByManagerId?: string | null
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
   candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
   sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
@@ -12862,6 +13037,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -12933,6 +13109,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -13002,6 +13179,7 @@ export type UserCreateManyReferredByManagerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
 }
 
 export type UserUpdateWithoutReferredByManagerInput = {
@@ -13035,6 +13213,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
@@ -13105,6 +13284,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
   createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
   candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
   sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
@@ -13175,6 +13355,7 @@ export type UserUncheckedUpdateManyWithoutReferredByManagerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
 }
 
 
@@ -13528,6 +13709,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   referredByManagerId?: boolean
   crmStatus?: boolean
+  partnerLifecycleStage?: boolean
   createdProfiles?: boolean | Prisma.User$createdProfilesArgs<ExtArgs>
   candidateProfile?: boolean | Prisma.User$candidateProfileArgs<ExtArgs>
   sentInvites?: boolean | Prisma.User$sentInvitesArgs<ExtArgs>
@@ -13601,6 +13783,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   referredByManagerId?: boolean
   crmStatus?: boolean
+  partnerLifecycleStage?: boolean
   referredByManager?: boolean | Prisma.User$referredByManagerArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -13636,6 +13819,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   referredByManagerId?: boolean
   crmStatus?: boolean
+  partnerLifecycleStage?: boolean
   referredByManager?: boolean | Prisma.User$referredByManagerArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -13671,9 +13855,10 @@ export type UserSelectScalar = {
   updatedAt?: boolean
   referredByManagerId?: boolean
   crmStatus?: boolean
+  partnerLifecycleStage?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "firstName" | "lastName" | "fullName" | "gender" | "dateOfBirth" | "email" | "phone" | "phoneCountryCode" | "phoneVerified" | "emailVerified" | "emailVerifiedAt" | "emailVerificationTokenHash" | "emailVerificationExpiresAt" | "emailVerificationSentAt" | "tokenVersion" | "contactVerificationDeadline" | "verificationHeldAt" | "pendingEmail" | "pendingPhone" | "pendingPhoneCountryCode" | "passwordHash" | "isActive" | "isBanned" | "lastSeenAt" | "adminNotes" | "createdAt" | "updatedAt" | "referredByManagerId" | "crmStatus", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "firstName" | "lastName" | "fullName" | "gender" | "dateOfBirth" | "email" | "phone" | "phoneCountryCode" | "phoneVerified" | "emailVerified" | "emailVerifiedAt" | "emailVerificationTokenHash" | "emailVerificationExpiresAt" | "emailVerificationSentAt" | "tokenVersion" | "contactVerificationDeadline" | "verificationHeldAt" | "pendingEmail" | "pendingPhone" | "pendingPhoneCountryCode" | "passwordHash" | "isActive" | "isBanned" | "lastSeenAt" | "adminNotes" | "createdAt" | "updatedAt" | "referredByManagerId" | "crmStatus" | "partnerLifecycleStage", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdProfiles?: boolean | Prisma.User$createdProfilesArgs<ExtArgs>
   candidateProfile?: boolean | Prisma.User$candidateProfileArgs<ExtArgs>
@@ -13826,6 +14011,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * CRM pipeline status for referred users (set by managers; first-touch attribution stays on referredByManagerId)
      */
     crmStatus: $Enums.CrmReferralStatus
+    /**
+     * Optional partner lifecycle stage (computed or set by Community Partner CRM)
+     */
+    partnerLifecycleStage: $Enums.PartnerProfileLifecycle | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -14318,6 +14507,7 @@ export interface UserFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly referredByManagerId: Prisma.FieldRef<"User", 'String'>
   readonly crmStatus: Prisma.FieldRef<"User", 'CrmReferralStatus'>
+  readonly partnerLifecycleStage: Prisma.FieldRef<"User", 'PartnerProfileLifecycle'>
 }
     
 
