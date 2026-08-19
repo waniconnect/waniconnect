@@ -54,7 +54,7 @@ export function CommunityLayout() {
 
   return (
     <CommunityLayoutContext.Provider value={contextValue}>
-      <div className="flex h-screen bg-muted/30 dark:bg-background overflow-hidden">
+      <div className="community-crm-shell flex h-screen bg-muted/30 dark:bg-background overflow-hidden">
         <div className="hidden lg:flex h-full flex-shrink-0">
           <CommunitySidebar groupName={groupName} features={features} />
         </div>

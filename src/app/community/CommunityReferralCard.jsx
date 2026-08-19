@@ -6,7 +6,9 @@ function GenderBadge({ gender }) {
   return (
     <span
       className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-bold leading-none ${
-        isMale ? 'bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300' : 'bg-pink-100 text-pink-700 dark:bg-pink-950/50 dark:text-pink-300'
+        isMale
+          ? 'bg-brand/10 text-brand dark:bg-brand-muted/20 dark:text-brand-muted'
+          : 'bg-pink-100 text-pink-700 dark:bg-pink-950/50 dark:text-pink-300'
       }`}
     >
       {isMale ? 'M' : 'F'}

@@ -57,7 +57,7 @@ import {
 } from './communityFilterPresets';
 
 const PAGE_SIZE = 10;
-const BRAND = 'hsl(var(--primary))';
+const BRAND = 'var(--brand)';
 const GOLD = 'hsl(var(--accent-foreground))';
 function StatCard({ icon: Icon, label, value, color, sub }) {
   return (
@@ -103,7 +103,9 @@ function GenderBadge({ gender }) {
   return (
     <span
       className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-bold leading-none ${
-        isMale ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'
+        isMale
+          ? 'bg-brand/10 text-brand dark:bg-brand-muted/20 dark:text-brand-muted'
+          : 'bg-pink-100 text-pink-700 dark:bg-pink-950/50 dark:text-pink-300'
       }`}
     >
       {isMale ? 'M' : 'F'}

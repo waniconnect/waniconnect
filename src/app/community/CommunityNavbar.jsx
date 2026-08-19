@@ -194,11 +194,13 @@ export function CommunityMobileNavbar({ features }) {
                 navigate(item.path);
               }}
               className={`flex-1 flex flex-col items-center justify-center pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] gap-1 relative transition-colors min-h-[56px] ${
-                active ? 'text-primary' : 'text-muted-foreground'
+                active
+                  ? 'text-brand dark:text-brand-muted'
+                  : 'text-muted-foreground'
               }`}
             >
               {active && (
-                <span className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-primary rounded-full" />
+                <span className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-brand dark:bg-brand-muted rounded-full" />
               )}
               <item.icon className="w-5 h-5" />
               <span className="text-[10px] font-medium leading-none">{item.label}</span>

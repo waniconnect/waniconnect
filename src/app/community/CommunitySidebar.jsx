@@ -97,7 +97,7 @@ export function CommunitySidebar({ groupName = '', features }) {
             <span className="font-semibold text-foreground text-lg whitespace-nowrap block">
               वाणी Connect
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand dark:text-brand-muted">
               Community CRM
             </span>
           </div>
@@ -114,12 +114,12 @@ export function CommunitySidebar({ groupName = '', features }) {
               onClick={() => goTo(item)}
               className={`relative w-full flex items-center gap-3 px-5 py-3 text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-primary/10 text-primary'
+                  ? 'bg-brand text-brand-foreground shadow-sm'
                   : 'text-muted-foreground hover:bg-muted/40 dark:hover:bg-muted hover:text-foreground'
               }`}
             >
               {active && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full" />
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-brand-foreground/30 rounded-r-full" />
               )}
               <item.icon className="w-5 h-5 flex-shrink-0" />
               {sidebarOpen && (
@@ -133,7 +133,7 @@ export function CommunitySidebar({ groupName = '', features }) {
       {sidebarOpen && (
         <div className="shrink-0 border-t border-border px-5 py-4">
           <div className="flex items-start gap-2">
-            <Link2 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+            <Link2 className="w-4 h-4 text-brand dark:text-brand-muted mt-0.5 shrink-0" />
             <div className="min-w-0">
               <p className="text-xs font-semibold text-foreground truncate">
                 {groupName || 'Your community'}

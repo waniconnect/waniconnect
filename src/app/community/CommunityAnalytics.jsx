@@ -34,7 +34,7 @@ const SOURCE_LABELS = {
   JOIN_LINK: 'Link visit',
 };
 
-function StatCard({ icon: Icon, label, value, sub, color = 'hsl(var(--primary))' }) {
+function StatCard({ icon: Icon, label, value, sub, color = 'var(--brand)' }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-start gap-3">

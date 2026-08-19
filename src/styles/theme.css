@@ -279,3 +279,41 @@ input, textarea { font-size: 14px; font-weight: 400; line-height: 20px; }
 .dark .shadow-\[0px_8px_32px_rgba\(0\,0\,0\,0\.12\)\] {
   box-shadow: 0 0 0 1px var(--border), 0px 8px 32px rgba(0,0,0,0.55) !important;
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Community CRM console — brand maroon (matches admin/staff),
+   not legacy purple `--primary` (#6C5CE7).
+════════════════════════════════════════════════════════════════ */
+.community-crm-shell {
+  --primary: var(--color-brand-maroon);
+  --primary-foreground: var(--color-brand-on-maroon);
+  --ring: var(--color-brand-maroon);
+  --sidebar-primary: var(--color-brand-maroon);
+  --sidebar-primary-foreground: var(--color-brand-on-maroon);
+  --sidebar-ring: var(--color-brand-maroon);
+}
+
+.dark .community-crm-shell {
+  --primary: var(--color-brand-maroon);
+  --primary-foreground: var(--color-brand-on-maroon);
+}
+
+/* Icon/label accents on dark surfaces → gold for contrast (buttons keep white) */
+.dark .community-crm-shell .text-primary:not(.text-primary-foreground) {
+  color: var(--color-brand-gold);
+}
+
+.dark .community-crm-shell .border-primary\/30,
+.dark .community-crm-shell .border-primary\/20 {
+  border-color: color-mix(in srgb, var(--color-brand-gold) 35%, transparent);
+}
+
+.dark .community-crm-shell .bg-primary\/5,
+.dark .community-crm-shell .bg-primary\/10 {
+  background-color: color-mix(in srgb, var(--color-brand-gold) 12%, transparent);
+}
+
+.dark .community-crm-shell button.bg-primary,
+.dark .community-crm-shell .bg-primary.text-primary-foreground {
+  color: var(--color-brand-on-maroon) !important;
+}

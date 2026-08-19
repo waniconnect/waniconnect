@@ -436,7 +436,7 @@ export function JoinForm() {
             <div className="bg-white rounded-2xl border border-[#BFDBFE] shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
                 <span className="w-8 h-8 rounded-lg bg-[#DBEAFE] flex items-center justify-center">
-                  <Users className="w-4 h-4 text-[#2563EB]" />
+                  <Users className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
                 </span>
                 <div>
                   <h2 className="text-base font-semibold text-[#0F172A]">Creator Details</h2>

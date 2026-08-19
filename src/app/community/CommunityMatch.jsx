@@ -228,7 +228,7 @@ export function CommunityMatchScreen() {
                 <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">Opposite gender</span>
               )}
               {compare.signals?.sameCommunity && (
-                <span className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">Same community</span>
+                <span className="px-2 py-1 rounded-lg bg-brand/10 text-brand dark:bg-brand-muted/20 dark:text-brand-muted">Same community</span>
               )}
               {compare.signals?.bothReady && (
                 <span className="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Both ready</span>
