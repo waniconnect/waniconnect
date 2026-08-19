@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Ban, CheckCircle2, Copy, Download, ExternalLink, Flag, Shield,
-  Trash2, User, X, XCircle,
+  Ban, CheckCircle2, ChevronDown, Copy, Download, Eye, EyeOff,
+  Flag, Shield, Trash2, User, X, XCircle,
 } from 'lucide-react';
 import {
   listAdminUsers,
   getAdminUserDetail,
+  getAdminUserStats,
   exportAdminUsersCsv,
   banAdminUser,
   unbanAdminUser,
@@ -55,7 +56,7 @@ function verificationBadge(status) {
     REJECTED: 'red',
     ON_HOLD: 'amber',
   };
-  return <AdminBadge tone={map[status] || 'neutral'}>{status.replace('_', ' ')}</AdminBadge>;
+  return <AdminBadge tone={map[status] || 'neutral'}>{status.replace(/_/g, ' ')}</AdminBadge>;
 }
 
 function CopyButton({ value }) {
@@ -75,7 +76,9 @@ function CopyButton({ value }) {
       title={`Copy ${value}`}
       className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded text-[#9CA3AF] transition-colors hover:text-[#6B1428]"
     >
-      {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied
+        ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+        : <Copy className="h-3.5 w-3.5" />}
     </button>
   );
 }
@@ -89,11 +92,165 @@ function DrawerField({ label, children }) {
   );
 }
 
+// ─── Avatar ────────────────────────────────────────────────────────────────────
+
+function UserAvatar({ user, size = 'md' }) {
+  const dim = size === 'sm' ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-sm';
+  const photo = user?.candidateProfile?.photos?.[0];
+  const src = photo?.thumbUrl || photo?.url;
+  const initials = (user?.fullName || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={user?.fullName}
+        className={`${dim} shrink-0 rounded-full object-cover`}
+      />
+    );
+  }
+  return (
+    <span className={`${dim} inline-flex shrink-0 items-center justify-center rounded-full bg-[#6B142818] font-bold text-[#6B1428]`}>
+      {initials}
+    </span>
+  );
+}
+
+// ─── Stats bar ─────────────────────────────────────────────────────────────────
+
+function StatsBar({ stats, onQuickFilter }) {
+  if (!stats) return null;
+  const items = [
+    { key: 'total',   label: 'Total',        value: stats.total,    filter: null },
+    { key: 'active',  label: 'Active',        value: stats.active,   filter: { status: 'ACTIVE' },  tone: 'green' },
+    { key: 'banned',  label: 'Banned',        value: stats.banned,   filter: { status: 'BANNED' },  tone: 'red' },
+    { key: 'flagged', label: 'Flagged',       value: stats.flagged,  filter: { status: 'FLAGGED' }, tone: 'amber' },
+    { key: 'today',   label: 'New today',     value: stats.newToday, filter: { joinedIn: 'today' }, tone: 'blue' },
+    { key: 'week',    label: 'New this week', value: stats.newWeek,  filter: { joinedIn: 'week' },  tone: 'blue' },
+    { key: 'male',    label: 'Male',          value: stats.male,     filter: { gender: 'male' } },
+    { key: 'female',  label: 'Female',        value: stats.female,   filter: { gender: 'female' } },
+  ];
+
+  const toneClass = {
+    green:  'text-emerald-700 dark:text-emerald-300',
+    red:    'text-red-600 dark:text-red-400',
+    amber:  'text-amber-700 dark:text-amber-300',
+    blue:   'text-sky-600 dark:text-sky-400',
+    default:'text-[#1A1A1A] dark:text-foreground',
+  };
+
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+      {items.map(({ key, label, value, filter, tone }) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => filter && onQuickFilter(filter)}
+          className={`rounded-2xl border border-[#E5E7EB] bg-white px-3 py-3 text-left transition-colors dark:border-card dark:bg-background ${
+            filter ? 'hover:border-[#6B142850] hover:bg-[#FDF8F3] dark:hover:bg-card cursor-pointer' : 'cursor-default'
+          }`}
+        >
+          <p className={`text-xl font-bold tabular-nums ${toneClass[tone || 'default']}`}>{value ?? '—'}</p>
+          <p className="mt-0.5 text-xs text-[#6B7280]">{label}</p>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── Column visibility dropdown ────────────────────────────────────────────────
+
+const ALL_COLUMNS = [
+  { key: 'avatar',        label: 'Avatar' },
+  { key: 'user',          label: 'User' },
+  { key: 'role',          label: 'Role' },
+  { key: 'status',        label: 'Status' },
+  { key: 'verification',  label: 'Verification' },
+  { key: 'gender',        label: 'Gender' },
+  { key: 'joined',        label: 'Joined' },
+  { key: 'lastSeen',      label: 'Last seen' },
+  { key: 'actions',       label: 'Actions' },
+];
+
+const DEFAULT_VISIBLE = new Set(ALL_COLUMNS.map((c) => c.key));
+
+function ColumnToggle({ visible, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const toggle = (key) => {
+    const next = new Set(visible);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    // always keep 'user' and 'actions'
+    next.add('user');
+    next.add('actions');
+    onChange(next);
+  };
+
+  return (
+    <div className="relative" ref={ref}>
+      <AdminButton variant="secondary" onClick={() => setOpen((o) => !o)}>
+        <Eye className="h-4 w-4" /> Columns <ChevronDown className="h-3.5 w-3.5" />
+      </AdminButton>
+      {open ? (
+        <div className="absolute right-0 top-full z-30 mt-1 min-w-[180px] rounded-2xl border border-[#E5E7EB] bg-white p-2 shadow-xl dark:border-card dark:bg-background">
+          {ALL_COLUMNS.map(({ key, label }) => (
+            <label key={key} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-1.5 hover:bg-[#F8F9FB] dark:hover:bg-card">
+              <input
+                type="checkbox"
+                checked={visible.has(key)}
+                disabled={key === 'user' || key === 'actions'}
+                onChange={() => toggle(key)}
+                className="h-3.5 w-3.5 accent-[#6B1428]"
+              />
+              <span className="text-sm">{label}</span>
+            </label>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ─── Bulk action bar ───────────────────────────────────────────────────────────
+
+function BulkBar({ selected, onBan, onFlag, onExport, onClear, loading }) {
+  if (selected.size === 0) return null;
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-[#6B142830] bg-[#FDF8F3] px-4 py-2.5 dark:border-card dark:bg-card">
+      <span className="text-sm font-semibold text-[#6B1428]">{selected.size} selected</span>
+      <div className="flex flex-wrap gap-2">
+        <AdminButton variant="danger" className="h-8 text-xs" loading={loading === 'ban'} onClick={onBan}>
+          <Ban className="h-3.5 w-3.5" /> Ban all
+        </AdminButton>
+        <AdminButton variant="secondary" className="h-8 text-xs" loading={loading === 'flag'} onClick={onFlag}>
+          <Flag className="h-3.5 w-3.5" /> Flag all
+        </AdminButton>
+        <AdminButton variant="secondary" className="h-8 text-xs" onClick={onExport}>
+          <Download className="h-3.5 w-3.5" /> Export selected
+        </AdminButton>
+      </div>
+      <button type="button" onClick={onClear} className="ml-auto text-xs text-[#6B7280] hover:text-[#1A1A1A]">
+        Clear
+      </button>
+    </div>
+  );
+}
+
 // ─── Tabbed drawer ─────────────────────────────────────────────────────────────
 
 const DRAWER_TABS = ['Account', 'Profile', 'Safety'];
 
-function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
+function UserDetailDrawer({ userId, onClose, onRefresh }) {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -131,11 +288,12 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
       if (confirmAction.type === 'delete') {
         await deleteAdminUser(userId);
         onClose();
+        onRefresh?.();
+        return;
       }
       setConfirmAction(null);
       await load();
-      if (onBanned) onBanned();
-      if (onFlagged) onFlagged();
+      onRefresh?.();
     } catch (e) {
       setError(e?.response?.data?.message || 'Action failed');
     } finally {
@@ -149,21 +307,21 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
   const profile = detail?.candidateProfile;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/40"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={onClose}>
       <aside
         className="flex h-full w-full max-w-lg flex-col border-l border-[#E5E7EB] bg-white shadow-xl dark:border-card dark:bg-background"
         onClick={(e) => e.stopPropagation()}
       >
         {/* header */}
         <div className="flex shrink-0 items-start justify-between border-b border-[#E5E7EB] px-5 py-4 dark:border-card">
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-lg font-bold">{detail?.fullName || 'User detail'}</h2>
-            <div className="mt-0.5 flex items-center gap-1 text-xs text-[#6B7280]">
-              <span className="truncate font-mono">{detail?.id || userId}</span>
-              <CopyButton value={detail?.id || userId} />
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            {detail ? <UserAvatar user={detail} /> : null}
+            <div className="min-w-0">
+              <h2 className="truncate text-lg font-bold">{detail?.fullName || 'User detail'}</h2>
+              <div className="mt-0.5 flex items-center gap-1 text-xs text-[#6B7280]">
+                <span className="truncate font-mono">{detail?.id || userId}</span>
+                <CopyButton value={detail?.id || userId} />
+              </div>
             </div>
           </div>
           <button
@@ -176,15 +334,14 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
           </button>
         </div>
 
-        {/* badges */}
+        {/* badges row */}
         {detail ? (
           <div className="flex shrink-0 flex-wrap gap-2 border-b border-[#E5E7EB] px-5 py-3 dark:border-card">
             <AdminBadge>{detail.role}</AdminBadge>
             {status ? <AdminBadge tone={status.tone}>{status.label}</AdminBadge> : null}
             {verificationBadge(profile?.verificationStatus)}
-            {profile?.username ? (
-              <AdminBadge tone="blue">@{profile.username}</AdminBadge>
-            ) : null}
+            {profile?.username ? <AdminBadge tone="blue">@{profile.username}</AdminBadge> : null}
+            {detail.gender ? <AdminBadge>{detail.gender}</AdminBadge> : null}
           </div>
         ) : null}
 
@@ -216,14 +373,12 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
               <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                 <DrawerField label="Email">
                   <span className="flex items-center gap-1 break-all">
-                    {detail.email || '—'}
-                    <CopyButton value={detail.email} />
+                    {detail.email || '—'}<CopyButton value={detail.email} />
                   </span>
                 </DrawerField>
                 <DrawerField label="Phone">
                   <span className="flex items-center gap-1">
-                    {detail.phone || '—'}
-                    <CopyButton value={detail.phone} />
+                    {detail.phone || '—'}<CopyButton value={detail.phone} />
                   </span>
                 </DrawerField>
                 <DrawerField label="Email verified">
@@ -247,18 +402,12 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
                     : '—'}
                 </DrawerField>
                 <DrawerField label="CRM status">{detail.crmStatus || '—'}</DrawerField>
-                <DrawerField label="Brought by">
-                  {detail.referredByManager?.groupName || '—'}
-                </DrawerField>
+                <DrawerField label="Brought by">{detail.referredByManager?.groupName || '—'}</DrawerField>
                 {detail.contactVerificationDeadline ? (
-                  <DrawerField label="Verify by">
-                    {formatAdminDate(detail.contactVerificationDeadline)}
-                  </DrawerField>
+                  <DrawerField label="Verify by">{formatAdminDate(detail.contactVerificationDeadline)}</DrawerField>
                 ) : null}
                 {detail.verificationHeldAt ? (
-                  <DrawerField label="Account held at">
-                    {formatAdminDate(detail.verificationHeldAt)}
-                  </DrawerField>
+                  <DrawerField label="Account held at">{formatAdminDate(detail.verificationHeldAt)}</DrawerField>
                 ) : null}
               </div>
             </div>
@@ -284,13 +433,16 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
                       <p className="font-semibold">{profile.candidateFullName || '—'}</p>
                       <p className="text-xs text-[#6B7280]">{profile.profileFor} · {profile.community || '—'}</p>
                       {profile.username ? (
-                        <p className="mt-1 text-xs text-[#6B1428] font-medium">@{profile.username}{!profile.usernameSearchable ? ' · hidden' : ''}</p>
+                        <p className="mt-1 text-xs text-[#6B1428] font-medium">
+                          @{profile.username}{!profile.usernameSearchable ? ' · hidden' : ''}
+                        </p>
                       ) : null}
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
                     <DrawerField label="City">{profile.currentCity || '—'}</DrawerField>
                     <DrawerField label="Marital status">{profile.maritalStatus || '—'}</DrawerField>
+                    <DrawerField label="Candidate gender">{profile.candidateGender || '—'}</DrawerField>
                     <DrawerField label="Verification">{verificationBadge(profile.verificationStatus) || '—'}</DrawerField>
                     <DrawerField label="Submitted">{formatAdminDate(profile.verificationSubmittedAt)}</DrawerField>
                     {profile.verificationReviewedAt ? (
@@ -299,16 +451,14 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
                     {profile.candidateEmail ? (
                       <DrawerField label="Candidate email">
                         <span className="flex items-center gap-1 break-all">
-                          {profile.candidateEmail}
-                          <CopyButton value={profile.candidateEmail} />
+                          {profile.candidateEmail}<CopyButton value={profile.candidateEmail} />
                         </span>
                       </DrawerField>
                     ) : null}
                     {profile.candidatePhone ? (
                       <DrawerField label="Candidate phone">
                         <span className="flex items-center gap-1">
-                          {profile.candidatePhone}
-                          <CopyButton value={profile.candidatePhone} />
+                          {profile.candidatePhone}<CopyButton value={profile.candidatePhone} />
                         </span>
                       </DrawerField>
                     ) : null}
@@ -349,7 +499,7 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-[#E5E7EB] p-3 text-center dark:border-card">
                   <p className="text-2xl font-bold tabular-nums text-red-700">{detail._count?.profileReports ?? 0}</p>
-                  <p className="mt-0.5 text-xs text-[#6B7280]">Reports</p>
+                  <p className="mt-0.5 text-xs text-[#6B7280]">Reports filed</p>
                 </div>
                 <div className="rounded-xl border border-[#E5E7EB] p-3 text-center dark:border-card">
                   <p className="text-2xl font-bold tabular-nums text-amber-700">{detail._count?.chatAbuseSignals ?? 0}</p>
@@ -357,7 +507,6 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
                 </div>
               </div>
 
-              {/* actions */}
               <div className="flex flex-wrap gap-2">
                 {detail.isBanned ? (
                   <AdminButton variant="secondary" className="h-8 text-xs" loading={busyId === 'unban'}
@@ -391,9 +540,7 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
 
               {detail.recentReports?.length ? (
                 <div>
-                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7280]">
-                    Recent reports
-                  </h3>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7280]">Recent reports</h3>
                   <ul className="space-y-2">
                     {detail.recentReports.map((r) => (
                       <li key={r.id} className="rounded-xl border border-[#E5E7EB] px-3 py-2 dark:border-card">
@@ -413,9 +560,7 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
 
               {detail.recentAudit?.length ? (
                 <div>
-                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7280]">
-                    Admin actions
-                  </h3>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7280]">Admin actions</h3>
                   <ul className="space-y-1">
                     {detail.recentAudit.map((a) => (
                       <li key={a.id} className="flex items-start justify-between gap-3 rounded-lg border border-[#E5E7EB] px-3 py-2 text-xs dark:border-card">
@@ -444,12 +589,12 @@ function UserDetailDrawer({ userId, onClose, onBanned, onFlagged }) {
   );
 }
 
-// ─── Sort header cell ──────────────────────────────────────────────────────────
+// ─── Sort header ───────────────────────────────────────────────────────────────
 
-function SortTh({ label, field, current, onSort }) {
+function SortTh({ label, field, current, onSort, className = '' }) {
   const active = current === field;
   return (
-    <th className="px-4 py-3 font-semibold">
+    <th className={`px-4 py-3 font-semibold ${className}`}>
       <button
         type="button"
         onClick={() => onSort(field)}
@@ -458,15 +603,16 @@ function SortTh({ label, field, current, onSort }) {
         }`}
       >
         {label}
-        <span className="tabular-nums">{active ? '↓' : ''}</span>
+        {active ? <span className="text-[10px]">↓</span> : null}
       </button>
     </th>
   );
 }
 
-// ─── main screen ───────────────────────────────────────────────────────────────
+// ─── Main screen ───────────────────────────────────────────────────────────────
 
 export function AdminUsersScreen() {
+  // server state
   const [users, setUsers] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -474,20 +620,28 @@ export function AdminUsersScreen() {
   const [pageCount, setPageCount] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [stats, setStats] = useState(null);
 
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState('ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [verifiedFilter, setVerifiedFilter] = useState('ALL');
-  const [verificationStatusFilter, setVerificationStatusFilter] = useState('ALL');
-  const [lastSeenFilter, setLastSeenFilter] = useState('ALL');
-  const [orderBy, setOrderBy] = useState('newest');
+  // filters
+  const [query, setQuery]                       = useState('');
+  const [search, setSearch]                     = useState('');
+  const [roleFilter, setRoleFilter]             = useState('ALL');
+  const [statusFilter, setStatusFilter]         = useState('ALL');
+  const [verifiedFilter, setVerifiedFilter]     = useState('ALL');
+  const [vsFilter, setVsFilter]                 = useState('ALL');
+  const [lastSeenFilter, setLastSeenFilter]     = useState('ALL');
+  const [genderFilter, setGenderFilter]         = useState('ALL');
+  const [joinedInFilter, setJoinedInFilter]     = useState('ALL');
+  const [orderBy, setOrderBy]                   = useState('newest');
 
-  const [busyId, setBusyId] = useState('');
-  const [confirmAction, setConfirmAction] = useState(null);
+  // ui
+  const [selected, setSelected]         = useState(new Set());
+  const [bulkLoading, setBulkLoading]   = useState('');
+  const [visibleCols, setVisibleCols]   = useState(DEFAULT_VISIBLE);
   const [detailUserId, setDetailUserId] = useState('');
-  const [exporting, setExporting] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [rowBusyId, setRowBusyId]       = useState('');
+  const [exporting, setExporting]       = useState(false);
 
   const lastSeenParam = lastSeenFilter === 'ALL' ? undefined
     : lastSeenFilter === 'inactive30' ? 'inactive30'
@@ -497,41 +651,116 @@ export function AdminUsersScreen() {
     setLoading(true);
     setError('');
     try {
-      const data = await listAdminUsers({
-        search: search || undefined,
-        role: roleFilter,
-        status: statusFilter,
-        verified: verifiedFilter,
-        verificationStatus: verificationStatusFilter === 'ALL' ? undefined : verificationStatusFilter,
-        lastSeen: lastSeenParam,
-        orderBy,
-        page,
-        pageSize,
-      });
+      const [data, statsData] = await Promise.all([
+        listAdminUsers({
+          search: search || undefined,
+          role: roleFilter,
+          status: statusFilter,
+          verified: verifiedFilter,
+          verificationStatus: vsFilter === 'ALL' ? undefined : vsFilter,
+          lastSeen: lastSeenParam,
+          gender: genderFilter === 'ALL' ? undefined : genderFilter,
+          joinedIn: joinedInFilter === 'ALL' ? undefined : joinedInFilter,
+          orderBy,
+          page,
+          pageSize,
+        }),
+        getAdminUserStats(),
+      ]);
       setUsers(Array.isArray(data?.items) ? data.items : []);
       setTotal(Number(data?.total) || 0);
       setPageCount(Number(data?.pageCount) || 1);
       if (data?.page && data.page !== page) setPage(data.page);
+      setStats(statsData);
     } catch (e) {
       setError(e?.response?.data?.message || 'Unable to load users');
     } finally {
       setLoading(false);
     }
-  }, [search, roleFilter, statusFilter, verifiedFilter, verificationStatusFilter, lastSeenParam, orderBy, page, pageSize]);
+  }, [search, roleFilter, statusFilter, verifiedFilter, vsFilter, lastSeenParam, genderFilter, joinedInFilter, orderBy, page, pageSize]);
 
   useEffect(() => { load(); }, [load]);
 
+  // debounced search
   useEffect(() => {
     const h = setTimeout(() => { setPage(1); setSearch(query.trim()); }, 300);
     return () => clearTimeout(h);
   }, [query]);
 
-  useEffect(() => { setPage(1); }, [roleFilter, statusFilter, verifiedFilter, verificationStatusFilter, lastSeenFilter, orderBy]);
+  // reset page on filter change
+  useEffect(() => { setPage(1); setSelected(new Set()); },
+    [roleFilter, statusFilter, verifiedFilter, vsFilter, lastSeenFilter, genderFilter, joinedInFilter, orderBy]);
 
-  const runAction = async () => {
+  // quick-filter from stats bar
+  const onQuickFilter = useCallback((filters) => {
+    if (filters.status !== undefined) setStatusFilter(filters.status || 'ALL');
+    if (filters.gender !== undefined) setGenderFilter(filters.gender || 'ALL');
+    if (filters.joinedIn !== undefined) setJoinedInFilter(filters.joinedIn || 'ALL');
+    setPage(1);
+  }, []);
+
+  // row selection
+  const allPageIds = users.map((u) => u.id);
+  const allPageSelected = allPageIds.length > 0 && allPageIds.every((id) => selected.has(id));
+  const toggleAll = () => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allPageSelected) allPageIds.forEach((id) => next.delete(id));
+      else allPageIds.forEach((id) => next.add(id));
+      return next;
+    });
+  };
+  const toggleRow = (id) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  // bulk actions
+  const bulkBan = async () => {
+    setBulkLoading('ban');
+    try {
+      await Promise.all([...selected].map((id) => banAdminUser(id)));
+      setSelected(new Set());
+      await load();
+    } catch (e) {
+      setError(e?.response?.data?.message || 'Bulk ban failed');
+    } finally {
+      setBulkLoading('');
+    }
+  };
+  const bulkFlag = async () => {
+    setBulkLoading('flag');
+    try {
+      await Promise.all([...selected].map((id) => flagAdminUser(id)));
+      setSelected(new Set());
+      await load();
+    } catch (e) {
+      setError(e?.response?.data?.message || 'Bulk flag failed');
+    } finally {
+      setBulkLoading('');
+    }
+  };
+  const bulkExport = async () => {
+    const ids = [...selected].join(',');
+    setExporting(true);
+    try {
+      await exportAdminUsersCsv({ ids });
+    } catch (e) {
+      setError(e?.response?.data?.message || 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  // row actions
+  const runRowAction = async () => {
     if (!confirmAction) return;
     const { type, user } = confirmAction;
-    setBusyId(user.id);
+    setRowBusyId(user.id);
     setError('');
     try {
       if (type === 'ban') await banAdminUser(user.id);
@@ -544,28 +773,13 @@ export function AdminUsersScreen() {
     } catch (e) {
       setError(e?.response?.data?.message || 'Action failed');
     } finally {
-      setBusyId('');
-    }
-  };
-
-  const onExport = async () => {
-    setExporting(true);
-    try {
-      await exportAdminUsersCsv({
-        search: search || undefined,
-        role: roleFilter,
-        status: statusFilter,
-        verified: verifiedFilter,
-      });
-    } catch (e) {
-      setError(e?.response?.data?.message || 'Export failed');
-    } finally {
-      setExporting(false);
+      setRowBusyId('');
     }
   };
 
   const toggleSort = (field) => setOrderBy((prev) => (prev === field ? 'newest' : field));
 
+  const col = (key) => visibleCols.has(key);
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
 
@@ -576,7 +790,8 @@ export function AdminUsersScreen() {
         description="Search, filter, and manage accounts. Click a row for full detail."
         actions={(
           <>
-            <AdminButton variant="secondary" disabled={exporting} onClick={onExport}>
+            <ColumnToggle visible={visibleCols} onChange={setVisibleCols} />
+            <AdminButton variant="secondary" disabled={exporting} onClick={() => exportAdminUsersCsv({ search: search || undefined, role: roleFilter, status: statusFilter, verified: verifiedFilter })}>
               <Download className="h-4 w-4" /> Export CSV
             </AdminButton>
             <AdminRefreshButton onClick={load} loading={loading} />
@@ -585,9 +800,11 @@ export function AdminUsersScreen() {
       />
       <AdminError message={error} />
 
+      <StatsBar stats={stats} onQuickFilter={onQuickFilter} />
+
       {/* filters */}
       <AdminCard className="mb-4 p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
           <AdminInput
             label="Search"
             placeholder="Name, email, phone, id…"
@@ -608,12 +825,18 @@ export function AdminUsersScreen() {
             <option value="BANNED">Banned</option>
             <option value="FLAGGED">Flagged</option>
           </AdminSelect>
+          <AdminSelect label="Gender" value={genderFilter} onChange={(e) => setGenderFilter(e.target.value)}>
+            <option value="ALL">Any gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </AdminSelect>
           <AdminSelect label="Contact verified" value={verifiedFilter} onChange={(e) => setVerifiedFilter(e.target.value)}>
             <option value="ALL">Any</option>
             <option value="YES">Email + phone verified</option>
             <option value="NO">Missing verification</option>
           </AdminSelect>
-          <AdminSelect label="Profile verification" value={verificationStatusFilter} onChange={(e) => setVerificationStatusFilter(e.target.value)}>
+          <AdminSelect label="Profile verification" value={vsFilter} onChange={(e) => setVsFilter(e.target.value)}>
             <option value="ALL">Any</option>
             <option value="APPROVED">Approved</option>
             <option value="PENDING_REVIEW">Pending review</option>
@@ -621,6 +844,13 @@ export function AdminUsersScreen() {
             <option value="REJECTED">Rejected</option>
             <option value="ON_HOLD">On hold</option>
             <option value="NONE">None / no profile</option>
+          </AdminSelect>
+          <AdminSelect label="Joined in" value={joinedInFilter} onChange={(e) => setJoinedInFilter(e.target.value)}>
+            <option value="ALL">Any time</option>
+            <option value="today">Today</option>
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+            <option value="quarter">Last 90 days</option>
           </AdminSelect>
           <AdminSelect label="Last seen" value={lastSeenFilter} onChange={(e) => setLastSeenFilter(e.target.value)}>
             <option value="ALL">Any time</option>
@@ -632,32 +862,68 @@ export function AdminUsersScreen() {
         </div>
       </AdminCard>
 
+      <BulkBar
+        selected={selected}
+        loading={bulkLoading}
+        onBan={bulkBan}
+        onFlag={bulkFlag}
+        onExport={bulkExport}
+        onClear={() => setSelected(new Set())}
+      />
+
       {/* table */}
       <AdminCard className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-[#E5E7EB] bg-[#F8F9FB] dark:border-card dark:bg-card">
               <tr>
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    checked={allPageSelected}
+                    onChange={toggleAll}
+                    className="h-3.5 w-3.5 accent-[#6B1428]"
+                  />
+                </th>
+                {col('avatar') && <th className="w-10 px-4 py-3" />}
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">User</th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Role</th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Status</th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Verification</th>
-                <SortTh label="Joined" field="newest" current={orderBy} onSort={() => setOrderBy((p) => p === 'newest' ? 'oldest' : 'newest')} />
-                <SortTh label="Last seen" field="lastSeen" current={orderBy} onSort={toggleSort} />
-                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Actions</th>
+                {col('role') && <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Role</th>}
+                {col('status') && <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Status</th>}
+                {col('verification') && <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Verification</th>}
+                {col('gender') && <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Gender</th>}
+                {col('joined') && <SortTh label="Joined" field="newest" current={orderBy} onSort={() => setOrderBy((p) => p === 'newest' ? 'oldest' : 'newest')} />}
+                {col('lastSeen') && <SortTh label="Last seen" field="lastSeen" current={orderBy} onSort={toggleSort} />}
+                {col('actions') && <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Actions</th>}
               </tr>
             </thead>
             <tbody>
               {users.map((user) => {
                 const status = userStatusMeta(user);
-                const busy = busyId === user.id;
                 const vs = user.candidateProfile?.verificationStatus;
+                const gender = (user.gender || user.candidateProfile?.candidateGender || '');
+                const isSelected = selected.has(user.id);
+                const busy = rowBusyId === user.id;
                 return (
                   <tr
                     key={user.id}
-                    className="cursor-pointer border-b border-[#F3F4F6] hover:bg-[#FDFAF8] dark:border-card dark:hover:bg-card"
+                    className={`cursor-pointer border-b border-[#F3F4F6] transition-colors hover:bg-[#FDFAF8] dark:border-card dark:hover:bg-card ${
+                      isSelected ? 'bg-[#FDF8F3] dark:bg-card/60' : ''
+                    }`}
                     onClick={() => setDetailUserId(user.id)}
                   >
+                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleRow(user.id)}
+                        className="h-3.5 w-3.5 accent-[#6B1428]"
+                      />
+                    </td>
+                    {col('avatar') && (
+                      <td className="px-4 py-3">
+                        <UserAvatar user={user} size="sm" />
+                      </td>
+                    )}
                     <td className="px-4 py-3">
                       <p className="font-semibold">{user.fullName || '—'}</p>
                       <p className="text-xs text-[#6B7280]">{user.email || user.phone || user.id}</p>
@@ -665,51 +931,68 @@ export function AdminUsersScreen() {
                         <p className="text-xs text-[#6B1428]">@{user.candidateProfile.username}</p>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3">
-                      <AdminBadge>{user.role}</AdminBadge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <AdminBadge tone={status.tone}>{status.label}</AdminBadge>
-                    </td>
-                    <td className="px-4 py-3">
-                      {vs ? verificationBadge(vs) : <span className="text-xs text-[#9CA3AF]">—</span>}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#6B7280]" title={formatAdminDate(user.createdAt)}>
-                      {relativeTime(user.createdAt)}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#6B7280]" title={formatAdminDate(user.lastSeenAt)}>
-                      {relativeTime(user.lastSeenAt)}
-                    </td>
-                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex flex-wrap justify-end gap-1.5">
-                        {user.isBanned ? (
-                          <AdminButton variant="secondary" className="h-7 px-2 text-xs" disabled={busy}
-                            onClick={() => setConfirmAction({ type: 'unban', user })}>
-                            Unban
+                    {col('role') && (
+                      <td className="px-4 py-3">
+                        <AdminBadge>{user.role}</AdminBadge>
+                      </td>
+                    )}
+                    {col('status') && (
+                      <td className="px-4 py-3">
+                        <AdminBadge tone={status.tone}>{status.label}</AdminBadge>
+                      </td>
+                    )}
+                    {col('verification') && (
+                      <td className="px-4 py-3">
+                        {vs ? verificationBadge(vs) : <span className="text-xs text-[#9CA3AF]">—</span>}
+                      </td>
+                    )}
+                    {col('gender') && (
+                      <td className="px-4 py-3 text-xs capitalize text-[#6B7280]">
+                        {gender || '—'}
+                      </td>
+                    )}
+                    {col('joined') && (
+                      <td className="px-4 py-3 text-xs text-[#6B7280]" title={formatAdminDate(user.createdAt)}>
+                        {relativeTime(user.createdAt)}
+                      </td>
+                    )}
+                    {col('lastSeen') && (
+                      <td className="px-4 py-3 text-xs text-[#6B7280]" title={formatAdminDate(user.lastSeenAt)}>
+                        {relativeTime(user.lastSeenAt)}
+                      </td>
+                    )}
+                    {col('actions') && (
+                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          {user.isBanned ? (
+                            <AdminButton variant="secondary" className="h-7 px-2 text-xs" disabled={busy}
+                              onClick={() => setConfirmAction({ type: 'unban', user })}>
+                              Unban
+                            </AdminButton>
+                          ) : (
+                            <AdminButton variant="danger" className="h-7 px-2 text-xs" disabled={busy}
+                              onClick={() => setConfirmAction({ type: 'ban', user })}>
+                              <Ban className="h-3 w-3" /> Ban
+                            </AdminButton>
+                          )}
+                          {user.isActive ? (
+                            <AdminButton variant="secondary" className="h-7 px-2 text-xs" disabled={busy}
+                              onClick={() => setConfirmAction({ type: 'flag', user })}>
+                              <Flag className="h-3 w-3" />
+                            </AdminButton>
+                          ) : !user.isBanned ? (
+                            <AdminButton variant="secondary" className="h-7 px-2 text-xs" disabled={busy}
+                              onClick={() => setConfirmAction({ type: 'unflag', user })}>
+                              <Shield className="h-3 w-3" />
+                            </AdminButton>
+                          ) : null}
+                          <AdminButton variant="danger" className="h-7 px-2 text-xs" disabled={busy || user.role === 'ADMIN'}
+                            onClick={() => setConfirmAction({ type: 'delete', user })}>
+                            <Trash2 className="h-3 w-3" />
                           </AdminButton>
-                        ) : (
-                          <AdminButton variant="danger" className="h-7 px-2 text-xs" disabled={busy}
-                            onClick={() => setConfirmAction({ type: 'ban', user })}>
-                            <Ban className="h-3 w-3" /> Ban
-                          </AdminButton>
-                        )}
-                        {user.isActive ? (
-                          <AdminButton variant="secondary" className="h-7 px-2 text-xs" disabled={busy}
-                            onClick={() => setConfirmAction({ type: 'flag', user })}>
-                            <Flag className="h-3 w-3" />
-                          </AdminButton>
-                        ) : !user.isBanned ? (
-                          <AdminButton variant="secondary" className="h-7 px-2 text-xs" disabled={busy}
-                            onClick={() => setConfirmAction({ type: 'unflag', user })}>
-                            <Shield className="h-3 w-3" />
-                          </AdminButton>
-                        ) : null}
-                        <AdminButton variant="danger" className="h-7 px-2 text-xs" disabled={busy || user.role === 'ADMIN'}
-                          onClick={() => setConfirmAction({ type: 'delete', user })}>
-                          <Trash2 className="h-3 w-3" />
-                        </AdminButton>
-                      </div>
-                    </td>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })}
@@ -735,8 +1018,7 @@ export function AdminUsersScreen() {
       <UserDetailDrawer
         userId={detailUserId}
         onClose={() => setDetailUserId('')}
-        onBanned={load}
-        onFlagged={load}
+        onRefresh={load}
       />
 
       <ConfirmActionModal
@@ -749,13 +1031,13 @@ export function AdminUsersScreen() {
         }
         message={
           confirmAction
-            ? `${confirmAction.user?.fullName || confirmAction.user?.email || confirmAction.user?.id} will be affected. This is logged in the audit trail.`
+            ? `${confirmAction.user?.fullName || confirmAction.user?.email || confirmAction.user?.id} will be affected. Logged in audit trail.`
             : ''
         }
         variant={['delete', 'ban'].includes(confirmAction?.type) ? 'danger' : 'default'}
-        loading={Boolean(busyId)}
+        loading={Boolean(rowBusyId)}
         onCancel={() => setConfirmAction(null)}
-        onConfirm={runAction}
+        onConfirm={runRowAction}
       />
     </div>
   );

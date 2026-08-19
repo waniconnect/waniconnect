@@ -130,6 +130,8 @@ export class AdminService {
     verified?: string;
     verificationStatus?: string;
     lastSeen?: string;
+    gender?: string;
+    joinedIn?: string;
   }): Prisma.UserWhereInput {
     const where: Prisma.UserWhereInput = {};
     const andClauses: Prisma.UserWhereInput[] = [];
@@ -190,6 +192,28 @@ export class AdminService {
       });
     }
 
+    // gender filter — matches candidateGender on the profile OR gender on the user itself
+    const gender = (params?.gender || '').trim().toLowerCase();
+    if (gender && gender !== 'all') {
+      andClauses.push({
+        OR: [
+          { gender: { equals: gender, mode: 'insensitive' } },
+          { candidateProfile: { candidateGender: { equals: gender, mode: 'insensitive' } } },
+        ],
+      });
+    }
+
+    // joinedIn: today | week | month | quarter
+    const joinedIn = (params?.joinedIn || '').toLowerCase();
+    if (joinedIn && joinedIn !== 'all') {
+      const dayMap: Record<string, number> = { today: 1, week: 7, month: 30, quarter: 90 };
+      const days = dayMap[joinedIn];
+      if (days) {
+        const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+        andClauses.push({ createdAt: { gte: since } });
+      }
+    }
+
     if (andClauses.length) {
       where.AND = andClauses;
     }
@@ -204,6 +228,8 @@ export class AdminService {
     verified?: string;
     verificationStatus?: string;
     lastSeen?: string;
+    gender?: string;
+    joinedIn?: string;
     orderBy?: string;
     page?: number;
     pageSize?: number;
@@ -236,6 +262,7 @@ export class AdminService {
         isBanned: true,
         emailVerified: true,
         phoneVerified: true,
+        gender: true,
         createdAt: true,
         lastSeenAt: true,
         referredByManager: { select: { id: true, groupName: true } },
@@ -244,6 +271,8 @@ export class AdminService {
             id: true,
             verificationStatus: true,
             username: true,
+            candidateGender: true,
+            photos: { take: 1, select: { thumbUrl: true, url: true }, orderBy: { sortOrder: 'asc' } },
           },
         },
       },
@@ -256,14 +285,25 @@ export class AdminService {
   }
 
   async getUserStats() {
-    const [total, active, banned, flagged, staff] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { isActive: true, isBanned: false } }),
-      this.prisma.user.count({ where: { isBanned: true } }),
-      this.prisma.user.count({ where: { isActive: false, isBanned: false } }),
-      this.prisma.user.count({ where: { role: 'STAFF' } }),
-    ]);
-    return { total, active, banned, flagged, staff };
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const startOfMonth = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    const [total, active, banned, flagged, staff, newToday, newWeek, newMonth, male, female] =
+      await Promise.all([
+        this.prisma.user.count(),
+        this.prisma.user.count({ where: { isActive: true, isBanned: false } }),
+        this.prisma.user.count({ where: { isBanned: true } }),
+        this.prisma.user.count({ where: { isActive: false, isBanned: false } }),
+        this.prisma.user.count({ where: { role: 'STAFF' } }),
+        this.prisma.user.count({ where: { createdAt: { gte: startOfToday } } }),
+        this.prisma.user.count({ where: { createdAt: { gte: startOfWeek } } }),
+        this.prisma.user.count({ where: { createdAt: { gte: startOfMonth } } }),
+        this.prisma.user.count({ where: { gender: { equals: 'male', mode: 'insensitive' } } }),
+        this.prisma.user.count({ where: { gender: { equals: 'female', mode: 'insensitive' } } }),
+      ]);
+    return { total, active, banned, flagged, staff, newToday, newWeek, newMonth, male, female };
   }
 
   async getUserDetail(id: string) {
