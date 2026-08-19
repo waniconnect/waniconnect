@@ -20,6 +20,8 @@ import { ReferralSignupDto } from './dto/referral-signup.dto';
 import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
+import { CreateManualReferralDto } from './dto/create-manual-referral.dto';
+import { AnalyticsQueryDto } from './dto/analytics-query.dto';
 import {
 	AddTeamMemberDto,
 	AssignReferralDto,
@@ -40,6 +42,9 @@ import { AllowDesktop } from '../security/allow-desktop.decorator';
 import { Throttle } from '@nestjs/throttler';
 import type { Request as ExpressRequest } from 'express';
 import { sessionMetaFromRequest } from '../auth/session-meta';
+import { CommunityCrmFeature } from './community-crm-feature.decorator';
+import { CommunityCrmFeatureGuard } from './community-crm-feature.guard';
+import { getCommunityCrmFlags } from './community-crm-flags';
 
 @Controller('community')
 export class CommunityManagerController {
@@ -54,6 +59,30 @@ export class CommunityManagerController {
 		return this.service.getDashboard(req.user.userId);
 	}
 
+	@Get('crm-features')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getCrmFeatures() {
+		const flags = getCommunityCrmFlags();
+		return {
+			v2Enabled: flags.v2Enabled,
+			manualAdd: flags.manualAdd,
+			analytics: flags.analytics,
+			bulkCrm: flags.bulkCrm,
+		};
+	}
+
+	@Get('analytics')
+	@UseGuards(JwtAuthGuard, RolesGuard, CommunityCrmFeatureGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	@CommunityCrmFeature('analytics')
+	getAnalytics(
+		@Request() req: { user: AuthenticatedUser },
+		@Query() query: AnalyticsQueryDto,
+	) {
+		return this.service.getAnalytics(req.user.userId, query.days ?? 30);
+	}
+
 	@Get('referrals')
 	@UseGuards(JwtAuthGuard, RolesGuard)
 	@Roles(Role.COMMUNITY_MANAGER)
@@ -62,6 +91,17 @@ export class CommunityManagerController {
 		@Query() query: ReferralListQueryDto,
 	) {
 		return this.service.getReferrals(req.user.userId, query);
+	}
+
+	@Post('referrals/manual')
+	@UseGuards(JwtAuthGuard, RolesGuard, CommunityCrmFeatureGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	@CommunityCrmFeature('manualAdd')
+	createManualReferral(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() body: CreateManualReferralDto,
+	) {
+		return this.service.createManualReferral(req.user.userId, body);
 	}
 
 	@Get('referrals/:profileId')
@@ -237,8 +277,9 @@ export class CommunityManagerController {
 	}
 
 	@Post('referrals/crm-status/bulk')
-	@UseGuards(JwtAuthGuard, RolesGuard)
+	@UseGuards(JwtAuthGuard, RolesGuard, CommunityCrmFeatureGuard)
 	@Roles(Role.COMMUNITY_MANAGER)
+	@CommunityCrmFeature('bulkCrm')
 	updateBulkCrmStatus(
 		@Request() req: { user: AuthenticatedUser },
 		@Body() body: BulkCrmStatusDto,

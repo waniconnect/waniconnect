@@ -17,7 +17,11 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { AdminService } from './admin.service';
+import { CommunityCrmFeature } from '../community-manager/community-crm-feature.decorator';
+import { CommunityCrmFeatureGuard } from '../community-manager/community-crm-feature.guard';
+import { getCommunityCrmFlags } from '../community-manager/community-crm-flags';
 import {
   BulkDecideVerificationDocumentsDto,
   DecideVerificationDocumentDto,
@@ -30,6 +34,9 @@ import {
   CreateCommunityNetworkDto,
   UpdateCommunityManagerDto,
   UpdateCommunityNetworkDto,
+  CommunityOversightQueryDto,
+  ReassignCommunityReferralDto,
+  AdminPatchCrmStatusDto,
 } from './dto/community-admin.dto';
 
 /**
@@ -145,10 +152,11 @@ export class AdminController {
   // PATCH /admin/users/:id/crm
   @Patch('users/:id/crm')
   patchUserCrm(
+    @Request() req: { user: AuthenticatedUser },
     @Param('id') id: string,
-    @Body('status') status: string,
+    @Body() body: AdminPatchCrmStatusDto,
   ) {
-    return this.adminService.patchUserCrmStatus(id, status);
+    return this.adminService.patchUserCrmStatus(id, body.status, req.user.userId);
   }
 
   // PATCH /admin/users/:id/ban
@@ -540,6 +548,33 @@ export class AdminController {
   @Get('community-crm-metrics')
   getCommunityCrmMetrics() {
     return this.adminService.getCommunityCrmMetrics();
+  }
+
+  @Get('community-crm-features')
+  getCommunityCrmFeatures() {
+    return getCommunityCrmFlags();
+  }
+
+  @Get('community-oversight')
+  @UseGuards(CommunityCrmFeatureGuard)
+  @CommunityCrmFeature('adminOversight')
+  getCommunityOversight(@Query() query: CommunityOversightQueryDto) {
+    return this.adminService.getCommunityOversight(query.days ?? 30);
+  }
+
+  @Patch('community-referrals/:userId/attribution')
+  @UseGuards(CommunityCrmFeatureGuard)
+  @CommunityCrmFeature('adminReassign')
+  reassignCommunityReferral(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('userId') userId: string,
+    @Body() body: ReassignCommunityReferralDto,
+  ) {
+    return this.adminService.reassignCommunityReferral(
+      req.user.userId,
+      userId,
+      body.communityManagerId,
+    );
   }
 
   @Get('community-referrals/export')

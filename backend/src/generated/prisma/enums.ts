@@ -192,10 +192,30 @@ export const CommunityAuditAction = {
   ASSIGN_REFERRAL: 'ASSIGN_REFERRAL',
   EXPORT_CSV: 'EXPORT_CSV',
   ADD_TEAM_MEMBER: 'ADD_TEAM_MEMBER',
-  REMOVE_TEAM_MEMBER: 'REMOVE_TEAM_MEMBER'
+  REMOVE_TEAM_MEMBER: 'REMOVE_TEAM_MEMBER',
+  REFERRAL_ATTRIBUTED: 'REFERRAL_ATTRIBUTED',
+  REFERRAL_MANUAL_ADD: 'REFERRAL_MANUAL_ADD'
 } as const
 
 export type CommunityAuditAction = (typeof CommunityAuditAction)[keyof typeof CommunityAuditAction]
+
+
+export const ReferralAttributionSource = {
+  SIGNUP_REF: 'SIGNUP_REF',
+  JOIN_LINK: 'JOIN_LINK',
+  CRM_MANUAL: 'CRM_MANUAL'
+} as const
+
+export type ReferralAttributionSource = (typeof ReferralAttributionSource)[keyof typeof ReferralAttributionSource]
+
+
+export const ReferralAttributionEventType = {
+  SLUG_VALIDATED: 'SLUG_VALIDATED',
+  SIGNUP_ATTRIBUTED: 'SIGNUP_ATTRIBUTED',
+  CRM_MANUAL_ADD: 'CRM_MANUAL_ADD'
+} as const
+
+export type ReferralAttributionEventType = (typeof ReferralAttributionEventType)[keyof typeof ReferralAttributionEventType]
 
 
 export const CrmReferralStatus = {

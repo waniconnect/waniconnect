@@ -23,6 +23,9 @@ const ALLOWED_EVENTS = new Set([
   'signup_completed',
   'invite_sent',
   'invite_accepted',
+  'referral_slug_detected',
+  'referral_slug_validated',
+  'signup_completed_with_referral',
 ]);
 
 const PII_KEYS = new Set([
@@ -30,10 +33,14 @@ const PII_KEYS = new Set([
   'dob', 'dateOfBirth', 'aadhaar', 'selfie', 'biodata', 'token',
 ]);
 
+const SAFE_REFERRAL_KEYS = new Set(['referralSlug', 'referralValid', 'signupType', 'profileFor', 'screen', 'phase', 'channel']);
+
 function sanitizeProps(props = {}) {
   const out = {};
   Object.entries(props || {}).forEach(([key, value]) => {
     if (PII_KEYS.has(key)) return;
+    if (!SAFE_REFERRAL_KEYS.has(key) && key.toLowerCase().includes('email')) return;
+    if (!SAFE_REFERRAL_KEYS.has(key) && key.toLowerCase().includes('phone')) return;
     if (value == null) return;
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       out[key] = value;

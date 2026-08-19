@@ -342,3 +342,20 @@ export async function getCommunityCrmMetrics() {
   const res = await api.get('/admin/community-crm-metrics');
   return res.data;
 }
+
+export async function getCommunityOversight(params = {}) {
+  const res = await api.get('/admin/community-oversight', { params });
+  return res.data;
+}
+
+export async function getAdminCommunityCrmFeatures() {
+  const res = await api.get('/admin/community-crm-features');
+  return res.data;
+}
+
+export async function reassignCommunityReferral(userId, communityManagerId) {
+  const res = await api.patch(`/admin/community-referrals/${userId}/attribution`, {
+    communityManagerId,
+  });
+  return res.data;
+}

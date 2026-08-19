@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { LogOut, Settings, User } from 'lucide-react';
 import { COMMUNITY_NAV_ITEMS } from './CommunitySidebar';
+import { filterCommunityNavItems } from '../../config/communityCrmFeatures';
 import { useCommunityLayout } from './communityLayoutContext';
 import { useAuthContext } from '../../context/AuthContext';
 import {
@@ -23,6 +24,7 @@ const ROUTE_META = {
   '/community': { title: 'Dashboard' },
   '/community/match': { title: 'Match Workspace' },
   '/community/pipeline': { title: 'CRM Pipeline' },
+  '/community/analytics': { title: 'Analytics' },
 };
 
 function resolveRouteMeta(pathname) {
@@ -41,7 +43,7 @@ function CommunityNavbarUtils() {
   );
 }
 
-export function CommunityTopNavbar({ onLogout }) {
+export function CommunityTopNavbar({ onLogout, online = true }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthContext();
@@ -71,8 +73,14 @@ export function CommunityTopNavbar({ onLogout }) {
 
   return (
     <header
-      className={`bg-card border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}
+      className={`sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b ${shellBorder} px-4 sm:px-6 shrink-0 pt-[env(safe-area-inset-top)]`}
     >
+      {!online && (
+        <div className="py-1.5 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200/80 dark:border-amber-900/50 text-xs text-amber-900 dark:text-amber-200">
+          You&apos;re offline. Changes will sync when connection returns.
+        </div>
+      )}
+      <div className="h-[57px] box-border flex items-center justify-between gap-3">
       <div className="min-w-0">
         <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight truncate`}>
           {title}
@@ -151,18 +159,20 @@ export function CommunityTopNavbar({ onLogout }) {
           </AnimatePresence>
         </div>
       </div>
+      </div>
     </header>
   );
 }
 
-export function CommunityMobileNavbar() {
+export function CommunityMobileNavbar({ features }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const navItems = filterCommunityNavItems(COMMUNITY_NAV_ITEMS, features);
 
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border safe-area-pb">
       <div className="flex items-center">
-        {COMMUNITY_NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = item.match(location.pathname);
           return (
             <button
@@ -183,7 +193,7 @@ export function CommunityMobileNavbar() {
                 }
                 navigate(item.path);
               }}
-              className={`flex-1 flex flex-col items-center justify-center pt-2 pb-3 gap-1 relative transition-colors ${
+              className={`flex-1 flex flex-col items-center justify-center pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] gap-1 relative transition-colors min-h-[56px] ${
                 active ? 'text-primary' : 'text-muted-foreground'
               }`}
             >

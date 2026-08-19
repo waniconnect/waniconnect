@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import * as bcrypt from 'bcryptjs';
-import { InviteStatus, Prisma, Role } from '../prisma/client';
+import { InviteStatus, Prisma, Role, ReferralAttributionEventType } from '../prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   BulkDecideVerificationDocumentsDto,
@@ -10,6 +10,7 @@ import {
 import { VerificationService } from '../verification/verification.service';
 import { InviteService } from '../invite/invite.service';
 import { ChatCryptoService } from '../chat/chat-crypto.service';
+import { ReferralAttributionService } from '../referral/referral-attribution.service';
 import { STAFF_BULK_SIGNUP_ACTION } from '../staff/staff-bulk-audit.util';
 
 function csvEscape(value: unknown): string {
@@ -50,6 +51,7 @@ export class AdminService {
     private readonly verificationService: VerificationService,
     private readonly inviteService: InviteService,
     private readonly chatCryptoService: ChatCryptoService,
+    private readonly referralAttribution: ReferralAttributionService,
   ) {}
 
   listPendingProfileVerifications(params?: {
@@ -391,7 +393,7 @@ export class AdminService {
     });
     if (!user) throw new NotFoundException('User not found');
 
-    const [recentReports, recentAudit, recentSessions] = await Promise.all([
+    const [recentReports, recentAudit, recentSessions, attributionLineage] = await Promise.all([
       this.prisma.profileReport.findMany({
         where: {
           OR: [
@@ -441,9 +443,10 @@ export class AdminService {
           revokedAt: true,
         },
       }),
+      this.referralAttribution.getLineageForUser(id),
     ]);
 
-    return { ...user, recentReports, recentAudit, recentSessions };
+    return { ...user, recentReports, recentAudit, recentSessions, attributionLineage };
   }
 
   async patchUserAdminNotes(id: string, notes: string) {
@@ -472,16 +475,50 @@ export class AdminService {
     });
   }
 
-  async patchUserCrmStatus(id: string, status: string) {
-    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+  async patchUserCrmStatus(id: string, status: string, actorUserId?: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, crmStatus: true, referredByManagerId: true },
+    });
     if (!user) throw new NotFoundException('User not found');
     const valid = ['NEW', 'CONTACTED', 'PROFILE_IN_PROGRESS', 'READY_TO_MATCH', 'ON_HOLD', 'CLOSED'];
     if (!valid.includes(status)) throw new NotFoundException('Invalid CRM status');
-    return this.prisma.user.update({
+
+    const updated = await this.prisma.user.update({
       where: { id },
       data: { crmStatus: status as any },
-      select: { id: true, crmStatus: true },
+      select: { id: true, crmStatus: true, referredByManagerId: true },
     });
+
+    if (actorUserId && user.referredByManagerId) {
+      try {
+        await this.prisma.adminAuditLog.create({
+          data: {
+            actorUserId,
+            entityType: 'USER',
+            entityId: id,
+            action: 'CRM_STATUS_OVERRIDE',
+            beforeJson: { crmStatus: user.crmStatus },
+            afterJson: { crmStatus: status, referredByManagerId: user.referredByManagerId },
+            metadataJson: { scope: 'community_referral' },
+          },
+        });
+        await this.prisma.communityCrmAuditLog.create({
+          data: {
+            communityManagerId: user.referredByManagerId,
+            actorUserId,
+            action: 'UPDATE_CRM_STATUS',
+            entityType: 'USER',
+            entityId: id,
+            meta: { crmStatus: status, adminOverride: true },
+          },
+        });
+      } catch {
+        // never block admin override on audit failure
+      }
+    }
+
+    return updated;
   }
 
   async exportUsersCsv(params?: {
@@ -1989,6 +2026,275 @@ export class AdminService {
         referralsThisMonth: monthMap.get(m.id) || 0,
         networkCount: m.networkMemberships.length,
       })),
+    };
+  }
+
+  /** Platform-wide community CRM oversight for admin governance. */
+  async getCommunityOversight(days = 30) {
+    const windowDays = Math.min(Math.max(days, 7), 365);
+    const since = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
+    const staleBefore = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+    const base = await this.getCommunityCrmMetrics();
+
+    const [
+      attributionInWindow,
+      staleByManager,
+      signupsByManager,
+      linkVisitsByManager,
+      pendingAdopts,
+      pendingIntroCount,
+      recentCrmAudits,
+    ] = await Promise.all([
+      this.prisma.referralAttributionLog.findMany({
+        where: { createdAt: { gte: since } },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+        include: {
+          communityManager: { select: { id: true, groupName: true, slug: true } },
+          user: { select: { id: true, fullName: true } },
+        },
+      }),
+      this.prisma.user.groupBy({
+        by: ['referredByManagerId'],
+        where: {
+          referredByManagerId: { not: null },
+          crmStatus: 'NEW',
+          createdAt: { lt: staleBefore },
+        },
+        _count: { _all: true },
+      }),
+      this.prisma.referralAttributionLog.groupBy({
+        by: ['communityManagerId'],
+        where: {
+          createdAt: { gte: since },
+          eventType: {
+            in: [
+              ReferralAttributionEventType.SIGNUP_ATTRIBUTED,
+              ReferralAttributionEventType.CRM_MANUAL_ADD,
+            ],
+          },
+          communityManagerId: { not: null },
+        },
+        _count: { _all: true },
+      }),
+      this.prisma.referralAttributionLog.groupBy({
+        by: ['communityManagerId'],
+        where: {
+          createdAt: { gte: since },
+          eventType: ReferralAttributionEventType.SLUG_VALIDATED,
+          communityManagerId: { not: null },
+        },
+        _count: { _all: true },
+      }),
+      this.prisma.communityAdoptRequest.findMany({
+        where: { status: 'PENDING' },
+        orderBy: { requestedAt: 'desc' },
+        take: 25,
+        include: {
+          requestingManager: { select: { id: true, groupName: true, slug: true } },
+          profile: {
+            select: {
+              id: true,
+              candidateFullName: true,
+              candidateUser: {
+                select: {
+                  referredByManager: { select: { groupName: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+      this.prisma.communityIntro.count({ where: { status: 'PENDING' } }),
+      this.prisma.communityCrmAuditLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 40,
+        include: {
+          actor: { select: { id: true, fullName: true, email: true } },
+          communityManager: { select: { id: true, groupName: true, slug: true } },
+        },
+      }),
+    ]);
+
+    const linkVisits = attributionInWindow.filter(
+      (l) => l.eventType === ReferralAttributionEventType.SLUG_VALIDATED,
+    ).length;
+    const signupsComplete = attributionInWindow.filter(
+      (l) =>
+        l.eventType === ReferralAttributionEventType.SIGNUP_ATTRIBUTED
+        || l.eventType === ReferralAttributionEventType.CRM_MANUAL_ADD,
+    ).length;
+
+    const sourceCounts: Record<string, number> = {};
+    for (const log of attributionInWindow) {
+      if (
+        log.eventType !== ReferralAttributionEventType.SIGNUP_ATTRIBUTED
+        && log.eventType !== ReferralAttributionEventType.CRM_MANUAL_ADD
+      ) {
+        continue;
+      }
+      const key = log.source || 'UNKNOWN';
+      sourceCounts[key] = (sourceCounts[key] || 0) + 1;
+    }
+
+    const staleMap = new Map(
+      staleByManager.map((row) => [row.referredByManagerId, row._count._all]),
+    );
+    const signupMap = new Map(
+      signupsByManager.map((row) => [row.communityManagerId, row._count._all]),
+    );
+    const linkMap = new Map(
+      linkVisitsByManager.map((row) => [row.communityManagerId, row._count._all]),
+    );
+
+    return {
+      ...base,
+      windowDays,
+      funnel: {
+        linkVisits,
+        signupsComplete,
+        conversionPct:
+          linkVisits > 0 ? Math.round((signupsComplete / linkVisits) * 100) : null,
+      },
+      sourceCounts: Object.entries(sourceCounts).map(([source, count]) => ({
+        source,
+        count,
+      })),
+      communities: (base.communities || []).map((c) => {
+        const cmLinkVisits = linkMap.get(c.id) || 0;
+        const cmSignups = signupMap.get(c.id) || 0;
+        return {
+          ...c,
+          linkVisits: cmLinkVisits,
+          signupsInWindow: cmSignups,
+          conversionPct:
+            cmLinkVisits > 0 ? Math.round((cmSignups / cmLinkVisits) * 100) : null,
+          staleNew: staleMap.get(c.id) || 0,
+        };
+      }),
+      governance: {
+        pendingAdoptCount: pendingAdopts.length,
+        pendingIntroCount,
+        pendingAdopts: pendingAdopts.map((row) => ({
+          id: row.id,
+          requestedAt: row.requestedAt,
+          requestingManager: row.requestingManager,
+          profileId: row.profileId,
+          candidateName: row.profile?.candidateFullName,
+          originManager: row.profile?.candidateUser?.referredByManager?.groupName || null,
+        })),
+      },
+      recentAttribution: attributionInWindow.slice(0, 30).map((log) => ({
+        id: log.id,
+        eventType: log.eventType,
+        source: log.source,
+        referralSlug: log.referralSlug,
+        createdAt: log.createdAt,
+        communityManager: log.communityManager,
+        user: log.user,
+      })),
+      recentCrmAudits: recentCrmAudits.map((log) => ({
+        id: log.id,
+        action: log.action,
+        entityType: log.entityType,
+        entityId: log.entityId,
+        createdAt: log.createdAt,
+        meta: log.meta,
+        actor: log.actor,
+        communityManager: log.communityManager,
+      })),
+    };
+  }
+
+  async reassignCommunityReferral(
+    actorUserId: string,
+    userId: string,
+    communityManagerId: string,
+  ) {
+    const [user, cm] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, fullName: true, referredByManagerId: true, crmStatus: true },
+      }),
+      this.prisma.communityManager.findUnique({
+        where: { id: communityManagerId },
+        select: { id: true, groupName: true, slug: true, isActive: true },
+      }),
+    ]);
+
+    if (!user) throw new NotFoundException('User not found');
+    if (!cm || !cm.isActive) {
+      throw new NotFoundException('Community manager not found or inactive');
+    }
+
+    const previousManagerId = user.referredByManagerId;
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        referredByManagerId: communityManagerId,
+        ...(user.crmStatus ? {} : { crmStatus: 'NEW' }),
+      },
+    });
+
+    try {
+      await this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'USER',
+          entityId: userId,
+          action: 'REFERRAL_REASSIGNED',
+          beforeJson: { referredByManagerId: previousManagerId },
+          afterJson: {
+            referredByManagerId: communityManagerId,
+            groupName: cm.groupName,
+            slug: cm.slug,
+          },
+        },
+      });
+
+      await this.prisma.communityCrmAuditLog.create({
+        data: {
+          communityManagerId,
+          actorUserId,
+          action: 'REFERRAL_ATTRIBUTED',
+          entityType: 'USER',
+          entityId: userId,
+          meta: {
+            source: 'ADMIN_REASSIGN',
+            previousManagerId,
+            referralSlug: cm.slug,
+          },
+        },
+      });
+
+      if (previousManagerId && previousManagerId !== communityManagerId) {
+        await this.prisma.communityCrmAuditLog.create({
+          data: {
+            communityManagerId: previousManagerId,
+            actorUserId,
+            action: 'REFERRAL_ATTRIBUTED',
+            entityType: 'USER',
+            entityId: userId,
+            meta: {
+              source: 'ADMIN_REASSIGN_OUT',
+              newManagerId: communityManagerId,
+            },
+          },
+        });
+      }
+    } catch {
+      // attribution change must succeed even if audit fails
+    }
+
+    return {
+      userId,
+      fullName: user.fullName,
+      previousManagerId,
+      communityManagerId,
+      groupName: cm.groupName,
+      slug: cm.slug,
     };
   }
 

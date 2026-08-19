@@ -428,6 +428,7 @@ export const ModelName = {
   InviteOtp: 'InviteOtp',
   OtpCode: 'OtpCode',
   CommunityManager: 'CommunityManager',
+  ReferralAttributionLog: 'ReferralAttributionLog',
   CommunityOrgMember: 'CommunityOrgMember',
   CommunityAdoptRequest: 'CommunityAdoptRequest',
   CommunityIntro: 'CommunityIntro',
@@ -456,7 +457,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "usernameHandle" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
+    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "usernameHandle" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "referralAttributionLog" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3716,6 +3717,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReferralAttributionLog: {
+      payload: Prisma.$ReferralAttributionLogPayload<ExtArgs>
+      fields: Prisma.ReferralAttributionLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReferralAttributionLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReferralAttributionLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>
+        }
+        findFirst: {
+          args: Prisma.ReferralAttributionLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReferralAttributionLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>
+        }
+        findMany: {
+          args: Prisma.ReferralAttributionLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>[]
+        }
+        create: {
+          args: Prisma.ReferralAttributionLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>
+        }
+        createMany: {
+          args: Prisma.ReferralAttributionLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReferralAttributionLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>[]
+        }
+        delete: {
+          args: Prisma.ReferralAttributionLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>
+        }
+        update: {
+          args: Prisma.ReferralAttributionLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReferralAttributionLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReferralAttributionLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReferralAttributionLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReferralAttributionLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferralAttributionLogPayload>
+        }
+        aggregate: {
+          args: Prisma.ReferralAttributionLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReferralAttributionLog>
+        }
+        groupBy: {
+          args: Prisma.ReferralAttributionLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReferralAttributionLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReferralAttributionLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReferralAttributionLogCountAggregateOutputType> | number
+        }
+      }
+    }
     CommunityOrgMember: {
       payload: Prisma.$CommunityOrgMemberPayload<ExtArgs>
       fields: Prisma.CommunityOrgMemberFieldRefs
@@ -5647,6 +5722,20 @@ export const CommunityManagerScalarFieldEnum = {
 export type CommunityManagerScalarFieldEnum = (typeof CommunityManagerScalarFieldEnum)[keyof typeof CommunityManagerScalarFieldEnum]
 
 
+export const ReferralAttributionLogScalarFieldEnum = {
+  id: 'id',
+  eventType: 'eventType',
+  referralSlug: 'referralSlug',
+  communityManagerId: 'communityManagerId',
+  userId: 'userId',
+  source: 'source',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+} as const
+
+export type ReferralAttributionLogScalarFieldEnum = (typeof ReferralAttributionLogScalarFieldEnum)[keyof typeof ReferralAttributionLogScalarFieldEnum]
+
+
 export const CommunityOrgMemberScalarFieldEnum = {
   id: 'id',
   communityManagerId: 'communityManagerId',
@@ -6331,6 +6420,34 @@ export type ListEnumOtpPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'ReferralAttributionEventType'
+ */
+export type EnumReferralAttributionEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReferralAttributionEventType'>
+    
+
+
+/**
+ * Reference to a field of type 'ReferralAttributionEventType[]'
+ */
+export type ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReferralAttributionEventType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReferralAttributionSource'
+ */
+export type EnumReferralAttributionSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReferralAttributionSource'>
+    
+
+
+/**
+ * Reference to a field of type 'ReferralAttributionSource[]'
+ */
+export type ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReferralAttributionSource[]'>
+    
+
+
+/**
  * Reference to a field of type 'CommunityOrgRole'
  */
 export type EnumCommunityOrgRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommunityOrgRole'>
@@ -6581,6 +6698,7 @@ export type GlobalOmitConfig = {
   inviteOtp?: Prisma.InviteOtpOmit
   otpCode?: Prisma.OtpCodeOmit
   communityManager?: Prisma.CommunityManagerOmit
+  referralAttributionLog?: Prisma.ReferralAttributionLogOmit
   communityOrgMember?: Prisma.CommunityOrgMemberOmit
   communityAdoptRequest?: Prisma.CommunityAdoptRequestOmit
   communityIntro?: Prisma.CommunityIntroOmit

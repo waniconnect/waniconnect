@@ -102,6 +102,7 @@ export const router = createBrowserRouter([
           { path: '/community', lazy: lazyScreen(() => import('./community/CommunityDashboard'), 'CommunityDashboardScreen') },
           { path: '/community/match', lazy: lazyScreen(() => import('./community/CommunityMatch'), 'CommunityMatchScreen') },
           { path: '/community/pipeline', lazy: lazyScreen(() => import('./community/CommunityPipeline'), 'CommunityPipelineScreen') },
+          { path: '/community/analytics', lazy: lazyScreen(() => import('./community/CommunityAnalytics'), 'CommunityAnalyticsScreen') },
           { path: '/community/profile/:id', lazy: lazyScreen(() => import('./community/CommunityProfileView'), 'CommunityProfileViewScreen') },
         ],
       },

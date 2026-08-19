@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { PrismaModule } from '../prisma/prisma.module';
+import { ReferralModule } from '../referral/referral.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AuthSessionService } from './auth-session.service';
@@ -12,6 +13,7 @@ import { getAccessTokenExpiresIn } from './auth-cookie';
 @Module({
 	imports: [
 		PrismaModule,
+		ReferralModule,
 		PassportModule,
 		JwtModule.register({
 			secret: process.env.JWT_SECRET,

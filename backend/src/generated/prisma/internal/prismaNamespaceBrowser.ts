@@ -95,6 +95,7 @@ export const ModelName = {
   InviteOtp: 'InviteOtp',
   OtpCode: 'OtpCode',
   CommunityManager: 'CommunityManager',
+  ReferralAttributionLog: 'ReferralAttributionLog',
   CommunityOrgMember: 'CommunityOrgMember',
   CommunityAdoptRequest: 'CommunityAdoptRequest',
   CommunityIntro: 'CommunityIntro',
@@ -1054,6 +1055,20 @@ export const CommunityManagerScalarFieldEnum = {
 } as const
 
 export type CommunityManagerScalarFieldEnum = (typeof CommunityManagerScalarFieldEnum)[keyof typeof CommunityManagerScalarFieldEnum]
+
+
+export const ReferralAttributionLogScalarFieldEnum = {
+  id: 'id',
+  eventType: 'eventType',
+  referralSlug: 'referralSlug',
+  communityManagerId: 'communityManagerId',
+  userId: 'userId',
+  source: 'source',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+} as const
+
+export type ReferralAttributionLogScalarFieldEnum = (typeof ReferralAttributionLogScalarFieldEnum)[keyof typeof ReferralAttributionLogScalarFieldEnum]
 
 
 export const CommunityOrgMemberScalarFieldEnum = {

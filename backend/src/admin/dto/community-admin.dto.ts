@@ -133,3 +133,22 @@ export class CommunityReferralsQueryDto {
 	@Max(100)
 	limit?: number;
 }
+
+export class CommunityOversightQueryDto {
+	@IsOptional()
+	@Type(() => Number)
+	@IsInt()
+	@Min(7)
+	@Max(365)
+	days?: number;
+}
+
+export class ReassignCommunityReferralDto {
+	@IsString()
+	communityManagerId!: string;
+}
+
+export class AdminPatchCrmStatusDto {
+	@IsIn(['NEW', 'CONTACTED', 'PROFILE_IN_PROGRESS', 'READY_TO_MATCH', 'ON_HOLD', 'CLOSED'])
+	status!: string;
+}

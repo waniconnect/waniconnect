@@ -224,6 +224,7 @@ export type CommunityManagerWhereInput = {
   introsRequested?: Prisma.CommunityIntroListRelationFilter
   referralAssignments?: Prisma.CommunityReferralAssignmentListRelationFilter
   auditLogs?: Prisma.CommunityCrmAuditLogListRelationFilter
+  referralAttributionLogs?: Prisma.ReferralAttributionLogListRelationFilter
 }
 
 export type CommunityManagerOrderByWithRelationInput = {
@@ -246,6 +247,7 @@ export type CommunityManagerOrderByWithRelationInput = {
   introsRequested?: Prisma.CommunityIntroOrderByRelationAggregateInput
   referralAssignments?: Prisma.CommunityReferralAssignmentOrderByRelationAggregateInput
   auditLogs?: Prisma.CommunityCrmAuditLogOrderByRelationAggregateInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogOrderByRelationAggregateInput
 }
 
 export type CommunityManagerWhereUniqueInput = Prisma.AtLeast<{
@@ -271,6 +273,7 @@ export type CommunityManagerWhereUniqueInput = Prisma.AtLeast<{
   introsRequested?: Prisma.CommunityIntroListRelationFilter
   referralAssignments?: Prisma.CommunityReferralAssignmentListRelationFilter
   auditLogs?: Prisma.CommunityCrmAuditLogListRelationFilter
+  referralAttributionLogs?: Prisma.ReferralAttributionLogListRelationFilter
 }, "id" | "userId" | "slug">
 
 export type CommunityManagerOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type CommunityManagerCreateInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateInput = {
@@ -343,6 +347,7 @@ export type CommunityManagerUncheckedCreateInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUpdateInput = {
@@ -364,6 +369,7 @@ export type CommunityManagerUpdateInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateInput = {
@@ -385,6 +391,7 @@ export type CommunityManagerUncheckedUpdateInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateManyInput = {
@@ -514,6 +521,22 @@ export type CommunityManagerUncheckedUpdateOneWithoutUserNestedInput = {
   delete?: Prisma.CommunityManagerWhereInput | boolean
   connect?: Prisma.CommunityManagerWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CommunityManagerUpdateToOneWithWhereWithoutUserInput, Prisma.CommunityManagerUpdateWithoutUserInput>, Prisma.CommunityManagerUncheckedUpdateWithoutUserInput>
+}
+
+export type CommunityManagerCreateNestedOneWithoutReferralAttributionLogsInput = {
+  create?: Prisma.XOR<Prisma.CommunityManagerCreateWithoutReferralAttributionLogsInput, Prisma.CommunityManagerUncheckedCreateWithoutReferralAttributionLogsInput>
+  connectOrCreate?: Prisma.CommunityManagerCreateOrConnectWithoutReferralAttributionLogsInput
+  connect?: Prisma.CommunityManagerWhereUniqueInput
+}
+
+export type CommunityManagerUpdateOneWithoutReferralAttributionLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.CommunityManagerCreateWithoutReferralAttributionLogsInput, Prisma.CommunityManagerUncheckedCreateWithoutReferralAttributionLogsInput>
+  connectOrCreate?: Prisma.CommunityManagerCreateOrConnectWithoutReferralAttributionLogsInput
+  upsert?: Prisma.CommunityManagerUpsertWithoutReferralAttributionLogsInput
+  disconnect?: Prisma.CommunityManagerWhereInput | boolean
+  delete?: Prisma.CommunityManagerWhereInput | boolean
+  connect?: Prisma.CommunityManagerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CommunityManagerUpdateToOneWithWhereWithoutReferralAttributionLogsInput, Prisma.CommunityManagerUpdateWithoutReferralAttributionLogsInput>, Prisma.CommunityManagerUncheckedUpdateWithoutReferralAttributionLogsInput>
 }
 
 export type CommunityManagerCreateNestedOneWithoutOrgMembersInput = {
@@ -646,6 +669,7 @@ export type CommunityManagerCreateWithoutReferredUsersInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutReferredUsersInput = {
@@ -666,6 +690,7 @@ export type CommunityManagerUncheckedCreateWithoutReferredUsersInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutReferredUsersInput = {
@@ -691,6 +716,7 @@ export type CommunityManagerCreateWithoutUserInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutUserInput = {
@@ -711,6 +737,7 @@ export type CommunityManagerUncheckedCreateWithoutUserInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutUserInput = {
@@ -747,6 +774,7 @@ export type CommunityManagerUpdateWithoutReferredUsersInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutReferredUsersInput = {
@@ -767,6 +795,7 @@ export type CommunityManagerUncheckedUpdateWithoutReferredUsersInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUpsertWithoutUserInput = {
@@ -798,10 +827,112 @@ export type CommunityManagerUpdateWithoutUserInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  groupName?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredUsers?: Prisma.UserUncheckedUpdateManyWithoutReferredByManagerNestedInput
+  editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutManagerNestedInput
+  networkMemberships?: Prisma.CommunityNetworkMemberUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  profileNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutManagerNestedInput
+  orgMembers?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutRequestingManagerNestedInput
+  introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
+  referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+}
+
+export type CommunityManagerCreateWithoutReferralAttributionLogsInput = {
+  id?: string
+  groupName: string
+  slug: string
+  phone?: string | null
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutCommunityManagerInput
+  referredUsers?: Prisma.UserCreateNestedManyWithoutReferredByManagerInput
+  editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutManagerInput
+  networkMemberships?: Prisma.CommunityNetworkMemberCreateNestedManyWithoutCommunityManagerInput
+  profileNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutManagerInput
+  orgMembers?: Prisma.CommunityOrgMemberCreateNestedManyWithoutCommunityManagerInput
+  adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutRequestingManagerInput
+  introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
+  referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
+  auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+}
+
+export type CommunityManagerUncheckedCreateWithoutReferralAttributionLogsInput = {
+  id?: string
+  userId: string
+  groupName: string
+  slug: string
+  phone?: string | null
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredUsers?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByManagerInput
+  editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutManagerInput
+  networkMemberships?: Prisma.CommunityNetworkMemberUncheckedCreateNestedManyWithoutCommunityManagerInput
+  profileNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutManagerInput
+  orgMembers?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutCommunityManagerInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutRequestingManagerInput
+  introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
+  referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
+  auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+}
+
+export type CommunityManagerCreateOrConnectWithoutReferralAttributionLogsInput = {
+  where: Prisma.CommunityManagerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CommunityManagerCreateWithoutReferralAttributionLogsInput, Prisma.CommunityManagerUncheckedCreateWithoutReferralAttributionLogsInput>
+}
+
+export type CommunityManagerUpsertWithoutReferralAttributionLogsInput = {
+  update: Prisma.XOR<Prisma.CommunityManagerUpdateWithoutReferralAttributionLogsInput, Prisma.CommunityManagerUncheckedUpdateWithoutReferralAttributionLogsInput>
+  create: Prisma.XOR<Prisma.CommunityManagerCreateWithoutReferralAttributionLogsInput, Prisma.CommunityManagerUncheckedCreateWithoutReferralAttributionLogsInput>
+  where?: Prisma.CommunityManagerWhereInput
+}
+
+export type CommunityManagerUpdateToOneWithWhereWithoutReferralAttributionLogsInput = {
+  where?: Prisma.CommunityManagerWhereInput
+  data: Prisma.XOR<Prisma.CommunityManagerUpdateWithoutReferralAttributionLogsInput, Prisma.CommunityManagerUncheckedUpdateWithoutReferralAttributionLogsInput>
+}
+
+export type CommunityManagerUpdateWithoutReferralAttributionLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  groupName?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutCommunityManagerNestedInput
+  referredUsers?: Prisma.UserUpdateManyWithoutReferredByManagerNestedInput
+  editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutManagerNestedInput
+  networkMemberships?: Prisma.CommunityNetworkMemberUpdateManyWithoutCommunityManagerNestedInput
+  profileNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutManagerNestedInput
+  orgMembers?: Prisma.CommunityOrgMemberUpdateManyWithoutCommunityManagerNestedInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutRequestingManagerNestedInput
+  introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
+  referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
+  auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+}
+
+export type CommunityManagerUncheckedUpdateWithoutReferralAttributionLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -838,6 +969,7 @@ export type CommunityManagerCreateWithoutOrgMembersInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutOrgMembersInput = {
@@ -858,6 +990,7 @@ export type CommunityManagerUncheckedCreateWithoutOrgMembersInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutOrgMembersInput = {
@@ -894,6 +1027,7 @@ export type CommunityManagerUpdateWithoutOrgMembersInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutOrgMembersInput = {
@@ -914,6 +1048,7 @@ export type CommunityManagerUncheckedUpdateWithoutOrgMembersInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateWithoutAdoptRequestsInput = {
@@ -934,6 +1069,7 @@ export type CommunityManagerCreateWithoutAdoptRequestsInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutAdoptRequestsInput = {
@@ -954,6 +1090,7 @@ export type CommunityManagerUncheckedCreateWithoutAdoptRequestsInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutAdoptRequestsInput = {
@@ -990,6 +1127,7 @@ export type CommunityManagerUpdateWithoutAdoptRequestsInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutAdoptRequestsInput = {
@@ -1010,6 +1148,7 @@ export type CommunityManagerUncheckedUpdateWithoutAdoptRequestsInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateWithoutIntrosRequestedInput = {
@@ -1030,6 +1169,7 @@ export type CommunityManagerCreateWithoutIntrosRequestedInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutIntrosRequestedInput = {
@@ -1050,6 +1190,7 @@ export type CommunityManagerUncheckedCreateWithoutIntrosRequestedInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutIntrosRequestedInput = {
@@ -1086,6 +1227,7 @@ export type CommunityManagerUpdateWithoutIntrosRequestedInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutIntrosRequestedInput = {
@@ -1106,6 +1248,7 @@ export type CommunityManagerUncheckedUpdateWithoutIntrosRequestedInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateWithoutReferralAssignmentsInput = {
@@ -1126,6 +1269,7 @@ export type CommunityManagerCreateWithoutReferralAssignmentsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutRequestingManagerInput
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutReferralAssignmentsInput = {
@@ -1146,6 +1290,7 @@ export type CommunityManagerUncheckedCreateWithoutReferralAssignmentsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutRequestingManagerInput
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutReferralAssignmentsInput = {
@@ -1182,6 +1327,7 @@ export type CommunityManagerUpdateWithoutReferralAssignmentsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutRequestingManagerNestedInput
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutReferralAssignmentsInput = {
@@ -1202,6 +1348,7 @@ export type CommunityManagerUncheckedUpdateWithoutReferralAssignmentsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutRequestingManagerNestedInput
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateWithoutAuditLogsInput = {
@@ -1222,6 +1369,7 @@ export type CommunityManagerCreateWithoutAuditLogsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutRequestingManagerInput
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutAuditLogsInput = {
@@ -1242,6 +1390,7 @@ export type CommunityManagerUncheckedCreateWithoutAuditLogsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutRequestingManagerInput
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutAuditLogsInput = {
@@ -1278,6 +1427,7 @@ export type CommunityManagerUpdateWithoutAuditLogsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutRequestingManagerNestedInput
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutAuditLogsInput = {
@@ -1298,6 +1448,7 @@ export type CommunityManagerUncheckedUpdateWithoutAuditLogsInput = {
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutRequestingManagerNestedInput
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateWithoutNetworkMembershipsInput = {
@@ -1318,6 +1469,7 @@ export type CommunityManagerCreateWithoutNetworkMembershipsInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutNetworkMembershipsInput = {
@@ -1338,6 +1490,7 @@ export type CommunityManagerUncheckedCreateWithoutNetworkMembershipsInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutNetworkMembershipsInput = {
@@ -1374,6 +1527,7 @@ export type CommunityManagerUpdateWithoutNetworkMembershipsInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutNetworkMembershipsInput = {
@@ -1394,6 +1548,7 @@ export type CommunityManagerUncheckedUpdateWithoutNetworkMembershipsInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateWithoutProfileNotesInput = {
@@ -1414,6 +1569,7 @@ export type CommunityManagerCreateWithoutProfileNotesInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutProfileNotesInput = {
@@ -1434,6 +1590,7 @@ export type CommunityManagerUncheckedCreateWithoutProfileNotesInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutProfileNotesInput = {
@@ -1470,6 +1627,7 @@ export type CommunityManagerUpdateWithoutProfileNotesInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutProfileNotesInput = {
@@ -1490,6 +1648,7 @@ export type CommunityManagerUncheckedUpdateWithoutProfileNotesInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerCreateWithoutEditPermissionsInput = {
@@ -1510,6 +1669,7 @@ export type CommunityManagerCreateWithoutEditPermissionsInput = {
   introsRequested?: Prisma.CommunityIntroCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerUncheckedCreateWithoutEditPermissionsInput = {
@@ -1530,6 +1690,7 @@ export type CommunityManagerUncheckedCreateWithoutEditPermissionsInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutRequestingManagerInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutCommunityManagerInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutCommunityManagerInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutCommunityManagerInput
 }
 
 export type CommunityManagerCreateOrConnectWithoutEditPermissionsInput = {
@@ -1566,6 +1727,7 @@ export type CommunityManagerUpdateWithoutEditPermissionsInput = {
   introsRequested?: Prisma.CommunityIntroUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutCommunityManagerNestedInput
 }
 
 export type CommunityManagerUncheckedUpdateWithoutEditPermissionsInput = {
@@ -1586,6 +1748,7 @@ export type CommunityManagerUncheckedUpdateWithoutEditPermissionsInput = {
   introsRequested?: Prisma.CommunityIntroUncheckedUpdateManyWithoutRequestingManagerNestedInput
   referralAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutCommunityManagerNestedInput
   auditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutCommunityManagerNestedInput
 }
 
 
@@ -1603,6 +1766,7 @@ export type CommunityManagerCountOutputType = {
   introsRequested: number
   referralAssignments: number
   auditLogs: number
+  referralAttributionLogs: number
 }
 
 export type CommunityManagerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1615,6 +1779,7 @@ export type CommunityManagerCountOutputTypeSelect<ExtArgs extends runtime.Types.
   introsRequested?: boolean | CommunityManagerCountOutputTypeCountIntrosRequestedArgs
   referralAssignments?: boolean | CommunityManagerCountOutputTypeCountReferralAssignmentsArgs
   auditLogs?: boolean | CommunityManagerCountOutputTypeCountAuditLogsArgs
+  referralAttributionLogs?: boolean | CommunityManagerCountOutputTypeCountReferralAttributionLogsArgs
 }
 
 /**
@@ -1690,6 +1855,13 @@ export type CommunityManagerCountOutputTypeCountAuditLogsArgs<ExtArgs extends ru
   where?: Prisma.CommunityCrmAuditLogWhereInput
 }
 
+/**
+ * CommunityManagerCountOutputType without action
+ */
+export type CommunityManagerCountOutputTypeCountReferralAttributionLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReferralAttributionLogWhereInput
+}
+
 
 export type CommunityManagerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1711,6 +1883,7 @@ export type CommunityManagerSelect<ExtArgs extends runtime.Types.Extensions.Inte
   introsRequested?: boolean | Prisma.CommunityManager$introsRequestedArgs<ExtArgs>
   referralAssignments?: boolean | Prisma.CommunityManager$referralAssignmentsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.CommunityManager$auditLogsArgs<ExtArgs>
+  referralAttributionLogs?: boolean | Prisma.CommunityManager$referralAttributionLogsArgs<ExtArgs>
   _count?: boolean | Prisma.CommunityManagerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["communityManager"]>
 
@@ -1764,6 +1937,7 @@ export type CommunityManagerInclude<ExtArgs extends runtime.Types.Extensions.Int
   introsRequested?: boolean | Prisma.CommunityManager$introsRequestedArgs<ExtArgs>
   referralAssignments?: boolean | Prisma.CommunityManager$referralAssignmentsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.CommunityManager$auditLogsArgs<ExtArgs>
+  referralAttributionLogs?: boolean | Prisma.CommunityManager$referralAttributionLogsArgs<ExtArgs>
   _count?: boolean | Prisma.CommunityManagerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CommunityManagerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1786,6 +1960,7 @@ export type $CommunityManagerPayload<ExtArgs extends runtime.Types.Extensions.In
     introsRequested: Prisma.$CommunityIntroPayload<ExtArgs>[]
     referralAssignments: Prisma.$CommunityReferralAssignmentPayload<ExtArgs>[]
     auditLogs: Prisma.$CommunityCrmAuditLogPayload<ExtArgs>[]
+    referralAttributionLogs: Prisma.$ReferralAttributionLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2201,6 +2376,7 @@ export interface Prisma__CommunityManagerClient<T, Null = never, ExtArgs extends
   introsRequested<T extends Prisma.CommunityManager$introsRequestedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommunityManager$introsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityIntroPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   referralAssignments<T extends Prisma.CommunityManager$referralAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommunityManager$referralAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityReferralAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.CommunityManager$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommunityManager$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityCrmAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  referralAttributionLogs<T extends Prisma.CommunityManager$referralAttributionLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommunityManager$referralAttributionLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralAttributionLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2853,6 +3029,30 @@ export type CommunityManager$auditLogsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.CommunityCrmAuditLogScalarFieldEnum | Prisma.CommunityCrmAuditLogScalarFieldEnum[]
+}
+
+/**
+ * CommunityManager.referralAttributionLogs
+ */
+export type CommunityManager$referralAttributionLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReferralAttributionLog
+   */
+  select?: Prisma.ReferralAttributionLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReferralAttributionLog
+   */
+  omit?: Prisma.ReferralAttributionLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReferralAttributionLogInclude<ExtArgs> | null
+  where?: Prisma.ReferralAttributionLogWhereInput
+  orderBy?: Prisma.ReferralAttributionLogOrderByWithRelationInput | Prisma.ReferralAttributionLogOrderByWithRelationInput[]
+  cursor?: Prisma.ReferralAttributionLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReferralAttributionLogScalarFieldEnum | Prisma.ReferralAttributionLogScalarFieldEnum[]
 }
 
 /**

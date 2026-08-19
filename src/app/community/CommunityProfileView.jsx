@@ -17,6 +17,7 @@ import {
   Pencil,
   StickyNote,
   Building2,
+  History,
 } from 'lucide-react';
 import {
   getReferralProfile,
@@ -31,6 +32,9 @@ import { useCommunityLayout } from './communityLayoutContext';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../components/ui/select';
+import { CommunityProfileSkeleton } from './CommunitySkeletons';
+import { CommunityEmptyState } from './CommunityEmptyState';
+import { CommunityMobileStickyBar } from './CommunityMobileStickyBar';
 
 const CRM_STATUSES = [
   { value: 'NEW', label: 'New' },
@@ -43,10 +47,10 @@ const CRM_STATUSES = [
 
 function Section({ icon: Icon, title, children }) {
   return (
-    <div className="bg-card rounded-2xl border border-[#E8DFD4] dark:border-elevated shadow-sm overflow-hidden">
-      <div className="flex items-center gap-2 px-5 py-3 bg-[#FDF8F3] dark:bg-background border-b border-[#E8DFD4] dark:border-elevated">
-        <Icon className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
-        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-foreground">{title}</h3>
+    <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+      <div className="flex items-center gap-2 px-5 py-3 bg-muted/40 border-b border-border">
+        <Icon className="w-4 h-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       </div>
       <div className="p-5">{children}</div>
     </div>
@@ -57,8 +61,8 @@ function Field({ label, value }) {
   if (!value && value !== 0) return null;
   return (
     <div>
-      <p className="text-xs text-[#94A3B8] font-medium">{label}</p>
-      <p className="text-sm text-[#0F172A] dark:text-foreground mt-0.5">{value}</p>
+      <p className="text-xs text-muted-foreground font-medium">{label}</p>
+      <p className="text-sm text-foreground mt-0.5">{value}</p>
     </div>
   );
 }
@@ -82,10 +86,11 @@ function PermissionBadge({ status }) {
 export function CommunityProfileViewScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { setHeaderMeta } = useCommunityLayout();
+  const { setHeaderMeta, online } = useCommunityLayout();
 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [editPermission, setEditPermission] = useState(null);
   const [notes, setNotes] = useState([]);
@@ -94,6 +99,8 @@ export function CommunityProfileViewScreen() {
   const [crmStatus, setCrmStatus] = useState('NEW');
   const [savingStatus, setSavingStatus] = useState(false);
   const [escalating, setEscalating] = useState(false);
+  const [attributionLineage, setAttributionLineage] = useState([]);
+  const [historyTimeline, setHistoryTimeline] = useState([]);
   const [meta, setMeta] = useState({
     isOwnReferral: true,
     canRequestEdit: true,
@@ -110,6 +117,8 @@ export function CommunityProfileViewScreen() {
     setEditPermission(data.editPermission || null);
     setNotes(data.notes || []);
     setCrmStatus(data.crmStatus || 'NEW');
+    setAttributionLineage(data.attributionLineage || []);
+    setHistoryTimeline(data.historyTimeline || []);
     setMeta({
       isOwnReferral: data.isOwnReferral !== false,
       canRequestEdit: Boolean(data.canRequestEdit),
@@ -124,9 +133,13 @@ export function CommunityProfileViewScreen() {
 
   const reload = useCallback(() => {
     setLoading(true);
+    setLoadError(false);
     return getReferralProfile(id)
       .then(applyProfilePayload)
-      .catch(() => toast.error('Failed to load profile'))
+      .catch(() => {
+        setLoadError(true);
+        toast.error('Failed to load profile');
+      })
       .finally(() => setLoading(false));
   }, [id, applyProfilePayload]);
 
@@ -139,7 +152,10 @@ export function CommunityProfileViewScreen() {
         applyProfilePayload(data);
       })
       .catch(() => {
-        if (!cancelled) toast.error('Failed to load profile');
+        if (!cancelled) {
+          setLoadError(true);
+          toast.error('Failed to load profile');
+        }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -231,25 +247,23 @@ export function CommunityProfileViewScreen() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-6 h-6 text-[#6B1428] dark:text-[#E8D5A3] animate-spin" />
-      </div>
-    );
+    return <CommunityProfileSkeleton />;
   }
 
-  if (!profile) {
+  if (loadError || !profile) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-muted-foreground">Profile not found or outside your network.</p>
-        <button
-          type="button"
-          onClick={() => navigate('/community')}
-          className="h-10 px-4 rounded-xl bg-[#6B1428] text-white text-sm font-semibold"
-        >
-          Back to Dashboard
-        </button>
-      </div>
+      <CommunityEmptyState
+        icon={User}
+        title={loadError ? 'Could not load profile' : 'Profile not found'}
+        description={
+          loadError
+            ? (online ? 'This referral may be outside your network or temporarily unavailable.' : 'You appear to be offline.')
+            : 'Profile not found or outside your network.'
+        }
+        actionLabel={loadError ? 'Retry' : 'Back to dashboard'}
+        onAction={() => (loadError ? reload() : navigate('/community'))}
+        offline={!online}
+      />
     );
   }
 
@@ -259,8 +273,8 @@ export function CommunityProfileViewScreen() {
     : null;
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-5 text-[#0F172A] dark:text-foreground">
-        <div className="flex items-center justify-end gap-2 flex-wrap">
+    <div className="w-full max-w-5xl mx-auto space-y-5 text-foreground">
+        <div className="hidden lg:flex items-center justify-end gap-2 flex-wrap">
             <button
               type="button"
               onClick={handleEscalate}
@@ -282,7 +296,7 @@ export function CommunityProfileViewScreen() {
                   type="button"
                   onClick={handleRequestEdit}
                   disabled={requesting}
-                  className="h-9 px-4 rounded-xl bg-[#6B1428] hover:bg-[#4A0D1C] text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors"
+                  className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors"
                 >
                   {requesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
                   Request Edit Permission
@@ -297,34 +311,34 @@ export function CommunityProfileViewScreen() {
                 type="button"
                 onClick={handleRequestAdopt}
                 disabled={requesting}
-                className="h-9 px-4 rounded-xl border border-[#6B1428] text-[#6B1428] dark:border-[#E8D5A3] dark:text-[#E8D5A3] text-sm font-semibold disabled:opacity-60"
+                className="h-9 px-4 rounded-xl border border-primary text-primary text-sm font-semibold disabled:opacity-60"
               >
                 Request adopt
               </button>
             ) : (
-              <span className="text-xs text-[#94A3B8] max-w-[200px] text-right">
+              <span className="text-xs text-muted-foreground max-w-[200px] text-right">
                 View + notes only — referred by another community
               </span>
             )}
         </div>
 
-        <div className="bg-card rounded-2xl border border-[#E8DFD4] dark:border-elevated shadow-sm p-5">
+        <div className="bg-card rounded-2xl border border-border shadow-sm p-5">
           <div className="flex items-center gap-4">
             {p.photos?.[0]?.url || p.photos?.[0] ? (
               <img
                 src={p.photos[0]?.url || p.photos[0]}
                 alt={p.name || p.candidateFullName}
-                className="w-20 h-20 rounded-2xl object-cover border border-[#E8DFD4] dark:border-border"
+                className="w-20 h-20 rounded-2xl object-cover border border-border"
               />
             ) : (
-              <div className="w-20 h-20 rounded-2xl bg-[#6B142812] dark:bg-[#E8D5A325] border border-[#6B142825] flex items-center justify-center">
-                <User className="w-8 h-8 text-[#6B1428] dark:text-[#E8D5A3]" />
+              <div className="w-20 h-20 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <User className="w-8 h-8 text-primary" />
               </div>
             )}
             <div className="min-w-0">
               <h1 className="text-xl font-bold">{p.name || p.candidateFullName || p.fullName || '—'}</h1>
               {meta.originManager && (
-                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
+                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
                   <Building2 className="w-3.5 h-3.5" />
                   Brought by {meta.originManager.groupName}
                   {!meta.isOwnReferral && ' · permanent attribution'}
@@ -345,12 +359,12 @@ export function CommunityProfileViewScreen() {
                 )}
               </div>
               {(p.gender || p.candidateGender) && (
-                <p className="text-xs text-[#94A3B8] mt-1">{p.gender || p.candidateGender}</p>
+                <p className="text-xs text-muted-foreground mt-1">{p.gender || p.candidateGender}</p>
               )}
             </div>
           </div>
           {p.about && (
-            <p className="mt-4 text-sm text-muted-foreground leading-relaxed border-t border-[#F1F5F9] dark:border-elevated pt-4">
+            <p className="mt-4 text-sm text-muted-foreground leading-relaxed border-t border-border pt-4">
               {p.about}
             </p>
           )}
@@ -376,12 +390,48 @@ export function CommunityProfileViewScreen() {
           ) : (
             <p className="text-sm font-medium">
               {CRM_STATUSES.find((s) => s.value === crmStatus)?.label || crmStatus}
-              <span className="block text-xs text-[#94A3B8] mt-1 font-normal">
+              <span className="block text-xs text-muted-foreground mt-1 font-normal">
                 Only the originating manager can change status
               </span>
             </p>
           )}
         </Section>
+
+        {(historyTimeline.length > 0 || attributionLineage.length > 0) && (
+          <Section icon={History} title="Referral history">
+            <ul className="space-y-2">
+              {(historyTimeline.length > 0 ? historyTimeline : attributionLineage.map((entry) => ({
+                id: entry.id,
+                kind: 'attribution',
+                title: (entry.eventType || '').replace(/_/g, ' ').toLowerCase(),
+                actorLabel: entry.communityManager?.groupName,
+                createdAt: entry.createdAt,
+                description: entry.referralSlug ? `/join/${entry.referralSlug}` : null,
+                meta: { source: entry.source },
+              }))).map((entry) => (
+                <li key={entry.id} className="rounded-xl border border-border px-3 py-2.5 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium capitalize">{entry.title}</p>
+                    <span className="text-[10px] uppercase tracking-wide text-muted-foreground shrink-0">
+                      {entry.kind || 'event'}
+                    </span>
+                  </div>
+                  {entry.description ? (
+                    <p className="text-xs text-muted-foreground mt-0.5 whitespace-pre-wrap">{entry.description}</p>
+                  ) : null}
+                  <p className="text-[11px] text-muted-foreground mt-1">
+                    {entry.actorLabel ? `${entry.actorLabel} · ` : ''}
+                    {entry.createdAt
+                      ? new Date(entry.createdAt).toLocaleString('en-IN')
+                      : '—'}
+                    {entry.meta?.source ? ` · ${String(entry.meta.source).replace(/_/g, ' ')}` : ''}
+                    {entry.meta?.crmStatus ? ` · ${String(entry.meta.crmStatus).replace(/_/g, ' ')}` : ''}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
         <Section icon={StickyNote} title="Manager notes">
           <form onSubmit={handleAddNote} className="space-y-2 mb-4">
@@ -391,24 +441,24 @@ export function CommunityProfileViewScreen() {
               rows={3}
               maxLength={2000}
               placeholder="Internal note (visible to network managers, not the candidate)"
-              className="w-full rounded-xl border border-[#E8DFD4] dark:border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#6B1428]/25"
+              className="w-full rounded-xl border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/25"
             />
             <button
               type="submit"
               disabled={savingNote || !noteBody.trim()}
-              className="h-9 px-4 rounded-xl bg-[#6B1428] text-white text-sm font-semibold disabled:opacity-60"
+              className="h-9 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60"
             >
               {savingNote ? 'Saving…' : 'Add note'}
             </button>
           </form>
           <div className="space-y-2">
             {notes.length === 0 && (
-              <p className="text-sm text-[#94A3B8]">No notes yet</p>
+              <p className="text-sm text-muted-foreground">No notes yet</p>
             )}
             {notes.map((n) => (
-              <div key={n.id} className="rounded-xl border border-[#E8DFD4] dark:border-elevated p-3">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#94A3B8] mb-1">
-                  <span className="font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
+              <div key={n.id} className="rounded-xl border border-border p-3">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground mb-1">
+                  <span className="font-semibold text-primary">
                     {n.manager?.groupName || 'Manager'}
                     {n.isMine ? ' (you)' : ''}
                   </span>
@@ -459,11 +509,11 @@ export function CommunityProfileViewScreen() {
           </div>
           {p.educations?.length > 0 && (
             <div className="mt-4 space-y-2">
-              <p className="text-xs text-[#94A3B8] font-medium">Education</p>
+              <p className="text-xs text-muted-foreground font-medium">Education</p>
               {p.educations.map((edu, i) => (
-                <div key={i} className="rounded-xl border border-[#E8DFD4] dark:border-elevated p-3 text-sm">
+                <div key={i} className="rounded-xl border border-border p-3 text-sm">
                   <div className="flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3]" />
+                    <GraduationCap className="w-3.5 h-3.5 text-primary" />
                     <span className="font-medium">{edu.degree || edu.level}</span>
                   </div>
                   {edu.institution && <p className="text-muted-foreground mt-0.5">{edu.institution}</p>}
@@ -490,6 +540,44 @@ export function CommunityProfileViewScreen() {
             <p className="text-sm text-muted-foreground">{p.foodPreferences}</p>
           </Section>
         )}
+
+      <CommunityMobileStickyBar>
+        <button
+          type="button"
+          onClick={handleEscalate}
+          disabled={escalating}
+          className="h-11 px-3 rounded-xl border border-amber-300 text-amber-700 dark:text-amber-400 text-xs font-semibold disabled:opacity-60"
+        >
+          {escalating ? '…' : 'Escalate'}
+        </button>
+        {meta.canRequestEdit && !editPermission ? (
+          <button
+            type="button"
+            onClick={handleRequestEdit}
+            disabled={requesting}
+            className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60"
+          >
+            {requesting ? 'Requesting…' : 'Request edit'}
+          </button>
+        ) : meta.canRequestAdopt ? (
+          <button
+            type="button"
+            onClick={handleRequestAdopt}
+            disabled={requesting}
+            className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60"
+          >
+            Request adopt
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => navigate('/community')}
+            className="flex-1 h-11 rounded-xl border border-border text-sm font-semibold"
+          >
+            Back to list
+          </button>
+        )}
+      </CommunityMobileStickyBar>
     </div>
   );
 }

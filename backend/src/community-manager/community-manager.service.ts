@@ -13,16 +13,21 @@ import {
 	User,
 	CrmReferralStatus,
 	NotificationType,
+	ReferralAttributionSource,
+	ReferralAttributionEventType,
 } from '../prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { ReferralAttributionService } from '../referral/referral-attribution.service';
+import { getCommunityCrmFlags } from './community-crm-flags';
 import { resolvePersonNameParts } from '../common/person-name.util';
 import { ReferralSignupDto } from './dto/referral-signup.dto';
 import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
 import { BulkCrmStatusDto, EscalateReferralDto } from './dto/community-actions.dto';
+import { CreateManualReferralDto } from './dto/create-manual-referral.dto';
 import { AuthService } from '../auth/auth.service';
 import { AuthSessionService, type SessionRequestMeta } from '../auth/auth-session.service';
 import { sessionMetaFromRequest } from '../auth/session-meta';
@@ -44,6 +49,7 @@ export class CommunityManagerService {
 		private readonly notificationsService: NotificationsService,
 		private readonly authService: AuthService,
 		private readonly authSessions: AuthSessionService,
+		private readonly referralAttribution: ReferralAttributionService,
 	) {}
 
 	private get profileInclude() {
@@ -144,6 +150,161 @@ export class CommunityManagerService {
 		} catch {
 			// never block primary action on audit failure
 		}
+	}
+
+	private formatAttributionHistoryTitle(entry: {
+		eventType: string;
+		source?: string | null;
+	}) {
+		if (entry.eventType === 'CRM_MANUAL_ADD') return 'Added manually from CRM';
+		if (entry.eventType === 'SIGNUP_ATTRIBUTED') {
+			if (entry.source === 'CRM_MANUAL') return 'Added manually from CRM';
+			if (entry.source === 'SIGNUP_REF') return 'Signed up via referral link';
+			return 'Signup attributed to community';
+		}
+		if (entry.eventType === 'SLUG_VALIDATED') return 'Referral link opened';
+		return String(entry.eventType || 'event').replace(/_/g, ' ').toLowerCase();
+	}
+
+	private formatHistoryAuditTitle(action: string) {
+		const labels: Record<string, string> = {
+			ADD_NOTE: 'Note added',
+			UPDATE_CRM_STATUS: 'CRM status updated',
+			ASSIGN_REFERRAL: 'Referral assigned',
+			REFERRAL_ATTRIBUTED: 'Referral attributed via signup',
+			REFERRAL_MANUAL_ADD: 'Added manually from CRM',
+			REQUEST_ADOPT: 'Adopt requested',
+			CREATE_INTRO: 'Intro created',
+			ESCALATE_REFERRAL: 'Referral escalated',
+			VIEW_PROFILE: 'Profile viewed',
+		};
+		return labels[action] || String(action).replace(/_/g, ' ').toLowerCase();
+	}
+
+	private async buildReferralHistoryTimeline(
+		profileId: string,
+		candidateUserId: string,
+		notes: Array<{
+			id: string;
+			body: string;
+			createdAt: Date;
+			manager?: { groupName?: string | null } | null;
+		}>,
+		attributionLineage: Array<{
+			id: string;
+			eventType: string;
+			source?: string | null;
+			referralSlug?: string | null;
+			createdAt: Date;
+			communityManager?: { groupName?: string | null } | null;
+		}>,
+	) {
+		const [audits, assignments, adoptRequests] = await Promise.all([
+			this.prisma.communityCrmAuditLog.findMany({
+				where: {
+					OR: [{ entityId: candidateUserId }, { entityId: profileId }],
+				},
+				orderBy: { createdAt: 'desc' },
+				take: 100,
+				include: {
+					actor: { select: { id: true, fullName: true, email: true } },
+					communityManager: { select: { id: true, groupName: true, slug: true } },
+				},
+			}),
+			this.prisma.communityReferralAssignment.findMany({
+				where: { referredUserId: candidateUserId },
+				include: {
+					assignee: { select: { id: true, fullName: true } },
+					communityManager: { select: { id: true, groupName: true } },
+				},
+				orderBy: { updatedAt: 'desc' },
+			}),
+			this.prisma.communityAdoptRequest.findMany({
+				where: { profileId },
+				include: {
+					requestingManager: { select: { id: true, groupName: true } },
+				},
+				orderBy: { requestedAt: 'desc' },
+			}),
+		]);
+
+		const events: Array<{
+			id: string;
+			kind: string;
+			title: string;
+			description?: string | null;
+			createdAt: Date;
+			actorLabel?: string | null;
+			meta?: Record<string, unknown> | null;
+		}> = [];
+
+		for (const entry of attributionLineage) {
+			events.push({
+				id: `attr-${entry.id}`,
+				kind: 'attribution',
+				title: this.formatAttributionHistoryTitle(entry),
+				createdAt: entry.createdAt,
+				actorLabel: entry.communityManager?.groupName || null,
+				meta: {
+					source: entry.source,
+					eventType: entry.eventType,
+					referralSlug: entry.referralSlug,
+				},
+			});
+		}
+
+		for (const audit of audits) {
+			events.push({
+				id: `audit-${audit.id}`,
+				kind: 'audit',
+				title: this.formatHistoryAuditTitle(String(audit.action)),
+				createdAt: audit.createdAt,
+				actorLabel: audit.actor?.fullName || audit.communityManager?.groupName || null,
+				meta: (audit.meta as Record<string, unknown>) || null,
+			});
+		}
+
+		for (const note of notes) {
+			events.push({
+				id: `note-${note.id}`,
+				kind: 'note',
+				title: 'Manager note',
+				description: note.body,
+				createdAt: note.createdAt,
+				actorLabel: note.manager?.groupName || null,
+			});
+		}
+
+		for (const assignment of assignments) {
+			events.push({
+				id: `assign-${assignment.id}`,
+				kind: 'assignment',
+				title: 'Referral assigned',
+				description: assignment.note,
+				createdAt: assignment.updatedAt || assignment.createdAt,
+				actorLabel: assignment.communityManager?.groupName || null,
+				meta: {
+					assignee: assignment.assignee?.fullName,
+					dueAt: assignment.dueAt?.toISOString?.() || assignment.dueAt,
+				},
+			});
+		}
+
+		for (const adopt of adoptRequests) {
+			events.push({
+				id: `adopt-${adopt.id}`,
+				kind: 'adopt',
+				title: `Adopt request ${String(adopt.status).toLowerCase()}`,
+				createdAt: adopt.respondedAt || adopt.requestedAt,
+				actorLabel: adopt.requestingManager?.groupName || null,
+			});
+		}
+
+		events.sort(
+			(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+		);
+
+		return events.slice(0, 80);
 	}
 
 	private ageFromDob(dob?: Date | null) {
@@ -415,6 +576,32 @@ export class CommunityManagerService {
 			.sort((a, b) => a.completion - b.completion)
 			.slice(0, 8);
 
+		const [assignments, monthAttribution] = await Promise.all([
+			this.prisma.communityReferralAssignment.findMany({
+				where: { communityManagerId: cm.id },
+				select: { referredUserId: true, dueAt: true },
+			}),
+			this.prisma.referralAttributionLog.findMany({
+				where: {
+					communityManagerId: cm.id,
+					createdAt: { gte: monthStart },
+				},
+				select: { eventType: true },
+			}),
+		]);
+
+		const alerts = this.buildReferralAlerts(referredUsers, assignments);
+		const linkVisitsThisMonth = monthAttribution.filter(
+			(l) => l.eventType === ReferralAttributionEventType.SLUG_VALIDATED,
+		).length;
+		const signupsThisMonth = monthAttribution.filter(
+			(l) =>
+				l.eventType === ReferralAttributionEventType.SIGNUP_ATTRIBUTED
+				|| l.eventType === ReferralAttributionEventType.CRM_MANUAL_ADD,
+		).length;
+
+		const crmFlags = getCommunityCrmFlags();
+
 		return {
 			groupName: cm.groupName,
 			totalReferrals,
@@ -426,6 +613,231 @@ export class CommunityManagerService {
 			completeCount,
 			incompleteCount,
 			needsAttention,
+			alerts,
+			funnelThisMonth: {
+				linkVisits: linkVisitsThisMonth,
+				signupsComplete: signupsThisMonth,
+				conversionPct:
+					linkVisitsThisMonth > 0
+						? Math.round((signupsThisMonth / linkVisitsThisMonth) * 100)
+						: null,
+			},
+			features: {
+				v2Enabled: crmFlags.v2Enabled,
+				manualAdd: crmFlags.manualAdd,
+				analytics: crmFlags.analytics,
+				bulkCrm: crmFlags.bulkCrm,
+			},
+		};
+	}
+
+	async getAnalytics(userId: string, days = 30) {
+		const cm = await this.getCommunityManager(userId);
+		const windowDays = Math.min(Math.max(days, 7), 365);
+		const since = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
+
+		const [referredUsers, attributionLogs, assignments, statusAudits] =
+			await Promise.all([
+				this.prisma.user.findMany({
+					where: { referredByManagerId: cm.id },
+					include: {
+						candidateProfile: { include: { educations: true } },
+					},
+					orderBy: { createdAt: 'desc' },
+				}),
+				this.prisma.referralAttributionLog.findMany({
+					where: {
+						communityManagerId: cm.id,
+						createdAt: { gte: since },
+					},
+					orderBy: { createdAt: 'asc' },
+				}),
+				this.prisma.communityReferralAssignment.findMany({
+					where: { communityManagerId: cm.id },
+					include: {
+						assignee: { select: { id: true, fullName: true } },
+					},
+				}),
+				this.prisma.communityCrmAuditLog.findMany({
+					where: {
+						communityManagerId: cm.id,
+						action: 'UPDATE_CRM_STATUS',
+						createdAt: { gte: since },
+					},
+					select: { entityId: true, createdAt: true, meta: true },
+					orderBy: { createdAt: 'asc' },
+				}),
+			]);
+
+		const linkVisits = attributionLogs.filter(
+			(l) => l.eventType === ReferralAttributionEventType.SLUG_VALIDATED,
+		).length;
+		const signupsComplete = attributionLogs.filter(
+			(l) =>
+				l.eventType === ReferralAttributionEventType.SIGNUP_ATTRIBUTED
+				|| l.eventType === ReferralAttributionEventType.CRM_MANUAL_ADD,
+		).length;
+
+		const completionBuckets = { low: 0, medium: 0, high: 0, unknown: 0 };
+		const crmStatusCounts: Record<string, number> = {};
+		const signupsByMonth: Record<string, number> = {};
+
+		for (const user of referredUsers) {
+			const status = String(user.crmStatus || 'NEW');
+			crmStatusCounts[status] = (crmStatusCounts[status] || 0) + 1;
+
+			const monthKey = user.createdAt.toISOString().slice(0, 7);
+			signupsByMonth[monthKey] = (signupsByMonth[monthKey] || 0) + 1;
+
+			if (!user.candidateProfile) {
+				completionBuckets.unknown += 1;
+				continue;
+			}
+			const completion = this.calculateProfileCompletion(user.candidateProfile);
+			if (completion < 40) completionBuckets.low += 1;
+			else if (completion < 80) completionBuckets.medium += 1;
+			else completionBuckets.high += 1;
+		}
+
+		const sourceCounts: Record<string, number> = {};
+		for (const log of attributionLogs) {
+			if (
+				log.eventType !== ReferralAttributionEventType.SIGNUP_ATTRIBUTED
+				&& log.eventType !== ReferralAttributionEventType.CRM_MANUAL_ADD
+			) {
+				continue;
+			}
+			const key = log.source || ReferralAttributionSource.SIGNUP_REF;
+			sourceCounts[key] = (sourceCounts[key] || 0) + 1;
+		}
+
+		const now = Date.now();
+		const assignedIds = new Set(assignments.map((a) => a.referredUserId));
+		const overdueAssignments = assignments.filter(
+			(a) => a.dueAt && a.dueAt.getTime() < now,
+		);
+		const dueSoonAssignments = assignments.filter(
+			(a) =>
+				a.dueAt
+				&& a.dueAt.getTime() >= now
+				&& a.dueAt.getTime() < now + 7 * 24 * 60 * 60 * 1000,
+		);
+
+		const firstContactByUser = new Map<string, Date>();
+		for (const audit of statusAudits) {
+			if (!audit.entityId) continue;
+			const meta = audit.meta as { crmStatus?: string } | null;
+			if (meta?.crmStatus !== 'CONTACTED') continue;
+			if (!firstContactByUser.has(audit.entityId)) {
+				firstContactByUser.set(audit.entityId, audit.createdAt);
+			}
+		}
+
+		const contactLagHours: number[] = [];
+		for (const user of referredUsers) {
+			const contactedAt = firstContactByUser.get(user.id);
+			if (!contactedAt) continue;
+			const lagMs = contactedAt.getTime() - user.createdAt.getTime();
+			if (lagMs >= 0) contactLagHours.push(lagMs / 3600000);
+		}
+		const avgContactLagHours =
+			contactLagHours.length > 0
+				? Math.round(
+						contactLagHours.reduce((a, b) => a + b, 0) / contactLagHours.length,
+					)
+				: null;
+
+		const alerts = this.buildReferralAlerts(referredUsers, assignments);
+
+		const cohortByMonth = Object.entries(signupsByMonth)
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([month, count]) => ({ month, count }));
+
+		return {
+			groupName: cm.groupName,
+			windowDays,
+			generatedAt: new Date().toISOString(),
+			funnel: {
+				linkVisits,
+				signupsComplete,
+				conversionPct:
+					linkVisits > 0 ? Math.round((signupsComplete / linkVisits) * 100) : null,
+			},
+			completionBuckets,
+			crmStatusCounts,
+			assignments: {
+				total: assignments.length,
+				overdue: overdueAssignments.length,
+				dueSoon: dueSoonAssignments.length,
+				unassigned: referredUsers.filter((u) => !assignedIds.has(u.id)).length,
+				overdueItems: overdueAssignments.slice(0, 10).map((a) => ({
+					referredUserId: a.referredUserId,
+					assigneeName: a.assignee.fullName,
+					dueAt: a.dueAt,
+				})),
+			},
+			sourceCounts: Object.entries(sourceCounts).map(([source, count]) => ({
+				source,
+				count,
+			})),
+			cohortByMonth,
+			sla: {
+				avgHoursToContacted: avgContactLagHours,
+				contactedCount: contactLagHours.length,
+			},
+			alerts,
+			totalReferrals: referredUsers.length,
+		};
+	}
+
+	private buildReferralAlerts(
+		referredUsers: Array<{
+			id: string;
+			fullName: string | null;
+			createdAt: Date;
+			crmStatus: CrmReferralStatus | null;
+			candidateProfile: { id: string; educations?: unknown[] } | null;
+		}>,
+		assignments: Array<{ referredUserId: string; dueAt: Date | null }>,
+	) {
+		const now = Date.now();
+		const staleMs = 7 * 24 * 60 * 60 * 1000;
+		const assignedIds = new Set(assignments.map((a) => a.referredUserId));
+		const overdueCount = assignments.filter(
+			(a) => a.dueAt && a.dueAt.getTime() < now,
+		).length;
+
+		const staleNewAll = referredUsers.filter(
+			(u) =>
+				(!u.crmStatus || u.crmStatus === CrmReferralStatus.NEW)
+				&& u.createdAt.getTime() < now - staleMs,
+		);
+		const staleNew = staleNewAll.slice(0, 8).map((u) => ({
+			userId: u.id,
+			fullName: u.fullName,
+			profileId: u.candidateProfile?.id ?? null,
+			daysSinceSignup: Math.floor((now - u.createdAt.getTime()) / 86400000),
+			kind: 'stale_new',
+		}));
+
+		const lowCompletionAll = referredUsers.filter((u) => {
+			if (!u.candidateProfile) return false;
+			return this.calculateProfileCompletion(u.candidateProfile as any) < 40;
+		});
+		const lowCompletion = lowCompletionAll.slice(0, 8).map((u) => ({
+			userId: u.id,
+			fullName: u.fullName,
+			profileId: u.candidateProfile?.id ?? null,
+			completion: this.calculateProfileCompletion(u.candidateProfile as any),
+			kind: 'low_completion',
+		}));
+
+		return {
+			staleNewCount: staleNewAll.length,
+			overdueAssignments: overdueCount,
+			unassigned: referredUsers.filter((u) => !assignedIds.has(u.id)).length,
+			lowCompletionCount: lowCompletionAll.length,
+			items: [...staleNew, ...lowCompletion].slice(0, 12),
 		};
 	}
 
@@ -641,6 +1053,24 @@ export class CommunityManagerService {
 					phone: null,
 				};
 
+		const attributionLineage = await this.referralAttribution.getLineageForUser(candidateUser.id);
+
+		const mappedNotes = notes.map((n) => ({
+			id: n.id,
+			body: n.body,
+			createdAt: n.createdAt,
+			updatedAt: n.updatedAt,
+			manager: n.manager,
+			isMine: n.managerId === cm.id,
+		}));
+
+		const historyTimeline = await this.buildReferralHistoryTimeline(
+			profileId,
+			candidateUser.id,
+			mappedNotes,
+			attributionLineage,
+		);
+
 		return {
 			...profile,
 			candidateUser: maskedCandidateUser,
@@ -678,15 +1108,151 @@ export class CommunityManagerService {
 						respondedAt: editPermission.respondedAt,
 					}
 				: null,
-			notes: notes.map((n) => ({
-				id: n.id,
-				body: n.body,
-				createdAt: n.createdAt,
-				updatedAt: n.updatedAt,
-				manager: n.manager,
-				isMine: n.managerId === cm.id,
-			})),
+			notes: mappedNotes,
 			completion: this.calculateProfileCompletion(profile as any),
+			attributionLineage,
+			historyTimeline,
+		};
+	}
+
+	async createManualReferral(userId: string, dto: CreateManualReferralDto) {
+		const cm = await this.getCommunityManager(userId);
+		const isSelfFlow = !dto.profileFor || dto.profileFor === 'Self';
+		const attributionOpts = {
+			referralAttributionSource: ReferralAttributionSource.CRM_MANUAL,
+			attributionActorUserId: userId,
+		};
+		const communityPatch = dto.community?.trim()
+			? { community: dto.community.trim() }
+			: {};
+
+		if (isSelfFlow) {
+			if (!dto.phone?.trim()) {
+				throw new BadRequestException('Candidate WhatsApp number is required');
+			}
+			if (!dto.name?.trim() && !(dto.firstName?.trim() && dto.lastName?.trim())) {
+				throw new BadRequestException('Candidate name is required');
+			}
+
+			const result = await this.authService.signupSelf(
+				{
+					firstName: dto.firstName,
+					lastName: dto.lastName,
+					name: dto.name,
+					email: dto.email,
+					phone: dto.phone!,
+					phoneCountryCode: dto.phoneCountryCode,
+					gender: dto.gender,
+					dob: dto.dob,
+					password: dto.password,
+					referralSlug: cm.slug,
+					phoneProof: 'community-crm-manual',
+					legalConsentAccepted: true,
+				},
+				{
+					attestedByStaff: true,
+					requireProofs: false,
+					issueSession: false,
+					...attributionOpts,
+				},
+			);
+
+			if (Object.keys(communityPatch).length > 0) {
+				await this.prisma.profile.update({
+					where: { id: result.profileId },
+					data: communityPatch,
+				});
+			}
+
+			const frontendBaseUrl =
+				process.env.FRONTEND_BASE_URL ||
+				process.env.FRONTEND_URL ||
+				'http://localhost:3000';
+			const loginUrl = `${frontendBaseUrl}/login`;
+
+			return {
+				profileId: result.profileId,
+				userId: result.user.id,
+				flow: 'self' as const,
+				fullName: result.user.fullName,
+				phone: dto.phone,
+				loginUrl,
+				whatsappSuggested: dto.sendWhatsAppInvite !== false,
+			};
+		}
+
+		if (!dto.creatorPhone?.trim()) {
+			throw new BadRequestException('Creator WhatsApp number is required');
+		}
+		if (
+			!dto.creatorName?.trim()
+			&& !(dto.creatorFirstName?.trim() && dto.creatorLastName?.trim())
+		) {
+			throw new BadRequestException('Creator name is required');
+		}
+		if (!dto.creatorRelation?.trim()) {
+			throw new BadRequestException('Creator relation is required');
+		}
+		if (dto.profileFor === 'Other' && !dto.profileForOther?.trim()) {
+			throw new BadRequestException('Profile relation details are required for Other');
+		}
+
+		const result = await this.authService.signupCreatorAttested(
+			{
+				creatorFirstName: dto.creatorFirstName,
+				creatorLastName: dto.creatorLastName,
+				creatorName: dto.creatorName,
+				creatorPhone: dto.creatorPhone!,
+				creatorPhoneCountryCode: dto.creatorPhoneCountryCode,
+				creatorEmail: dto.creatorEmail,
+				creatorGender: dto.creatorGender,
+				creatorRelation: dto.creatorRelation,
+				password: dto.password,
+				profileFor: dto.profileFor,
+				profileForOther: dto.profileForOther,
+				firstName: dto.firstName,
+				lastName: dto.lastName,
+				name: dto.name?.trim() || 'Pending Candidate',
+				phone: dto.phone?.trim() || '0000000000',
+				phoneCountryCode: dto.phoneCountryCode,
+				email: dto.email,
+				gender: dto.gender,
+				dob: dto.dob,
+				referralSlug: cm.slug,
+				phoneProof: 'community-crm-manual',
+				legalConsentAccepted: true,
+			},
+			{
+				issueSession: false,
+				sendInviteWhatsApp: dto.sendWhatsAppInvite !== false && Boolean(dto.phone?.trim()),
+				sendInviteEmail: false,
+				...attributionOpts,
+			},
+		);
+
+		if (Object.keys(communityPatch).length > 0) {
+			await this.prisma.profile.update({
+				where: { id: result.profileId },
+				data: communityPatch,
+			});
+		}
+
+		const frontendBaseUrl =
+			process.env.FRONTEND_BASE_URL ||
+			process.env.FRONTEND_URL ||
+			'http://localhost:3000';
+		const inviteUrl = result.inviteToken
+			? `${frontendBaseUrl}/invite?t=${encodeURIComponent(result.inviteToken)}`
+			: null;
+
+		return {
+			profileId: result.profileId,
+			userId: result.user.id,
+			flow: 'creator' as const,
+			fullName: dto.name || dto.firstName,
+			inviteToken: result.inviteToken,
+			inviteUrl,
+			whatsappSent: dto.sendWhatsAppInvite !== false && Boolean(dto.phone),
 		};
 	}
 
@@ -1685,6 +2251,8 @@ export class CommunityManagerService {
 		if (!cm || !cm.isActive) {
 			throw new NotFoundException('Invalid referral link');
 		}
+
+		await this.referralAttribution.logSlugValidated(slug, cm.id);
 
 		return {
 			valid: true,

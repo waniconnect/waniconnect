@@ -1,5 +1,20 @@
 import api from './api';
 
+export async function getCommunityAnalytics(params = {}) {
+  const res = await api.get('/community/analytics', { params });
+  return res.data;
+}
+
+export async function getCommunityCrmFeatures() {
+  const res = await api.get('/community/crm-features');
+  return res.data;
+}
+
+export async function createManualReferral(data) {
+  const res = await api.post('/community/referrals/manual', data);
+  return res.data;
+}
+
 export async function getCommunityDashboard() {
   const res = await api.get('/community/dashboard');
   return res.data;

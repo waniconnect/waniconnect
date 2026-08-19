@@ -238,6 +238,11 @@ export type OtpCode = Prisma.OtpCodeModel
  */
 export type CommunityManager = Prisma.CommunityManagerModel
 /**
+ * Model ReferralAttributionLog
+ * 
+ */
+export type ReferralAttributionLog = Prisma.ReferralAttributionLogModel
+/**
  * Model CommunityOrgMember
  * 
  */

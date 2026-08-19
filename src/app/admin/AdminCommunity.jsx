@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Link2, Network, Plus, Trash2, UserPlus, Users, Download } from 'lucide-react';
+import { Link2, Network, Plus, Trash2, UserPlus, Users, Download, BarChart3, Shield, Activity } from 'lucide-react';
 import {
   listCommunityManagers,
   createCommunityManager,
@@ -11,9 +11,12 @@ import {
   listAllCommunityReferrals,
   exportCommunityReferralsCsv,
   deactivateCommunityManager,
-  getCommunityCrmMetrics,
+  getCommunityOversight,
+  getAdminCommunityCrmFeatures,
   listCommunityManagerTeam,
   addCommunityManagerTeamMember,
+  reassignCommunityReferral,
+  patchAdminUserCrm,
 } from '../../services/adminService';
 import {
   AdminBadge,
@@ -36,6 +39,21 @@ function slugify(value) {
     .replace(/^-+|-+$/g, '');
 }
 
+const CRM_STATUSES = [
+  'NEW',
+  'CONTACTED',
+  'PROFILE_IN_PROGRESS',
+  'READY_TO_MATCH',
+  'ON_HOLD',
+  'CLOSED',
+];
+
+const SOURCE_LABELS = {
+  SIGNUP_REF: 'Referral link',
+  CRM_MANUAL: 'CRM manual',
+  JOIN_LINK: 'Link visit',
+};
+
 export function AdminCommunityScreen() {
   const [managers, setManagers] = useState([]);
   const [networks, setNetworks] = useState([]);
@@ -48,6 +66,8 @@ export function AdminCommunityScreen() {
   const [referralsLoading, setReferralsLoading] = useState(false);
   const [exportingReferrals, setExportingReferrals] = useState(false);
   const [metrics, setMetrics] = useState(null);
+  const [crmFeatures, setCrmFeatures] = useState(null);
+  const [oversightDays, setOversightDays] = useState(30);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [creatingCm, setCreatingCm] = useState(false);
@@ -99,20 +119,28 @@ export function AdminCommunityScreen() {
     setLoading(true);
     setError('');
     try {
-      const [m, n, metricsData] = await Promise.all([
+      const flags = await getAdminCommunityCrmFeatures().catch(() => null);
+      setCrmFeatures(flags);
+      const oversightEnabled = flags?.adminOversight !== false;
+
+      const requests = [
         listCommunityManagers(),
         listCommunityNetworks(),
-        getCommunityCrmMetrics(),
-      ]);
-      setManagers(Array.isArray(m) ? m : []);
-      setNetworks(Array.isArray(n) ? n : []);
-      setMetrics(metricsData || null);
+      ];
+      if (oversightEnabled) {
+        requests.push(getCommunityOversight({ days: oversightDays }));
+      }
+
+      const results = await Promise.all(requests);
+      setManagers(Array.isArray(results[0]) ? results[0] : []);
+      setNetworks(Array.isArray(results[1]) ? results[1] : []);
+      setMetrics(oversightEnabled ? (results[2] || null) : null);
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to load community admin data');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [oversightDays]);
 
   const loadAll = useCallback(async () => {
     await Promise.all([loadShell(), loadReferrals()]);
@@ -255,33 +283,187 @@ export function AdminCommunityScreen() {
     <div>
       <AdminPageHeader
         title="Community CRM"
-        description="Provision community organizations, org staff, partner networks, and inspect referrals."
-        actions={<AdminRefreshButton onClick={loadAll} loading={loading} />}
+        description="Platform oversight, partner health, governance queues, and global referral controls."
+        actions={(
+          <div className="flex items-center gap-2">
+            <AdminSelect
+              label=""
+              value={String(oversightDays)}
+              onChange={(e) => setOversightDays(Number(e.target.value))}
+              className="h-10 w-32"
+            >
+              <option value="7">7 days</option>
+              <option value="30">30 days</option>
+              <option value="90">90 days</option>
+            </AdminSelect>
+            <AdminRefreshButton onClick={loadAll} loading={loading} />
+          </div>
+        )}
       />
       <AdminError message={error} />
 
+      {crmFeatures?.adminOversight === false && (
+        <AdminCard className="mb-6 p-4 text-sm text-muted-foreground">
+          Platform oversight panel is temporarily disabled via COMMUNITY_CRM_ADMIN_OVERSIGHT_ENABLED.
+        </AdminCard>
+      )}
+
       {metrics ? (
+        <>
         <AdminCard className="mb-6 p-5">
-          <h2 className="mb-3 font-semibold">Partner health</h2>
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mb-4 flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            <h2 className="font-semibold">Platform oversight</h2>
+            <AdminBadge>{metrics.windowDays || oversightDays}d window</AdminBadge>
+          </div>
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            <div className="rounded-xl bg-muted/40 p-3">
+              <p className="text-[10px] uppercase text-muted-foreground">Link visits</p>
+              <p className="text-xl font-bold">{metrics.funnel?.linkVisits ?? 0}</p>
+            </div>
+            <div className="rounded-xl bg-muted/40 p-3">
+              <p className="text-[10px] uppercase text-muted-foreground">Signups</p>
+              <p className="text-xl font-bold">{metrics.funnel?.signupsComplete ?? 0}</p>
+            </div>
+            <div className="rounded-xl bg-muted/40 p-3">
+              <p className="text-[10px] uppercase text-muted-foreground">Conversion</p>
+              <p className="text-xl font-bold">
+                {metrics.funnel?.conversionPct != null ? `${metrics.funnel.conversionPct}%` : '—'}
+              </p>
+            </div>
             <div className="rounded-xl bg-muted/40 p-3">
               <p className="text-[10px] uppercase text-muted-foreground">Ready to match</p>
               <p className="text-xl font-bold">{metrics.readyToMatch ?? 0}</p>
             </div>
             <div className="rounded-xl bg-muted/40 p-3">
-              <p className="text-[10px] uppercase text-muted-foreground">Intros connected</p>
-              <p className="text-xl font-bold">{metrics.intros?.CONNECTED ?? 0}</p>
+              <p className="text-[10px] uppercase text-muted-foreground">Pending adopts</p>
+              <p className="text-xl font-bold">{metrics.governance?.pendingAdoptCount ?? 0}</p>
             </div>
             <div className="rounded-xl bg-muted/40 p-3">
-              <p className="text-[10px] uppercase text-muted-foreground">Adopts approved</p>
-              <p className="text-xl font-bold">{metrics.adopts?.APPROVED ?? 0}</p>
-            </div>
-            <div className="rounded-xl bg-muted/40 p-3">
-              <p className="text-[10px] uppercase text-muted-foreground">Intros shared</p>
-              <p className="text-xl font-bold">{metrics.intros?.SHARED ?? 0}</p>
+              <p className="text-[10px] uppercase text-muted-foreground">Pending intros</p>
+              <p className="text-xl font-bold">{metrics.governance?.pendingIntroCount ?? 0}</p>
             </div>
           </div>
+
+          {(metrics.communities || []).length > 0 && (
+            <div className="mb-4 overflow-x-auto">
+              <table className="min-w-full text-left text-xs">
+                <thead className="text-muted-foreground uppercase">
+                  <tr>
+                    <th className="py-2 pr-3">Community</th>
+                    <th className="py-2 pr-3">Total</th>
+                    <th className="py-2 pr-3">This month</th>
+                    <th className="py-2 pr-3">Visits</th>
+                    <th className="py-2 pr-3">Signups</th>
+                    <th className="py-2 pr-3">Conv.</th>
+                    <th className="py-2 pr-3">Stale NEW</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics.communities.map((c) => (
+                    <tr key={c.id} className="border-t border-border">
+                      <td className="py-2 pr-3 font-medium">{c.groupName}</td>
+                      <td className="py-2 pr-3">{c.totalReferrals ?? 0}</td>
+                      <td className="py-2 pr-3">{c.referralsThisMonth ?? 0}</td>
+                      <td className="py-2 pr-3">{c.linkVisits ?? 0}</td>
+                      <td className="py-2 pr-3">{c.signupsInWindow ?? 0}</td>
+                      <td className="py-2 pr-3">
+                        {c.conversionPct != null ? `${c.conversionPct}%` : '—'}
+                      </td>
+                      <td className="py-2 pr-3">
+                        {(c.staleNew ?? 0) > 0 ? (
+                          <AdminBadge tone="amber">{c.staleNew}</AdminBadge>
+                        ) : '0'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {(metrics.sourceCounts || []).length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {metrics.sourceCounts.map((row) => (
+                <span key={row.source} className="rounded-lg bg-muted/50 px-2.5 py-1 text-xs">
+                  {SOURCE_LABELS[row.source] || row.source}: <strong>{row.count}</strong>
+                </span>
+              ))}
+            </div>
+          )}
         </AdminCard>
+
+        {(metrics.governance?.pendingAdopts || []).length > 0 && (
+          <AdminCard className="mb-6 p-5">
+            <div className="mb-3 flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              <h2 className="font-semibold">Governance queue — pending adopt requests</h2>
+            </div>
+            <p className="mb-3 text-xs text-muted-foreground">
+              Network managers requesting visibility into another community&apos;s referral. Read-only for admin; communities resolve among themselves.
+            </p>
+            <ul className="space-y-2 max-h-56 overflow-y-auto text-sm">
+              {metrics.governance.pendingAdopts.map((row) => (
+                <li key={row.id} className="rounded-lg border border-border px-3 py-2">
+                  <p className="font-medium">{row.candidateName || 'Profile'}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {row.requestingManager?.groupName} requested adopt
+                    {row.originManager ? ` · origin: ${row.originManager}` : ''}
+                    {' · '}
+                    {formatAdminDate(row.requestedAt)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </AdminCard>
+        )}
+
+        <div className="mb-6 grid gap-6 lg:grid-cols-2">
+          <AdminCard className="p-5">
+            <div className="mb-3 flex items-center gap-2">
+              <Activity className="h-4 w-4 text-primary" />
+              <h2 className="font-semibold">Attribution activity</h2>
+            </div>
+            <ul className="space-y-1.5 max-h-64 overflow-y-auto text-xs">
+              {(metrics.recentAttribution || []).map((log) => (
+                <li key={log.id} className="border-b border-border/60 pb-1.5">
+                  <span className="font-medium capitalize">
+                    {(log.eventType || '').replace(/_/g, ' ').toLowerCase()}
+                  </span>
+                  {' · '}
+                  {log.communityManager?.groupName || '—'}
+                  {log.user?.fullName ? ` · ${log.user.fullName}` : ''}
+                  <div className="text-muted-foreground">{formatAdminDate(log.createdAt)}</div>
+                </li>
+              ))}
+              {(metrics.recentAttribution || []).length === 0 && (
+                <li className="text-muted-foreground">No attribution events in this window.</li>
+              )}
+            </ul>
+          </AdminCard>
+
+          <AdminCard className="p-5">
+            <div className="mb-3 flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              <h2 className="font-semibold">Community CRM audit trail</h2>
+            </div>
+            <ul className="space-y-1.5 max-h-64 overflow-y-auto text-xs">
+              {(metrics.recentCrmAudits || []).map((log) => (
+                <li key={log.id} className="border-b border-border/60 pb-1.5">
+                  <span className="font-medium">{log.action}</span>
+                  {' · '}
+                  {log.communityManager?.groupName || '—'}
+                  {log.actor?.fullName ? ` · ${log.actor.fullName}` : ''}
+                  <div className="text-muted-foreground">{formatAdminDate(log.createdAt)}</div>
+                </li>
+              ))}
+              {(metrics.recentCrmAudits || []).length === 0 && (
+                <li className="text-muted-foreground">No CRM audit events yet.</li>
+              )}
+            </ul>
+          </AdminCard>
+        </div>
+        </>
       ) : null}
 
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
@@ -536,6 +718,7 @@ export function AdminCommunityScreen() {
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">City</th>
                 <th className="px-4 py-3">Signed up</th>
+                <th className="px-4 py-3">Admin controls</th>
               </tr>
             </thead>
             <tbody>
@@ -543,14 +726,64 @@ export function AdminCommunityScreen() {
                 <tr key={r.userId} className="border-t border-border">
                   <td className="px-4 py-3 font-medium">{r.fullName}</td>
                   <td className="px-4 py-3">{r.originManager?.groupName || '—'}</td>
-                  <td className="px-4 py-3 text-xs">{r.crmStatus || 'NEW'}</td>
+                  <td className="px-4 py-3">
+                    <select
+                      className="h-8 rounded-lg border border-border bg-transparent px-2 text-xs"
+                      value={r.crmStatus || 'NEW'}
+                      onChange={async (e) => {
+                        try {
+                          await patchAdminUserCrm(r.userId, e.target.value);
+                          toast.success('CRM status updated (admin override)');
+                          loadReferrals();
+                        } catch (err) {
+                          toast.error(err?.response?.data?.message || 'Update failed');
+                        }
+                      }}
+                    >
+                      {CRM_STATUSES.map((s) => (
+                        <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
+                      ))}
+                    </select>
+                  </td>
                   <td className="px-4 py-3">{r.currentCity || '—'}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{formatAdminDate(r.createdAt)}</td>
+                  <td className="px-4 py-3">
+                    {crmFeatures?.adminReassign !== false ? (
+                    <select
+                      className="h-8 max-w-[160px] rounded-lg border border-border bg-transparent px-2 text-xs"
+                      value={r.originManager?.id || ''}
+                      onChange={async (e) => {
+                        const nextId = e.target.value;
+                        if (!nextId || nextId === r.originManager?.id) return;
+                        if (!window.confirm(`Reassign ${r.fullName} to selected community?`)) {
+                          e.target.value = r.originManager?.id || '';
+                          return;
+                        }
+                        try {
+                          await reassignCommunityReferral(r.userId, nextId);
+                          toast.success('Referral reassigned');
+                          loadReferrals();
+                          loadShell();
+                        } catch (err) {
+                          toast.error(err?.response?.data?.message || 'Reassign failed');
+                          e.target.value = r.originManager?.id || '';
+                        }
+                      }}
+                    >
+                      <option value="">Reassign…</option>
+                      {managers.filter((m) => m.isActive !== false).map((m) => (
+                        <option key={m.id} value={m.id}>{m.groupName}</option>
+                      ))}
+                    </select>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    )}
+                  </td>
                 </tr>
               ))}
               {!referralsLoading && referrals.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No community referrals yet</td>
+                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No community referrals yet</td>
                 </tr>
               ) : null}
             </tbody>

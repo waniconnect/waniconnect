@@ -695,6 +695,28 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
                   />
                 </div>
                 <DrawerField label="Brought by">{detail.referredByManager?.groupName || '—'}</DrawerField>
+                {detail.referredByManager?.slug ? (
+                  <DrawerField label="Referral slug">/join/{detail.referredByManager.slug}</DrawerField>
+                ) : null}
+                {detail.attributionLineage?.length ? (
+                  <div className="col-span-2">
+                    <p className="text-xs text-[#6B7280] mb-1">Attribution lineage</p>
+                    <ul className="space-y-1.5 text-sm">
+                      {detail.attributionLineage.map((entry) => (
+                        <li key={entry.id} className="rounded-lg border border-[#E5E7EB] dark:border-border px-3 py-2">
+                          <p className="font-medium capitalize">
+                            {(entry.eventType || '').replace(/_/g, ' ').toLowerCase()}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {entry.communityManager?.groupName || '—'}
+                            {entry.referralSlug ? ` · ${entry.referralSlug}` : ''}
+                            {entry.createdAt ? ` · ${new Date(entry.createdAt).toLocaleString('en-IN')}` : ''}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 {detail.contactVerificationDeadline ? (
                   <DrawerField label="Verify by">{formatAdminDate(detail.contactVerificationDeadline)}</DrawerField>
                 ) : null}

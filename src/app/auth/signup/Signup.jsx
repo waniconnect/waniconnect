@@ -279,6 +279,10 @@ export function SignupScreen() {
     }
 
     let cancelled = false;
+    trackSignupEvent('referral_slug_detected', {
+      referralSlug,
+      channel: 'signup_ref_param',
+    });
     setReferralContext((prev) => ({
       ...prev,
       slug: referralSlug,
@@ -296,9 +300,17 @@ export function SignupScreen() {
           groupName: data?.groupName || '',
           managerName: data?.managerName || '',
         });
+        trackSignupEvent('referral_slug_validated', {
+          referralSlug,
+          referralValid: true,
+        });
       })
       .catch(() => {
         if (cancelled) return;
+        trackSignupEvent('referral_slug_validated', {
+          referralSlug,
+          referralValid: false,
+        });
         setReferralContext({
           slug: '',
           loading: false,
@@ -1038,7 +1050,16 @@ export function SignupScreen() {
     trackSignupEvent('signup_account_created', {
       signupType: f.profileFor === 'Self' ? 'self' : 'creator',
       profileFor: f.profileFor || undefined,
+      ...(referralContext.slug
+        ? { referralSlug: referralContext.slug }
+        : {}),
     });
+    if (referralContext.slug) {
+      trackSignupEvent('signup_completed_with_referral', {
+        referralSlug: referralContext.slug,
+        signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+      });
+    }
     return result.profileId;
   };
 

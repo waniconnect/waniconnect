@@ -840,6 +840,40 @@ export type EnumOtpPurposeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOtpPurposeFilter<$PrismaModel>
 }
 
+export type EnumReferralAttributionEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionEventType | Prisma.EnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferralAttributionEventTypeFilter<$PrismaModel> | $Enums.ReferralAttributionEventType
+}
+
+export type EnumReferralAttributionSourceNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionSource | Prisma.EnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReferralAttributionSourceNullableFilter<$PrismaModel> | $Enums.ReferralAttributionSource | null
+}
+
+export type EnumReferralAttributionEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionEventType | Prisma.EnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferralAttributionEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.ReferralAttributionEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReferralAttributionEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReferralAttributionEventTypeFilter<$PrismaModel>
+}
+
+export type EnumReferralAttributionSourceNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionSource | Prisma.EnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReferralAttributionSourceNullableWithAggregatesFilter<$PrismaModel> | $Enums.ReferralAttributionSource | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReferralAttributionSourceNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReferralAttributionSourceNullableFilter<$PrismaModel>
+}
+
 export type EnumCommunityOrgRoleFilter<$PrismaModel = never> = {
   equals?: $Enums.CommunityOrgRole | Prisma.EnumCommunityOrgRoleFieldRefInput<$PrismaModel>
   in?: $Enums.CommunityOrgRole[] | Prisma.ListEnumCommunityOrgRoleFieldRefInput<$PrismaModel>
@@ -1758,6 +1792,40 @@ export type NestedEnumOtpPurposeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumOtpPurposeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumOtpPurposeFilter<$PrismaModel>
+}
+
+export type NestedEnumReferralAttributionEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionEventType | Prisma.EnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferralAttributionEventTypeFilter<$PrismaModel> | $Enums.ReferralAttributionEventType
+}
+
+export type NestedEnumReferralAttributionSourceNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionSource | Prisma.EnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReferralAttributionSourceNullableFilter<$PrismaModel> | $Enums.ReferralAttributionSource | null
+}
+
+export type NestedEnumReferralAttributionEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionEventType | Prisma.EnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferralAttributionEventType[] | Prisma.ListEnumReferralAttributionEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferralAttributionEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.ReferralAttributionEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReferralAttributionEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReferralAttributionEventTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumReferralAttributionSourceNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferralAttributionSource | Prisma.EnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ReferralAttributionSource[] | Prisma.ListEnumReferralAttributionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumReferralAttributionSourceNullableWithAggregatesFilter<$PrismaModel> | $Enums.ReferralAttributionSource | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReferralAttributionSourceNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReferralAttributionSourceNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumCommunityOrgRoleFilter<$PrismaModel = never> = {

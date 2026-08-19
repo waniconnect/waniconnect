@@ -459,6 +459,7 @@ export type UserWhereInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberListRelationFilter
   communityAssignments?: Prisma.CommunityReferralAssignmentListRelationFilter
   communityAuditLogs?: Prisma.CommunityCrmAuditLogListRelationFilter
+  referralAttributionLogs?: Prisma.ReferralAttributionLogListRelationFilter
   searchFilterPresets?: Prisma.SearchFilterPresetListRelationFilter
   authSessions?: Prisma.AuthSessionListRelationFilter
 }
@@ -530,6 +531,7 @@ export type UserOrderByWithRelationInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberOrderByRelationAggregateInput
   communityAssignments?: Prisma.CommunityReferralAssignmentOrderByRelationAggregateInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogOrderByRelationAggregateInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogOrderByRelationAggregateInput
   searchFilterPresets?: Prisma.SearchFilterPresetOrderByRelationAggregateInput
   authSessions?: Prisma.AuthSessionOrderByRelationAggregateInput
 }
@@ -604,6 +606,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   communityOrgMemberships?: Prisma.CommunityOrgMemberListRelationFilter
   communityAssignments?: Prisma.CommunityReferralAssignmentListRelationFilter
   communityAuditLogs?: Prisma.CommunityCrmAuditLogListRelationFilter
+  referralAttributionLogs?: Prisma.ReferralAttributionLogListRelationFilter
   searchFilterPresets?: Prisma.SearchFilterPresetListRelationFilter
   authSessions?: Prisma.AuthSessionListRelationFilter
 }, "id" | "email" | "phone">
@@ -750,6 +753,7 @@ export type UserCreateInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -820,6 +824,7 @@ export type UserUncheckedCreateInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -890,6 +895,7 @@ export type UserUpdateInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -960,6 +966,7 @@ export type UserUncheckedUpdateInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1751,6 +1758,22 @@ export type UserUncheckedUpdateManyWithoutReferredByManagerNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
+export type UserCreateNestedOneWithoutReferralAttributionLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferralAttributionLogsInput, Prisma.UserUncheckedCreateWithoutReferralAttributionLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferralAttributionLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutReferralAttributionLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReferralAttributionLogsInput, Prisma.UserUncheckedCreateWithoutReferralAttributionLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReferralAttributionLogsInput
+  upsert?: Prisma.UserUpsertWithoutReferralAttributionLogsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReferralAttributionLogsInput, Prisma.UserUpdateWithoutReferralAttributionLogsInput>, Prisma.UserUncheckedUpdateWithoutReferralAttributionLogsInput>
+}
+
 export type UserCreateNestedOneWithoutCommunityOrgMembershipsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCommunityOrgMembershipsInput, Prisma.UserUncheckedCreateWithoutCommunityOrgMembershipsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommunityOrgMembershipsInput
@@ -1859,6 +1882,7 @@ export type UserCreateWithoutAuthSessionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
 }
 
@@ -1928,6 +1952,7 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2013,6 +2038,7 @@ export type UserUpdateWithoutAuthSessionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
 }
 
@@ -2082,6 +2108,7 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2151,6 +2178,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
 
@@ -2220,6 +2248,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2305,6 +2334,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
 
@@ -2374,6 +2404,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2442,6 +2473,7 @@ export type UserCreateWithoutSettingsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -2511,6 +2543,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2596,6 +2629,7 @@ export type UserUpdateWithoutSettingsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -2665,6 +2699,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2734,6 +2769,7 @@ export type UserCreateWithoutAccountClosureEventsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -2803,6 +2839,7 @@ export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2888,6 +2925,7 @@ export type UserUpdateWithoutAccountClosureEventsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -2957,6 +2995,7 @@ export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3026,6 +3065,7 @@ export type UserCreateWithoutConsentRecordsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -3095,6 +3135,7 @@ export type UserUncheckedCreateWithoutConsentRecordsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -3180,6 +3221,7 @@ export type UserUpdateWithoutConsentRecordsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -3249,6 +3291,7 @@ export type UserUncheckedUpdateWithoutConsentRecordsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3318,6 +3361,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -3387,6 +3431,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -3461,6 +3506,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -3530,6 +3576,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -3615,6 +3662,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -3684,6 +3732,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3764,6 +3813,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -3833,6 +3883,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3902,6 +3953,7 @@ export type UserCreateWithoutUsernameHandleInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -3971,6 +4023,7 @@ export type UserUncheckedCreateWithoutUsernameHandleInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -4056,6 +4109,7 @@ export type UserUpdateWithoutUsernameHandleInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -4125,6 +4179,7 @@ export type UserUncheckedUpdateWithoutUsernameHandleInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -4194,6 +4249,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -4263,6 +4319,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -4348,6 +4405,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -4417,6 +4475,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -4486,6 +4545,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -4555,6 +4615,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -4629,6 +4690,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -4698,6 +4760,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -4783,6 +4846,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -4852,6 +4916,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -4932,6 +4997,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -5001,6 +5067,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5070,6 +5137,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -5139,6 +5207,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -5224,6 +5293,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -5293,6 +5363,7 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5362,6 +5433,7 @@ export type UserCreateWithoutSentInvitesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -5431,6 +5503,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -5516,6 +5589,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -5585,6 +5659,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5654,6 +5729,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -5723,6 +5799,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -5808,6 +5885,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -5877,6 +5955,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5946,6 +6025,7 @@ export type UserCreateWithoutNotificationsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -6015,6 +6095,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6100,6 +6181,7 @@ export type UserUpdateWithoutNotificationsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -6169,6 +6251,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -6238,6 +6321,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -6307,6 +6391,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6392,6 +6477,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -6461,6 +6547,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -6530,6 +6617,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -6599,6 +6687,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6673,6 +6762,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -6742,6 +6832,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6827,6 +6918,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -6896,6 +6988,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -6976,6 +7069,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -7045,6 +7139,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -7114,6 +7209,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -7183,6 +7279,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -7268,6 +7365,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -7337,6 +7435,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -7406,6 +7505,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -7475,6 +7575,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -7560,6 +7661,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -7629,6 +7731,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -7698,6 +7801,7 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -7767,6 +7871,7 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -7852,6 +7957,7 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -7921,6 +8027,7 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -7990,6 +8097,7 @@ export type UserCreateWithoutChatMessageStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -8059,6 +8167,7 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -8144,6 +8253,7 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -8213,6 +8323,7 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -8282,6 +8393,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -8351,6 +8463,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -8436,6 +8549,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -8505,6 +8619,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -8574,6 +8689,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -8643,6 +8759,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -8728,6 +8845,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -8797,6 +8915,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -8866,6 +8985,7 @@ export type UserCreateWithoutProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -8935,6 +9055,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -9009,6 +9130,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -9078,6 +9200,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -9163,6 +9286,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -9232,6 +9356,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -9312,6 +9437,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -9381,6 +9507,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -9450,6 +9577,7 @@ export type UserCreateWithoutBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -9519,6 +9647,7 @@ export type UserUncheckedCreateWithoutBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -9593,6 +9722,7 @@ export type UserCreateWithoutAssignedBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -9662,6 +9792,7 @@ export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -9747,6 +9878,7 @@ export type UserUpdateWithoutBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -9816,6 +9948,7 @@ export type UserUncheckedUpdateWithoutBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -9896,6 +10029,7 @@ export type UserUpdateWithoutAssignedBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -9965,6 +10099,7 @@ export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -10034,6 +10169,7 @@ export type UserCreateWithoutProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -10103,6 +10239,7 @@ export type UserUncheckedCreateWithoutProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -10177,6 +10314,7 @@ export type UserCreateWithoutAssignedProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -10246,6 +10384,7 @@ export type UserUncheckedCreateWithoutAssignedProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -10331,6 +10470,7 @@ export type UserUpdateWithoutProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -10400,6 +10540,7 @@ export type UserUncheckedUpdateWithoutProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -10480,6 +10621,7 @@ export type UserUpdateWithoutAssignedProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -10549,6 +10691,7 @@ export type UserUncheckedUpdateWithoutAssignedProductFeedbacksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -10618,6 +10761,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -10687,6 +10831,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -10772,6 +10917,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -10841,6 +10987,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -10910,6 +11057,7 @@ export type UserCreateWithoutOtpCodesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -10979,6 +11127,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -11064,6 +11213,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -11133,6 +11283,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -11202,6 +11353,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -11271,6 +11423,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -11345,6 +11498,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -11414,6 +11568,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -11504,6 +11659,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -11573,6 +11729,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -11628,6 +11785,302 @@ export type UserScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableFilter<"User"> | string | null
   crmStatus?: Prisma.EnumCrmReferralStatusFilter<"User"> | $Enums.CrmReferralStatus
+}
+
+export type UserCreateWithoutReferralAttributionLogsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  adminNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReferralAttributionLogsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  adminNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReferralAttributionLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReferralAttributionLogsInput, Prisma.UserUncheckedCreateWithoutReferralAttributionLogsInput>
+}
+
+export type UserUpsertWithoutReferralAttributionLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReferralAttributionLogsInput, Prisma.UserUncheckedUpdateWithoutReferralAttributionLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReferralAttributionLogsInput, Prisma.UserUncheckedCreateWithoutReferralAttributionLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReferralAttributionLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReferralAttributionLogsInput, Prisma.UserUncheckedUpdateWithoutReferralAttributionLogsInput>
+}
+
+export type UserUpdateWithoutReferralAttributionLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReferralAttributionLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommunityOrgMembershipsInput = {
@@ -11695,6 +12148,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -11764,6 +12218,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -11849,6 +12304,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -11918,6 +12374,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -11987,6 +12444,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -12056,6 +12514,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -12141,6 +12600,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -12210,6 +12670,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -12279,6 +12740,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
 }
@@ -12348,6 +12810,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
   authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
 }
@@ -12433,6 +12896,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -12502,6 +12966,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -12604,6 +13069,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
 }
@@ -12673,6 +13139,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
   communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
   communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
   searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
   authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -12746,6 +13213,7 @@ export type UserCountOutputType = {
   communityOrgMemberships: number
   communityAssignments: number
   communityAuditLogs: number
+  referralAttributionLogs: number
   searchFilterPresets: number
   authSessions: number
 }
@@ -12781,6 +13249,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   communityOrgMemberships?: boolean | UserCountOutputTypeCountCommunityOrgMembershipsArgs
   communityAssignments?: boolean | UserCountOutputTypeCountCommunityAssignmentsArgs
   communityAuditLogs?: boolean | UserCountOutputTypeCountCommunityAuditLogsArgs
+  referralAttributionLogs?: boolean | UserCountOutputTypeCountReferralAttributionLogsArgs
   searchFilterPresets?: boolean | UserCountOutputTypeCountSearchFilterPresetsArgs
   authSessions?: boolean | UserCountOutputTypeCountAuthSessionsArgs
 }
@@ -13008,6 +13477,13 @@ export type UserCountOutputTypeCountCommunityAuditLogsArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountReferralAttributionLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReferralAttributionLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountSearchFilterPresetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SearchFilterPresetWhereInput
 }
@@ -13087,6 +13563,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   communityOrgMemberships?: boolean | Prisma.User$communityOrgMembershipsArgs<ExtArgs>
   communityAssignments?: boolean | Prisma.User$communityAssignmentsArgs<ExtArgs>
   communityAuditLogs?: boolean | Prisma.User$communityAuditLogsArgs<ExtArgs>
+  referralAttributionLogs?: boolean | Prisma.User$referralAttributionLogsArgs<ExtArgs>
   searchFilterPresets?: boolean | Prisma.User$searchFilterPresetsArgs<ExtArgs>
   authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -13233,6 +13710,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   communityOrgMemberships?: boolean | Prisma.User$communityOrgMembershipsArgs<ExtArgs>
   communityAssignments?: boolean | Prisma.User$communityAssignmentsArgs<ExtArgs>
   communityAuditLogs?: boolean | Prisma.User$communityAuditLogsArgs<ExtArgs>
+  referralAttributionLogs?: boolean | Prisma.User$referralAttributionLogsArgs<ExtArgs>
   searchFilterPresets?: boolean | Prisma.User$searchFilterPresetsArgs<ExtArgs>
   authSessions?: boolean | Prisma.User$authSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -13282,6 +13760,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     communityOrgMemberships: Prisma.$CommunityOrgMemberPayload<ExtArgs>[]
     communityAssignments: Prisma.$CommunityReferralAssignmentPayload<ExtArgs>[]
     communityAuditLogs: Prisma.$CommunityCrmAuditLogPayload<ExtArgs>[]
+    referralAttributionLogs: Prisma.$ReferralAttributionLogPayload<ExtArgs>[]
     searchFilterPresets: Prisma.$SearchFilterPresetPayload<ExtArgs>[]
     authSessions: Prisma.$AuthSessionPayload<ExtArgs>[]
   }
@@ -13776,6 +14255,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   communityOrgMemberships<T extends Prisma.User$communityOrgMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$communityOrgMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityOrgMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   communityAssignments<T extends Prisma.User$communityAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$communityAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityReferralAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   communityAuditLogs<T extends Prisma.User$communityAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$communityAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityCrmAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  referralAttributionLogs<T extends Prisma.User$referralAttributionLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$referralAttributionLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReferralAttributionLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   searchFilterPresets<T extends Prisma.User$searchFilterPresetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$searchFilterPresetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SearchFilterPresetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authSessions<T extends Prisma.User$authSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -15051,6 +15531,30 @@ export type User$communityAuditLogsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.CommunityCrmAuditLogScalarFieldEnum | Prisma.CommunityCrmAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.referralAttributionLogs
+ */
+export type User$referralAttributionLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReferralAttributionLog
+   */
+  select?: Prisma.ReferralAttributionLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReferralAttributionLog
+   */
+  omit?: Prisma.ReferralAttributionLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReferralAttributionLogInclude<ExtArgs> | null
+  where?: Prisma.ReferralAttributionLogWhereInput
+  orderBy?: Prisma.ReferralAttributionLogOrderByWithRelationInput | Prisma.ReferralAttributionLogOrderByWithRelationInput[]
+  cursor?: Prisma.ReferralAttributionLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReferralAttributionLogScalarFieldEnum | Prisma.ReferralAttributionLogScalarFieldEnum[]
 }
 
 /**

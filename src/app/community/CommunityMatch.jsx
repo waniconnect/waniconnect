@@ -11,14 +11,16 @@ import {
   createIntro,
 } from '../../services/communityService';
 import { formatMoney } from '../../config/constants';
-
-const BRAND = '#6B1428';
+import { CommunityMatchGridSkeleton } from './CommunitySkeletons';
+import { CommunityEmptyState } from './CommunityEmptyState';
+import { CommunityMobileStickyBar } from './CommunityMobileStickyBar';
+import { useCommunityLayout } from './communityLayoutContext';
 
 function FieldRow({ label, a, b }) {
   const same = a != null && b != null && String(a) === String(b);
   return (
-    <div className="grid grid-cols-3 gap-2 py-2 border-b border-[#F1F5F9] dark:border-elevated text-sm">
-      <p className="text-xs text-[#94A3B8] self-center">{label}</p>
+    <div className="grid grid-cols-3 gap-2 py-2 border-b border-border text-sm">
+      <p className="text-xs text-muted-foreground self-center">{label}</p>
       <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{a ?? '—'}</p>
       <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{b ?? '—'}</p>
     </div>
@@ -26,8 +28,10 @@ function FieldRow({ label, a, b }) {
 }
 
 export function CommunityMatchScreen() {
+  const { online } = useCommunityLayout();
   const [ready, setReady] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState([]);
   const [compare, setCompare] = useState(null);
   const [comparing, setComparing] = useState(false);
@@ -37,12 +41,17 @@ export function CommunityMatchScreen() {
   const [genderFilter, setGenderFilter] = useState('all');
 
   useEffect(() => {
+    setLoading(true);
+    setLoadError(false);
     listReadyToMatch({ limit: 60 })
       .then((data) => {
         setReady(data.items || []);
         setOrgRole(data.orgRole || 'STAFF');
       })
-      .catch(() => toast.error('Failed to load ready profiles'))
+      .catch(() => {
+        setLoadError(true);
+        toast.error('Failed to load ready profiles');
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -100,7 +109,7 @@ export function CommunityMatchScreen() {
   };
 
   return (
-    <div className="w-full space-y-4 text-[#1A1A1A] dark:text-foreground">
+    <div className="w-full space-y-4 text-foreground">
         <div className="flex flex-wrap gap-2 items-center">
           {['all', 'Male', 'Female'].map((g) => (
             <button
@@ -108,19 +117,18 @@ export function CommunityMatchScreen() {
               type="button"
               onClick={() => setGenderFilter(g)}
               className={`h-8 px-3 rounded-lg text-xs font-semibold ${
-                genderFilter === g ? 'bg-[#6B1428] text-white' : 'border border-[#E8DFD4] dark:border-border'
+                genderFilter === g ? 'bg-primary text-primary-foreground' : 'border border-border'
               }`}
             >
               {g === 'all' ? 'All' : g}
             </button>
           ))}
-          <span className="text-xs text-[#94A3B8] ml-auto">{selected.length}/2 selected</span>
+          <span className="text-xs text-muted-foreground ml-auto">{selected.length}/2 selected</span>
           <button
             type="button"
             disabled={selected.length !== 2 || comparing}
             onClick={runCompare}
-            className="h-9 px-4 rounded-xl text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
-            style={{ background: BRAND }}
+            className="hidden lg:inline-flex h-9 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold items-center gap-1.5 disabled:opacity-50"
           >
             {comparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompare className="w-4 h-4" />}
             Compare
@@ -128,7 +136,28 @@ export function CommunityMatchScreen() {
         </div>
 
         {loading ? (
-          <div className="py-16 text-center text-[#94A3B8]">Loading ready profiles…</div>
+          <CommunityMatchGridSkeleton count={6} />
+        ) : loadError ? (
+          <CommunityEmptyState
+            title="Could not load profiles"
+            description={online ? 'Tap retry to reload ready-to-match referrals.' : 'You appear to be offline.'}
+            actionLabel="Retry"
+            onAction={() => {
+              setLoading(true);
+              setLoadError(false);
+              listReadyToMatch({ limit: 60 })
+                .then((data) => {
+                  setReady(data.items || []);
+                  setOrgRole(data.orgRole || 'STAFF');
+                })
+                .catch(() => {
+                  setLoadError(true);
+                  toast.error('Failed to load ready profiles');
+                })
+                .finally(() => setLoading(false));
+            }}
+            offline={!online}
+          />
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filtered.map((p) => {
@@ -138,34 +167,34 @@ export function CommunityMatchScreen() {
                   key={p.profileId}
                   type="button"
                   onClick={() => toggleSelect(p.profileId)}
-                  className={`text-left rounded-2xl border p-4 transition-colors ${
+                  className={`text-left rounded-2xl border p-4 min-h-[112px] transition-colors ${
                     active
-                      ? 'border-[#6B1428] bg-[#6B142812] dark:bg-[#E8D5A320]'
-                      : 'border-[#E8DFD4] dark:border-elevated bg-card'
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border bg-card'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold">{p.fullName}</p>
-                      <p className="text-xs text-[#94A3B8] mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {p.age ? `${p.age} yrs` : '—'} · {p.gender || '—'} · {p.currentCity || '—'}
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold text-[#6B1428] dark:text-[#E8D5A3]">
+                    <span className="text-[10px] font-bold text-primary">
                       {Math.round(p.completion || 0)}%
                     </span>
                   </div>
-                  <p className="text-[11px] mt-2 text-[#64748B]">
+                  <p className="text-[11px] mt-2 text-muted-foreground">
                     {p.originManager?.groupName || '—'} · {p.crmStatus || '—'}
                   </p>
-                  <p className="text-[11px] text-[#94A3B8] mt-1 truncate">
+                  <p className="text-[11px] text-muted-foreground mt-1 truncate">
                     {p.occupation || '—'} · {p.community || '—'}
                   </p>
                 </button>
               );
             })}
             {filtered.length === 0 && (
-              <p className="col-span-full text-center text-[#94A3B8] py-10">
+              <p className="col-span-full text-center text-muted-foreground py-10">
                 No ready-to-match profiles yet. Mark referrals READY_TO_MATCH or raise completion ≥80%.
               </p>
             )}
@@ -173,12 +202,12 @@ export function CommunityMatchScreen() {
         )}
 
         {compare && (
-          <section className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-5 shadow-sm">
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
+              <Sparkles className="w-4 h-4 text-primary" />
               <h2 className="font-semibold">Side-by-side compare</h2>
             </div>
-            <div className="grid grid-cols-3 gap-2 text-xs font-bold uppercase tracking-wide text-[#94A3B8] mb-1">
+            <div className="grid grid-cols-3 gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1">
               <span>Field</span>
               <span>{compare.a.fullName}</span>
               <span>{compare.b.fullName}</span>
@@ -212,20 +241,34 @@ export function CommunityMatchScreen() {
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 placeholder="Optional note for candidates"
-                className="w-full rounded-xl border border-[#E8DFD4] dark:border-border bg-transparent px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-border bg-transparent px-3 py-2 text-sm"
               />
               <button
                 type="button"
                 disabled={creating || orgRole !== 'ADMIN'}
                 onClick={suggestIntro}
-                className="h-10 px-4 rounded-xl text-white text-sm font-semibold disabled:opacity-50"
-                style={{ background: BRAND }}
+                className="h-10 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
               >
                 {creating ? 'Proposing…' : orgRole === 'ADMIN' ? 'Suggest intro' : 'Admin only: suggest intro'}
               </button>
             </div>
           </section>
         )}
+
+      <CommunityMobileStickyBar>
+        <span className="text-xs font-medium text-muted-foreground px-2 shrink-0">
+          {selected.length}/2
+        </span>
+        <button
+          type="button"
+          disabled={selected.length !== 2 || comparing}
+          onClick={runCompare}
+          className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+        >
+          {comparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompare className="w-4 h-4" />}
+          Compare selected
+        </button>
+      </CommunityMobileStickyBar>
     </div>
   );
 }

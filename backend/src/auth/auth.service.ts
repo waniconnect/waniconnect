@@ -18,6 +18,7 @@ import { randomBytes, randomInt, createHash } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
+import { ReferralAttributionService } from '../referral/referral-attribution.service';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
 import { resolvePersonNameParts } from '../common/person-name.util';
@@ -151,6 +152,7 @@ export class AuthService {
 		private readonly emailService: EmailService,
 		private readonly whatsAppService: WhatsAppService,
 		private readonly authSessions: AuthSessionService,
+		private readonly referralAttribution: ReferralAttributionService,
 	) {}
 
 	async signupSelf(dto: SignupSelfDto, options: {
@@ -158,6 +160,8 @@ export class AuthService {
 		attestedByStaff?: boolean;
 		issueSession?: boolean;
 		meta?: SessionRequestMeta;
+		referralAttributionSource?: import('../prisma/client').ReferralAttributionSource;
+		attributionActorUserId?: string;
 	} = {}) {
 		const attestedByStaff = options.attestedByStaff === true;
 		const requireProofs = attestedByStaff ? false : options.requireProofs !== false;
@@ -233,6 +237,20 @@ export class AuthService {
 
 			await this.recordSignupConsents(tx, user.id, attestedByStaff ? 'staff-bulk' : 'signup');
 
+			if (referredByManagerId && dto.referralSlug) {
+				await this.referralAttribution.recordSignupAttribution(
+					{
+						userId: user.id,
+						communityManagerId: referredByManagerId,
+						referralSlug: dto.referralSlug,
+						signupType: 'self',
+						source: options.referralAttributionSource,
+						actorUserId: options.attributionActorUserId,
+					},
+					tx,
+				);
+			}
+
 			return { user, profile };
 		});
 
@@ -246,6 +264,37 @@ export class AuthService {
 			...(options.issueSession === false
 				? {}
 				: await this.issueTokens(result.user, options.meta)),
+		};
+	}
+
+	async signupCreatorAttested(
+		dto: SignupCreatorDto,
+		options: {
+			issueSession?: boolean;
+			sendInviteWhatsApp?: boolean;
+			sendInviteEmail?: boolean;
+			referralAttributionSource?: import('../prisma/client').ReferralAttributionSource;
+			attributionActorUserId?: string;
+		} = {},
+	) {
+		const result = await this.createCreatorSignupWithInvite(dto, {
+			attestedByStaff: true,
+			enforceCandidateVerification: false,
+			requireProofs: false,
+			sendInviteWhatsApp: options.sendInviteWhatsApp,
+			sendInviteEmail: options.sendInviteEmail ?? false,
+			referralAttributionSource: options.referralAttributionSource,
+			attributionActorUserId: options.attributionActorUserId,
+		});
+
+		return {
+			user: this.safeUser(result.creator),
+			profileId: result.profile.id,
+			candidateUserId: result.profile.candidateUserId,
+			inviteToken: result.invite.token,
+			...(options.issueSession === false
+				? {}
+				: await this.issueTokens(result.creator)),
 		};
 	}
 
@@ -1182,6 +1231,8 @@ export class AuthService {
 			requireProofs?: boolean;
 			sendInviteEmail?: boolean;
 			sendInviteWhatsApp?: boolean;
+			referralAttributionSource?: import('../prisma/client').ReferralAttributionSource;
+			attributionActorUserId?: string;
 		} = {},
 	) {
 		const attestedByStaff = options.attestedByStaff === true;
@@ -1342,10 +1393,24 @@ export class AuthService {
 
 			await this.recordSignupConsents(tx, creator.id, attestedByStaff ? 'staff-bulk' : 'signup');
 
+			if (referredByManagerId && dto.referralSlug) {
+				await this.referralAttribution.recordSignupAttribution(
+					{
+						userId: creator.id,
+						communityManagerId: referredByManagerId,
+						referralSlug: dto.referralSlug,
+						signupType: 'creator',
+						source: options.referralAttributionSource,
+						actorUserId: options.attributionActorUserId,
+					},
+					tx,
+				);
+			}
+
 			return { creator, profile, invite };
 		});
 
-		if (!attestedByStaff && options.sendInviteWhatsApp === true && result.invite.invitePhone) {
+		if (options.sendInviteWhatsApp === true && result.invite.invitePhone) {
 			try {
 				const inviteSlug = this.buildInviteSlug(
 					result.profile.candidateFullName,

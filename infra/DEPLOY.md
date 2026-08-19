@@ -158,6 +158,34 @@ docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --bui
 docker compose -f docker-compose.staging.yml --env-file .env.staging stop
 ```
 
+## 6b. Community CRM v2 deploy verify
+
+After applying Phase 3–4 migrations (`referral_attribution_logs`, manual referral enums):
+
+```bash
+cd /opt/waniconnect/infra
+# Snapshot counts (optional guard — script fails if counts drop)
+export STG_USERS_BEFORE=$(docker exec waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -tAc "SELECT count(*) FROM users" | tr -d '[:space:]')
+export PROD_USERS_BEFORE=$(docker exec waniconnect-prod-postgres-1 psql -U wani -d wani_connect -tAc "SELECT count(*) FROM users" | tr -d '[:space:]')
+export STG_PROFILES_BEFORE=$(docker exec waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -tAc "SELECT count(*) FROM profiles" | tr -d '[:space:]')
+export PROD_PROFILES_BEFORE=$(docker exec waniconnect-prod-postgres-1 psql -U wani -d wani_connect -tAc "SELECT count(*) FROM profiles" | tr -d '[:space:]')
+
+bash _verify-community-crm-deploy.sh both
+```
+
+**Kill switches** (backend `.env` — restart backend only, no web rebuild):
+
+| Env | Effect |
+|-----|--------|
+| `COMMUNITY_CRM_V2_ENABLED=false` | Disables all v2 sub-features |
+| `COMMUNITY_CRM_MANUAL_ADD_ENABLED=false` | Blocks manual CRM add |
+| `COMMUNITY_CRM_ANALYTICS_ENABLED=false` | Hides analytics + blocks API |
+| `COMMUNITY_CRM_BULK_CRM_ENABLED=false` | Disables pipeline bulk CRM |
+| `COMMUNITY_CRM_ADMIN_OVERSIGHT_ENABLED=false` | Hides admin oversight panel |
+| `COMMUNITY_CRM_ADMIN_REASSIGN_ENABLED=false` | Blocks admin referral reassign |
+
+Flags default **ON**. CM UI reads `GET /api/community/crm-features`; admin reads `GET /api/admin/community-crm-features`.
+
 ## 7. Release habit (tags)
 
 - Build/test on staging → tag `vX.Y.Z-rc.N`  

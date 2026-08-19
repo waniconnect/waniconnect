@@ -145,6 +145,20 @@ enum CommunityAuditAction {
   EXPORT_CSV
   ADD_TEAM_MEMBER
   REMOVE_TEAM_MEMBER
+  REFERRAL_ATTRIBUTED
+  REFERRAL_MANUAL_ADD
+}
+
+enum ReferralAttributionSource {
+  SIGNUP_REF
+  JOIN_LINK
+  CRM_MANUAL
+}
+
+enum ReferralAttributionEventType {
+  SLUG_VALIDATED
+  SIGNUP_ATTRIBUTED
+  CRM_MANUAL_ADD
 }
 
 /// Manager CRM pipeline for referred candidates (shared attribution; status may be updated by home manager)
@@ -365,6 +379,7 @@ model User {
   communityOrgMemberships CommunityOrgMember[]
   communityAssignments    CommunityReferralAssignment[] @relation("AssignmentAssignee")
   communityAuditLogs      CommunityCrmAuditLog[] @relation("CommunityAuditActor")
+  referralAttributionLogs ReferralAttributionLog[]
   searchFilterPresets SearchFilterPreset[]
   authSessions        AuthSession[]
 
@@ -1525,9 +1540,29 @@ model CommunityManager {
   introsRequested     CommunityIntro[]
   referralAssignments CommunityReferralAssignment[]
   auditLogs           CommunityCrmAuditLog[]
+  referralAttributionLogs ReferralAttributionLog[]
 
   @@index([slug])
   @@map("community_managers")
+}
+
+model ReferralAttributionLog {
+  id                 String                       @id @default(cuid())
+  eventType          ReferralAttributionEventType
+  referralSlug       String?
+  communityManagerId String?
+  communityManager   CommunityManager?            @relation(fields: [communityManagerId], references: [id], onDelete: SetNull)
+  userId             String?
+  user               User?                        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  source             ReferralAttributionSource?
+  metadataJson       Json?
+  createdAt          DateTime                     @default(now())
+
+  @@index([communityManagerId, createdAt])
+  @@index([userId, createdAt])
+  @@index([referralSlug, createdAt])
+  @@index([eventType, createdAt])
+  @@map("referral_attribution_logs")
 }
 
 model CommunityOrgMember {

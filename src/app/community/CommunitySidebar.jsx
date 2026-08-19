@@ -4,10 +4,13 @@ import {
   LayoutDashboard,
   Heart,
   Columns3,
+  BarChart3,
   Menu,
   Link2,
   UsersRound,
 } from 'lucide-react';
+
+import { filterCommunityNavItems } from '../../config/communityCrmFeatures';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
@@ -34,6 +37,14 @@ export const COMMUNITY_NAV_ITEMS = [
     match: (pathname) => pathname.startsWith('/community/pipeline'),
   },
   {
+    icon: BarChart3,
+    label: 'Analytics',
+    path: '/community/analytics',
+    subtitle: 'Funnel & alerts',
+    feature: 'analytics',
+    match: (pathname) => pathname.startsWith('/community/analytics'),
+  },
+  {
     icon: UsersRound,
     label: 'Referrals',
     path: '/community#referrals',
@@ -42,10 +53,11 @@ export const COMMUNITY_NAV_ITEMS = [
   },
 ];
 
-export function CommunitySidebar({ groupName = '' }) {
+export function CommunitySidebar({ groupName = '', features }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const navItems = filterCommunityNavItems(COMMUNITY_NAV_ITEMS, features);
 
   const goTo = (item) => {
     if (item.path.includes('#')) {
@@ -93,7 +105,7 @@ export function CommunitySidebar({ groupName = '' }) {
       </button>
 
       <nav className="flex-1 py-4 overflow-y-auto">
-        {COMMUNITY_NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = item.match(location.pathname);
           return (
             <button
