@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import {
   Ban, CheckCircle2, ChevronDown, Copy, Download, Eye,
   ExternalLink, Flag, Monitor, PauseCircle, Save, Shield,
