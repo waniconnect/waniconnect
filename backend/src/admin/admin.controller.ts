@@ -99,6 +99,30 @@ export class AdminController {
     return this.adminService.patchUserAdminNotes(id, notes);
   }
 
+  // PATCH /admin/users/:id/suspend  — set/clear verification hold
+  @Patch('users/:id/suspend')
+  suspendUser(
+    @Param('id') id: string,
+    @Body('daysFromNow') daysFromNow: number,
+  ) {
+    return this.adminService.suspendUser(id, daysFromNow);
+  }
+
+  // PATCH /admin/users/:id/unsuspend
+  @Patch('users/:id/unsuspend')
+  unsuspendUser(@Param('id') id: string) {
+    return this.adminService.suspendUser(id, 0);
+  }
+
+  // PATCH /admin/users/:id/crm
+  @Patch('users/:id/crm')
+  patchUserCrm(
+    @Param('id') id: string,
+    @Body('status') status: string,
+  ) {
+    return this.adminService.patchUserCrmStatus(id, status);
+  }
+
   // PATCH /admin/users/:id/ban
   @Patch('users/:id/ban')
   banUser(@Param('id') id: string) {

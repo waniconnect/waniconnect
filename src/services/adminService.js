@@ -42,6 +42,21 @@ export async function patchAdminUserNotes(userId, notes) {
   return res.data;
 }
 
+export async function suspendAdminUser(userId, daysFromNow) {
+  const res = await api.patch(`/admin/users/${userId}/suspend`, { daysFromNow });
+  return res.data;
+}
+
+export async function unsuspendAdminUser(userId) {
+  const res = await api.patch(`/admin/users/${userId}/unsuspend`);
+  return res.data;
+}
+
+export async function patchAdminUserCrm(userId, status) {
+  const res = await api.patch(`/admin/users/${userId}/crm`, { status });
+  return res.data;
+}
+
 export async function exportAdminUsersCsv(params = {}) {
   return fetchCsv('/admin/users/export', params, 'waniconnect-users.csv');
 }

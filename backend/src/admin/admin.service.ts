@@ -437,6 +437,34 @@ export class AdminService {
     });
   }
 
+  async suspendUser(id: string, daysFromNow: number) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true } });
+    if (!user) throw new NotFoundException('User not found');
+    const deadline = daysFromNow > 0
+      ? new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000)
+      : null;
+    return this.prisma.user.update({
+      where: { id },
+      data: {
+        contactVerificationDeadline: deadline,
+        verificationHeldAt: deadline ? new Date() : null,
+      },
+      select: { id: true, contactVerificationDeadline: true, verificationHeldAt: true },
+    });
+  }
+
+  async patchUserCrmStatus(id: string, status: string) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+    if (!user) throw new NotFoundException('User not found');
+    const valid = ['NEW', 'CONTACTED', 'PROFILE_IN_PROGRESS', 'READY_TO_MATCH', 'ON_HOLD', 'CLOSED'];
+    if (!valid.includes(status)) throw new NotFoundException('Invalid CRM status');
+    return this.prisma.user.update({
+      where: { id },
+      data: { crmStatus: status as any },
+      select: { id: true, crmStatus: true },
+    });
+  }
+
   async exportUsersCsv(params?: {
     search?: string;
     role?: string;

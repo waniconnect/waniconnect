@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Ban, CheckCircle2, ChevronDown, Copy, Download, Eye,
-  ExternalLink, Flag, Monitor, Save, Shield, Smartphone,
-  Trash2, User, X, XCircle,
+  ExternalLink, Flag, Monitor, PauseCircle, Save, Shield,
+  Smartphone, Trash2, User, X, XCircle,
 } from 'lucide-react';
 import {
   listAdminUsers,
@@ -15,6 +16,9 @@ import {
   unflagAdminUser,
   deleteAdminUser,
   patchAdminUserNotes,
+  suspendAdminUser,
+  unsuspendAdminUser,
+  patchAdminUserCrm,
 } from '../../services/adminService';
 import { ConfirmActionModal } from './ConfirmActionModal';
 import {
@@ -249,6 +253,134 @@ function BulkBar({ selected, onBan, onFlag, onExport, onClear, loading }) {
 }
 
 // ─── Tabbed drawer ─────────────────────────────────────────────────────────────
+
+// ─── Skeleton loader ───────────────────────────────────────────────────────────
+
+function SkeletonRow({ cols }) {
+  return (
+    <tr className="border-b border-[#F3F4F6] dark:border-card">
+      {Array.from({ length: cols }).map((_, i) => (
+        <td key={i} className="px-4 py-3">
+          <div className="h-4 w-full animate-pulse rounded bg-[#F3F4F6] dark:bg-card" />
+          {i === 0 ? <div className="mt-1.5 h-3 w-2/3 animate-pulse rounded bg-[#F3F4F6] dark:bg-card" /> : null}
+        </td>
+      ))}
+    </tr>
+  );
+}
+
+// ─── CRM status inline editor ──────────────────────────────────────────────────
+
+const CRM_OPTIONS = [
+  { value: 'NEW',                label: 'New' },
+  { value: 'CONTACTED',          label: 'Contacted' },
+  { value: 'PROFILE_IN_PROGRESS',label: 'Profile in progress' },
+  { value: 'READY_TO_MATCH',     label: 'Ready to match' },
+  { value: 'ON_HOLD',            label: 'On hold' },
+  { value: 'CLOSED',             label: 'Closed' },
+];
+
+const CRM_TONES = {
+  NEW:                 'neutral',
+  CONTACTED:           'blue',
+  PROFILE_IN_PROGRESS: 'amber',
+  READY_TO_MATCH:      'green',
+  ON_HOLD:             'amber',
+  CLOSED:              'red',
+};
+
+function CrmEditor({ userId, initialStatus, onSaved }) {
+  const [status, setStatus] = useState(initialStatus || 'NEW');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const save = async (val) => {
+    setStatus(val);
+    setSaving(true);
+    try {
+      await patchAdminUserCrm(userId, val);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 1500);
+      onSaved?.(val);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <select
+        value={status}
+        disabled={saving}
+        onChange={(e) => save(e.target.value)}
+        className="h-8 rounded-lg border border-[#E5E7EB] bg-white px-2 text-xs font-medium outline-none ring-[#6B1428]/30 focus:ring-2 dark:border-border dark:bg-card disabled:opacity-60"
+      >
+        {CRM_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+      {saved ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : null}
+    </div>
+  );
+}
+
+// ─── Suspend control ───────────────────────────────────────────────────────────
+
+function SuspendControl({ userId, currentDeadline, onSaved }) {
+  const [days, setDays] = useState('7');
+  const [busy, setBusy] = useState(false);
+  const isActive = currentDeadline && new Date(currentDeadline) > new Date();
+
+  const apply = async () => {
+    setBusy(true);
+    try {
+      if (isActive) {
+        await unsuspendAdminUser(userId);
+        onSaved?.(null);
+      } else {
+        await suspendAdminUser(userId, Number(days) || 7);
+        onSaved?.(new Date(Date.now() + (Number(days) || 7) * 86400000).toISOString());
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 dark:border-amber-900/40 dark:bg-amber-950/20">
+      <p className="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1.5">
+        <PauseCircle className="inline h-3.5 w-3.5 mr-1" />
+        Account hold
+      </p>
+      {isActive ? (
+        <p className="text-xs text-amber-700 mb-2">
+          Held until <span className="font-semibold">{formatAdminDate(currentDeadline)}</span>
+        </p>
+      ) : (
+        <div className="flex items-center gap-2 mb-2">
+          <label className="text-xs text-amber-700">Hold for</label>
+          <select
+            value={days}
+            onChange={(e) => setDays(e.target.value)}
+            className="h-7 rounded-lg border border-amber-200 bg-white px-2 text-xs dark:border-amber-800 dark:bg-card"
+          >
+            {[1, 3, 7, 14, 30].map((d) => (
+              <option key={d} value={d}>{d} day{d > 1 ? 's' : ''}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      <AdminButton
+        variant={isActive ? 'secondary' : 'danger'}
+        className="h-7 text-xs"
+        loading={busy}
+        onClick={apply}
+      >
+        {isActive ? 'Lift hold' : 'Apply hold'}
+      </AdminButton>
+    </div>
+  );
+}
 
 const DRAWER_TABS = ['Account', 'Profile', 'Safety', 'Activity'];
 
@@ -554,7 +686,14 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
                     ? <span title={formatAdminDate(detail.lastSeenAt)}>{relativeTime(detail.lastSeenAt)}</span>
                     : '—'}
                 </DrawerField>
-                <DrawerField label="CRM status">{detail.crmStatus || '—'}</DrawerField>
+                <div className="col-span-2">
+                  <p className="text-xs text-[#6B7280] mb-1">CRM status</p>
+                  <CrmEditor
+                    userId={detail.id}
+                    initialStatus={detail.crmStatus}
+                    onSaved={(val) => setDetail((d) => d ? { ...d, crmStatus: val } : d)}
+                  />
+                </div>
                 <DrawerField label="Brought by">{detail.referredByManager?.groupName || '—'}</DrawerField>
                 {detail.contactVerificationDeadline ? (
                   <DrawerField label="Verify by">{formatAdminDate(detail.contactVerificationDeadline)}</DrawerField>
@@ -720,6 +859,12 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
                 ) : null}
               </div>
 
+              <SuspendControl
+                userId={detail.id}
+                currentDeadline={detail.contactVerificationDeadline}
+                onSaved={(deadline) => setDetail((d) => d ? { ...d, contactVerificationDeadline: deadline } : d)}
+              />
+
               {detail.recentReports?.length ? (
                 <div>
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7280]">Recent reports</h3>
@@ -844,27 +989,31 @@ function SortTh({ label, field, current, onSort, className = '' }) {
 // ─── Main screen ───────────────────────────────────────────────────────────────
 
 export function AdminUsersScreen() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const sp = (key, def) => searchParams.get(key) || def;
+
   // server state
   const [users, setUsers] = useState([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [page, setPage] = useState(() => Number(sp('page', '1')));
+  const [pageSize, setPageSize] = useState(() => Number(sp('pageSize', '25')));
   const [pageCount, setPageCount] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [stats, setStats] = useState(null);
 
-  // filters
-  const [query, setQuery]                       = useState('');
-  const [search, setSearch]                     = useState('');
-  const [roleFilter, setRoleFilter]             = useState('ALL');
-  const [statusFilter, setStatusFilter]         = useState('ALL');
-  const [verifiedFilter, setVerifiedFilter]     = useState('ALL');
-  const [vsFilter, setVsFilter]                 = useState('ALL');
-  const [lastSeenFilter, setLastSeenFilter]     = useState('ALL');
-  const [genderFilter, setGenderFilter]         = useState('ALL');
-  const [joinedInFilter, setJoinedInFilter]     = useState('ALL');
-  const [orderBy, setOrderBy]                   = useState('newest');
+  // filters — initialised from URL
+  const [query, setQuery]                       = useState(sp('q', ''));
+  const [search, setSearch]                     = useState(sp('q', ''));
+  const [roleFilter, setRoleFilter]             = useState(sp('role', 'ALL'));
+  const [statusFilter, setStatusFilter]         = useState(sp('status', 'ALL'));
+  const [verifiedFilter, setVerifiedFilter]     = useState(sp('verified', 'ALL'));
+  const [vsFilter, setVsFilter]                 = useState(sp('vs', 'ALL'));
+  const [lastSeenFilter, setLastSeenFilter]     = useState(sp('lastSeen', 'ALL'));
+  const [genderFilter, setGenderFilter]         = useState(sp('gender', 'ALL'));
+  const [joinedInFilter, setJoinedInFilter]     = useState(sp('joinedIn', 'ALL'));
+  const [orderBy, setOrderBy]                   = useState(sp('orderBy', 'newest'));
 
   // ui
   const [selected, setSelected]         = useState(new Set());
@@ -1011,6 +1160,50 @@ export function AdminUsersScreen() {
 
   const toggleSort = (field) => setOrderBy((prev) => (prev === field ? 'newest' : field));
 
+  // sync filters → URL (debounced 300ms)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const params = {};
+      if (search) params.q = search;
+      if (roleFilter !== 'ALL') params.role = roleFilter;
+      if (statusFilter !== 'ALL') params.status = statusFilter;
+      if (verifiedFilter !== 'ALL') params.verified = verifiedFilter;
+      if (vsFilter !== 'ALL') params.vs = vsFilter;
+      if (lastSeenFilter !== 'ALL') params.lastSeen = lastSeenFilter;
+      if (genderFilter !== 'ALL') params.gender = genderFilter;
+      if (joinedInFilter !== 'ALL') params.joinedIn = joinedInFilter;
+      if (orderBy !== 'newest') params.orderBy = orderBy;
+      if (page > 1) params.page = String(page);
+      if (pageSize !== 25) params.pageSize = String(pageSize);
+      setSearchParams(params, { replace: true });
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search, roleFilter, statusFilter, verifiedFilter, vsFilter, lastSeenFilter, genderFilter, joinedInFilter, orderBy, page, pageSize, setSearchParams]);
+
+  // keyboard navigation: arrow up/down through table rows, Enter open, Escape close
+  const tableRef = useRef(null);
+  const [focusedIdx, setFocusedIdx] = useState(-1);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (detailUserId) {
+        if (e.key === 'Escape') { setDetailUserId(''); setFocusedIdx(-1); }
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setFocusedIdx((i) => Math.min(i + 1, users.length - 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setFocusedIdx((i) => Math.max(i - 1, 0));
+      } else if (e.key === 'Enter' && focusedIdx >= 0 && users[focusedIdx]) {
+        setDetailUserId(users[focusedIdx].id);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [detailUserId, focusedIdx, users]);
+
   const col = (key) => visibleCols.has(key);
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
@@ -1023,7 +1216,17 @@ export function AdminUsersScreen() {
         actions={(
           <>
             <ColumnToggle visible={visibleCols} onChange={setVisibleCols} />
-            <AdminButton variant="secondary" disabled={exporting} onClick={() => exportAdminUsersCsv({ search: search || undefined, role: roleFilter, status: statusFilter, verified: verifiedFilter })}>
+            <AdminButton variant="secondary" disabled={exporting} onClick={() => exportAdminUsersCsv({
+              search: search || undefined,
+              role: roleFilter !== 'ALL' ? roleFilter : undefined,
+              status: statusFilter !== 'ALL' ? statusFilter : undefined,
+              verified: verifiedFilter !== 'ALL' ? verifiedFilter : undefined,
+              verificationStatus: vsFilter !== 'ALL' ? vsFilter : undefined,
+              gender: genderFilter !== 'ALL' ? genderFilter : undefined,
+              joinedIn: joinedInFilter !== 'ALL' ? joinedInFilter : undefined,
+              lastSeen: lastSeenFilter !== 'ALL' ? lastSeenFilter : undefined,
+              orderBy,
+            })}>
               <Download className="h-4 w-4" /> Export CSV
             </AdminButton>
             <AdminRefreshButton onClick={load} loading={loading} />
@@ -1036,6 +1239,24 @@ export function AdminUsersScreen() {
 
       {/* filters */}
       <AdminCard className="mb-4 p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-xs font-semibold text-[#6B7280]">Filters</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-[#9CA3AF] lg:block">↑↓ navigate · Enter open · Esc close</span>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery(''); setSearch('');
+                setRoleFilter('ALL'); setStatusFilter('ALL'); setVerifiedFilter('ALL');
+                setVsFilter('ALL'); setLastSeenFilter('ALL'); setGenderFilter('ALL');
+                setJoinedInFilter('ALL'); setOrderBy('newest'); setPage(1);
+              }}
+              className="text-xs text-[#6B7280] hover:text-[#6B1428]"
+            >
+              Reset all
+            </button>
+          </div>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
           <AdminInput
             label="Search"
@@ -1128,8 +1349,13 @@ export function AdminUsersScreen() {
                 {col('actions') && <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-[#6B7280]">Actions</th>}
               </tr>
             </thead>
-            <tbody>
-              {users.map((user) => {
+            <tbody ref={tableRef}>
+              {loading && users.length === 0
+                ? Array.from({ length: 8 }).map((_, i) => (
+                    <SkeletonRow key={i} cols={Object.values(visibleCols).length + 2} />
+                  ))
+                : null}
+              {users.map((user, idx) => {
                 const status = userStatusMeta(user);
                 const vs = user.candidateProfile?.verificationStatus;
                 const gender = (user.gender || user.candidateProfile?.candidateGender || '');
@@ -1138,9 +1364,11 @@ export function AdminUsersScreen() {
                 return (
                   <tr
                     key={user.id}
-                    className={`cursor-pointer border-b border-[#F3F4F6] transition-colors hover:bg-[#FDFAF8] dark:border-card dark:hover:bg-card ${
+                    tabIndex={0}
+                    onFocus={() => setFocusedIdx(idx)}
+                    className={`cursor-pointer border-b border-[#F3F4F6] outline-none transition-colors hover:bg-[#FDFAF8] dark:border-card dark:hover:bg-card ${
                       isSelected ? 'bg-[#FDF8F3] dark:bg-card/60' : ''
-                    }`}
+                    } ${focusedIdx === idx ? 'ring-2 ring-inset ring-[#6B142830]' : ''}`}
                     onClick={() => setDetailUserId(user.id)}
                   >
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
@@ -1232,7 +1460,23 @@ export function AdminUsersScreen() {
           </table>
         </div>
         {!loading && users.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-[#6B7280]">No users match this filter.</p>
+          <div className="flex flex-col items-center gap-2 px-4 py-12">
+            <User className="h-10 w-10 text-[#D1D5DB]" />
+            <p className="text-sm font-semibold text-[#6B7280]">No users match this filter</p>
+            <p className="text-xs text-[#9CA3AF]">Try adjusting the search or clearing a filter.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery(''); setSearch('');
+                setRoleFilter('ALL'); setStatusFilter('ALL'); setVerifiedFilter('ALL');
+                setVsFilter('ALL'); setLastSeenFilter('ALL'); setGenderFilter('ALL');
+                setJoinedInFilter('ALL'); setOrderBy('newest'); setPage(1);
+              }}
+              className="mt-1 text-xs font-semibold text-[#6B1428] hover:underline"
+            >
+              Clear all filters
+            </button>
+          </div>
         ) : null}
         <AdminTablePagination
           page={page}
