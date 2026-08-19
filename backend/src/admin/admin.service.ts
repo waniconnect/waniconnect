@@ -172,7 +172,7 @@ export class AdminService {
     const vs = (params?.verificationStatus || '').toUpperCase();
     if (vs && vs !== 'ALL') {
       if (vs === 'NONE') {
-        andClauses.push({ candidateProfile: { verificationStatus: null } });
+        andClauses.push({ candidateProfile: { is: null } });
       } else {
         andClauses.push({ candidateProfile: { verificationStatus: vs as any } });
       }
