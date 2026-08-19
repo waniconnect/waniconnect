@@ -8,6 +8,8 @@ export const CommunityLayoutContext = createContext({
   refreshCommunityMeta: async () => {},
   online: true,
   features: DEFAULT_COMMUNITY_CRM_FEATURES,
+  openMobileNav: () => {},
+  closeMobileNav: () => {},
 });
 
 export function useCommunityLayout() {

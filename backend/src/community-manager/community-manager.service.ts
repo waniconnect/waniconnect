@@ -533,6 +533,25 @@ export class CommunityManagerService {
 			}),
 		]);
 
+		const [
+			introductionsFacilitated,
+			successfulMatches,
+			pendingIntros,
+		] = await Promise.all([
+			this.prisma.communityIntro.count({
+				where: { requestingManagerId: cm.id },
+			}),
+			this.prisma.communityIntro.count({
+				where: { requestingManagerId: cm.id, status: 'CONNECTED' },
+			}),
+			this.prisma.communityIntro.count({
+				where: {
+					requestingManagerId: cm.id,
+					status: { in: ['PENDING', 'SHARED'] },
+				},
+			}),
+		]);
+
 		const referralsThisMonth = referredUsers.filter(
 			(u) => u.createdAt >= monthStart,
 		).length;
@@ -601,9 +620,23 @@ export class CommunityManagerService {
 		).length;
 
 		const crmFlags = getCommunityCrmFlags();
+		const profileBuckets = this.computePartnerProfileBuckets(referredUsers);
+		const pendingAction =
+			profileBuckets.needsInfo
+			+ profileBuckets.incomplete
+			+ profileBuckets.pendingVerification
+			+ (alerts.staleNewCount || 0);
+
+		const needsAction = this.buildPartnerNeedsAction({
+			profileBuckets,
+			alerts,
+			pendingIntros,
+		});
 
 		return {
 			groupName: cm.groupName,
+			managerName: cm.user?.fullName ?? null,
+			description: cm.description ?? null,
 			totalReferrals,
 			referralsThisMonth,
 			avgCompletion,
@@ -614,6 +647,23 @@ export class CommunityManagerService {
 			incompleteCount,
 			needsAttention,
 			alerts,
+			communityImpact: {
+				profilesContributed: totalReferrals,
+				introductionsFacilitated,
+				successfulMatches,
+			},
+			profileBuckets: {
+				...profileBuckets,
+				pendingAction,
+			},
+			needsAction,
+			atGlance: {
+				totalProfiles: totalReferrals,
+				activeProfiles: profileBuckets.active,
+				newThisMonth: referralsThisMonth,
+				pendingAction,
+				successfulMatches,
+			},
 			funnelThisMonth: {
 				linkVisits: linkVisitsThisMonth,
 				signupsComplete: signupsThisMonth,
@@ -788,6 +838,146 @@ export class CommunityManagerService {
 			alerts,
 			totalReferrals: referredUsers.length,
 		};
+	}
+
+	private computePartnerProfileBuckets(
+		referredUsers: Array<{
+			crmStatus: CrmReferralStatus | null;
+			candidateProfile: {
+				verificationStatus?: string;
+				educations?: unknown[];
+			} | null;
+		}>,
+	) {
+		const buckets = {
+			new: 0,
+			needsInfo: 0,
+			incomplete: 0,
+			pendingVerification: 0,
+			active: 0,
+			inactive: 0,
+			matched: 0,
+		};
+
+		for (const user of referredUsers) {
+			const status = user.crmStatus || CrmReferralStatus.NEW;
+			const profile = user.candidateProfile;
+			const completion = profile
+				? this.calculateProfileCompletion(profile as any)
+				: 0;
+			const verified =
+				profile?.verificationStatus === 'APPROVED';
+
+			if (status === CrmReferralStatus.CLOSED) {
+				buckets.matched += 1;
+				continue;
+			}
+			if (status === CrmReferralStatus.ON_HOLD) {
+				buckets.inactive += 1;
+				continue;
+			}
+			if (status === CrmReferralStatus.READY_TO_MATCH) {
+				buckets.active += 1;
+				continue;
+			}
+
+			if (!profile || completion < 40) {
+				buckets.incomplete += 1;
+				continue;
+			}
+			if (completion < 80) {
+				buckets.needsInfo += 1;
+				continue;
+			}
+			if (!verified) {
+				buckets.pendingVerification += 1;
+				continue;
+			}
+			if (
+				status === CrmReferralStatus.NEW
+				|| status === CrmReferralStatus.CONTACTED
+			) {
+				buckets.new += 1;
+				continue;
+			}
+			if (status === CrmReferralStatus.PROFILE_IN_PROGRESS) {
+				buckets.needsInfo += 1;
+				continue;
+			}
+			buckets.active += 1;
+		}
+
+		return buckets;
+	}
+
+	private buildPartnerNeedsAction(input: {
+		profileBuckets: ReturnType<CommunityManagerService['computePartnerProfileBuckets']>;
+		alerts: ReturnType<CommunityManagerService['buildReferralAlerts']>;
+		pendingIntros: number;
+	}) {
+		const items: Array<{
+			kind: string;
+			count: number;
+			title: string;
+			description: string;
+			href: string;
+			actionLabel: string;
+		}> = [];
+
+		if (input.profileBuckets.needsInfo > 0) {
+			items.push({
+				kind: 'needs_info',
+				count: input.profileBuckets.needsInfo,
+				title: `${input.profileBuckets.needsInfo} profile${input.profileBuckets.needsInfo === 1 ? '' : 's'} need information`,
+				description:
+					'Biodata is missing education, occupation, or preferences.',
+				href: '/community/profiles?bucket=pending',
+				actionLabel: 'Review profiles',
+			});
+		}
+		if (input.profileBuckets.incomplete > 0) {
+			items.push({
+				kind: 'incomplete',
+				count: input.profileBuckets.incomplete,
+				title: `${input.profileBuckets.incomplete} profile${input.profileBuckets.incomplete === 1 ? '' : 's'} haven't completed registration`,
+				description: 'Invite them to claim and finish their profile.',
+				href: '/community/profiles?bucket=incomplete',
+				actionLabel: 'Send reminders',
+			});
+		}
+		if (input.alerts.staleNewCount > 0) {
+			items.push({
+				kind: 'stale_new',
+				count: input.alerts.staleNewCount,
+				title: `${input.alerts.staleNewCount} new member${input.alerts.staleNewCount === 1 ? '' : 's'} awaiting contact`,
+				description: 'Reach out so they know how to get started.',
+				href: '/community/follow-ups',
+				actionLabel: 'View follow-ups',
+			});
+		}
+		if (input.pendingIntros > 0) {
+			items.push({
+				kind: 'intro_followup',
+				count: input.pendingIntros,
+				title: `${input.pendingIntros} introduction${input.pendingIntros === 1 ? '' : 's'} need follow-up`,
+				description: 'Check responses and nudge families if needed.',
+				href: '/community/intros',
+				actionLabel: 'View introductions',
+			});
+		}
+		if (input.profileBuckets.active > 0) {
+			items.push({
+				kind: 'potential_matches',
+				count: input.profileBuckets.active,
+				title: 'Active profiles ready for matchmaking',
+				description:
+					'Wani Connect can suggest suitable candidates across the network.',
+				href: '/community/match',
+				actionLabel: 'Review matches',
+			});
+		}
+
+		return items.slice(0, 6);
 	}
 
 	private buildReferralAlerts(

@@ -195,7 +195,7 @@ export function CommunityMatchScreen() {
             })}
             {filtered.length === 0 && (
               <p className="col-span-full text-center text-muted-foreground py-10">
-                No ready-to-match profiles yet. Mark referrals READY_TO_MATCH or raise completion ≥80%.
+                No suggested matches yet. Add more complete profiles or expand preferences to discover matches across the Wani Connect network.
               </p>
             )}
           </div>

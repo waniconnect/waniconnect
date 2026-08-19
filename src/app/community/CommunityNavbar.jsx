@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { LogOut, Settings, User } from 'lucide-react';
-import { COMMUNITY_NAV_ITEMS } from './CommunitySidebar';
-import { filterCommunityNavItems } from '../../config/communityCrmFeatures';
+import { LogOut, Menu, Settings, User } from 'lucide-react';
+import { resolvePartnerRouteMeta } from './communityPartnerNav';
 import { useCommunityLayout } from './communityLayoutContext';
 import { useAuthContext } from '../../context/AuthContext';
 import {
@@ -20,20 +19,6 @@ const textBody = 'text-muted-foreground';
 const surfaceCard = `bg-card border ${shellBorder}`;
 const hoverRow = 'hover:bg-muted/40 dark:hover:bg-muted';
 
-const ROUTE_META = {
-  '/community': { title: 'Dashboard' },
-  '/community/match': { title: 'Match Workspace' },
-  '/community/pipeline': { title: 'CRM Pipeline' },
-  '/community/analytics': { title: 'Analytics' },
-};
-
-function resolveRouteMeta(pathname) {
-  if (pathname.startsWith('/community/profile')) {
-    return { title: 'Referral Profile' };
-  }
-  return ROUTE_META[pathname] || { title: 'Community CRM' };
-}
-
 function CommunityNavbarUtils() {
   return (
     <div className="flex items-center gap-2">
@@ -43,16 +28,15 @@ function CommunityNavbarUtils() {
   );
 }
 
-export function CommunityTopNavbar({ onLogout, online = true }) {
+export function CommunityTopNavbar({ onLogout, online = true, onMenuClick }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthContext();
-  const { headerMeta } = useCommunityLayout();
+  const { headerMeta, groupName } = useCommunityLayout();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
 
-  const routeMeta = resolveRouteMeta(location.pathname);
-  const title = headerMeta?.title || routeMeta.title;
+  const title = headerMeta?.title || resolvePartnerRouteMeta(location.pathname);
   const roleLabel = formatUserRoleLabel(user?.role);
   const avatarInitials = (user?.fullName || user?.email || 'CM')
     .split(/\s+/)
@@ -81,133 +65,98 @@ export function CommunityTopNavbar({ onLogout, online = true }) {
         </div>
       )}
       <div className="h-[57px] box-border flex items-center justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight truncate`}>
-          {title}
-        </h1>
-      </div>
-      <div className="flex items-center gap-2 sm:gap-3">
-        <CommunityNavbarUtils />
-        <div className={`hidden sm:flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
-            onClick={() => setProfileMenuOpen((v) => !v)}
-            className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
+            onClick={onMenuClick}
+            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-border hover:bg-muted/40 shrink-0"
+            aria-label="Open navigation menu"
           >
-            <HeaderUserAvatar initials={avatarInitials} />
-            <div className="text-left leading-tight max-w-[140px]">
-              <p className={`text-sm font-semibold ${textHeading} truncate`}>
-                {user?.fullName || user?.email || 'Manager'}
-              </p>
-              <p className={`text-xs ${HEADER_ROLE_CLASS} truncate`}>{roleLabel}</p>
-            </div>
+            <Menu className="w-5 h-5" />
           </button>
-          <AnimatePresence>
-            {profileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                transition={{ duration: 0.15 }}
-                className={`absolute right-0 top-full mt-2 w-52 ${surfaceCard} rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40`}
-              >
-                <div className={`px-4 py-3 border-b ${shellBorder}`}>
-                  <p className={`text-sm font-semibold ${textHeading} truncate`}>
-                    {user?.fullName || 'Community Manager'}
-                  </p>
-                  <p className={`text-xs ${textBody} truncate`}>{user?.email || 'No email'}</p>
-                </div>
-                <div className="py-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      navigate('/community');
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
-                  >
-                    <User className={`w-4 h-4 ${textBody}`} />
-                    Dashboard
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      navigate('/community#referrals');
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
-                  >
-                    <Settings className={`w-4 h-4 ${textBody}`} />
-                    Referrals list
-                  </button>
-                </div>
-                <div className={`border-t ${shellBorder} py-1`}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      onLogout?.();
-                    }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    Log Out
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <div className="min-w-0">
+            <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight truncate`}>
+              {title}
+            </h1>
+            {groupName && location.pathname === '/community' ? (
+              <p className="text-[11px] text-muted-foreground truncate hidden sm:block">{groupName}</p>
+            ) : null}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <CommunityNavbarUtils />
+          <div className={`hidden sm:flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen((v) => !v)}
+              className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
+            >
+              <HeaderUserAvatar initials={avatarInitials} />
+              <div className="text-left leading-tight max-w-[140px]">
+                <p className={`text-sm font-semibold ${textHeading} truncate`}>
+                  {user?.fullName || user?.email || 'Manager'}
+                </p>
+                <p className={`text-xs ${HEADER_ROLE_CLASS} truncate`}>{roleLabel}</p>
+              </div>
+            </button>
+            <AnimatePresence>
+              {profileMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                  transition={{ duration: 0.15 }}
+                  className={`absolute right-0 top-full mt-2 w-52 ${surfaceCard} rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40`}
+                >
+                  <div className={`px-4 py-3 border-b ${shellBorder}`}>
+                    <p className={`text-sm font-semibold ${textHeading} truncate`}>
+                      {user?.fullName || 'Community Manager'}
+                    </p>
+                    <p className={`text-xs ${textBody} truncate`}>{user?.email || 'No email'}</p>
+                  </div>
+                  <div className="py-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        navigate('/community');
+                      }}
+                      className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
+                    >
+                      <User className={`w-4 h-4 ${textBody}`} />
+                      Dashboard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        navigate('/community/settings');
+                      }}
+                      className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
+                    >
+                      <Settings className={`w-4 h-4 ${textBody}`} />
+                      Settings
+                    </button>
+                  </div>
+                  <div className={`border-t ${shellBorder} py-1`}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        onLogout?.();
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Log Out
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
-      </div>
     </header>
-  );
-}
-
-export function CommunityMobileNavbar({ features }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const navItems = filterCommunityNavItems(COMMUNITY_NAV_ITEMS, features);
-
-  return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border safe-area-pb">
-      <div className="flex items-center">
-        {navItems.map((item) => {
-          const active = item.match(location.pathname);
-          return (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => {
-                if (item.path.includes('#')) {
-                  const [path, hash] = item.path.split('#');
-                  if (location.pathname === path) {
-                    document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  } else {
-                    navigate(path);
-                    setTimeout(() => {
-                      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 120);
-                  }
-                  return;
-                }
-                navigate(item.path);
-              }}
-              className={`flex-1 flex flex-col items-center justify-center pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] gap-1 relative transition-colors min-h-[56px] ${
-                active
-                  ? 'text-brand dark:text-brand-muted'
-                  : 'text-muted-foreground'
-              }`}
-            >
-              {active && (
-                <span className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-brand dark:bg-brand-muted rounded-full" />
-              )}
-              <item.icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium leading-none">{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
   );
 }
