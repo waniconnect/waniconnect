@@ -21,6 +21,7 @@ import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
 import { resolvePersonNameParts } from '../common/person-name.util';
 import { assertEligibleDob } from '../common/age.util';
+import { isStaffBulkPasswordValid } from './staff-bulk-attestation.util';
 import {
 	hashOtpCode,
 	LOGIN_TIMING_DUMMY_HASH,
@@ -101,6 +102,7 @@ type CreateStaffDto = {
 	email?: string;
 	phone?: string;
 	password: string;
+	adminNotes?: string;
 };
 
 type StaffBulkSignupItemResult = {
@@ -111,6 +113,7 @@ type StaffBulkSignupItemResult = {
 	creatorUserId?: string;
 	profileId?: string;
 	inviteToken?: string;
+	inviteUrl?: string;
 	error?: string;
 };
 
@@ -149,15 +152,22 @@ export class AuthService {
 		private readonly authSessions: AuthSessionService,
 	) {}
 
-	async signupSelf(dto: SignupSelfDto, options: { requireProofs?: boolean; meta?: SessionRequestMeta } = {}) {
-		this.assertLegalConsent(dto, options.requireProofs !== false);
+	async signupSelf(dto: SignupSelfDto, options: {
+		requireProofs?: boolean;
+		attestedByStaff?: boolean;
+		issueSession?: boolean;
+		meta?: SessionRequestMeta;
+	} = {}) {
+		const attestedByStaff = options.attestedByStaff === true;
+		const requireProofs = attestedByStaff ? false : options.requireProofs !== false;
+		this.assertLegalConsent(dto, requireProofs);
 		const email = this.normalizeOptionalEmail(dto.email);
 		const phone = this.normalizePhone(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
 
 		await this.assertPreSignupVerifications(email || '', phone, phoneCountryCode, {
 			phoneProof: dto.phoneProof,
-			requireProofs: options.requireProofs !== false,
+			requireProofs,
 		});
 
 		await this.ensureUniqueUserIdentity(email, phone);
@@ -173,6 +183,9 @@ export class AuthService {
 			fullName: dto.name,
 			label: 'Candidate',
 		});
+		const emailVerified = false;
+		const phoneVerified = attestedByStaff ? false : true;
+		const verifiedAt = null;
 
 		const result = await this.prisma.$transaction(async (tx) => {
 			const user = await tx.user.create({
@@ -186,8 +199,9 @@ export class AuthService {
 					email: email || undefined,
 					phone,
 					phoneCountryCode,
-					emailVerified: false,
-					phoneVerified: true,
+					emailVerified,
+					emailVerifiedAt: verifiedAt,
+					phoneVerified,
 					passwordHash: passwordHash ?? null,
 				},
 			});
@@ -203,27 +217,29 @@ export class AuthService {
 					candidateEmail: email,
 					candidatePhone: phone,
 					candidatePhoneCountryCode: phoneCountryCode,
-					candidateEmailVerified: false,
-					candidatePhoneVerified: true,
+					candidateEmailVerified: emailVerified,
+					candidatePhoneVerified: phoneVerified,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: dob,
 					isClaimed: true,
 				},
 			});
 
-			await this.recordSignupConsents(tx, user.id);
+			await this.recordSignupConsents(tx, user.id, attestedByStaff ? 'staff-bulk' : 'signup');
 
 			return { user, profile };
 		});
 
-		if (email) {
+		if (email && !attestedByStaff) {
 			await this.issueAndSendEmailVerification(result.user.id).catch(() => undefined);
 		}
 
 		return {
 			user: this.safeUser(result.user),
 			profileId: result.profile.id,
-			...(await this.issueTokens(result.user, options.meta)),
+			...(options.issueSession === false
+				? {}
+				: await this.issueTokens(result.user, options.meta)),
 		};
 	}
 
@@ -422,13 +438,10 @@ export class AuthService {
 		});
 
 		if (!user.phoneVerified || user.phone !== phone) {
-			await this.prisma.user.update({
-				where: { id: user.id },
-				data: {
-					phoneVerified: true,
-					phone,
-					phoneCountryCode,
-				},
+			await this.markContactVerifiedFromOtp(user, {
+				phone: true,
+				phoneValue: phone,
+				phoneCountryCode,
 			});
 		}
 
@@ -456,13 +469,6 @@ export class AuthService {
 
 		// Keep this response generic so the endpoint cannot be used to enumerate accounts.
 		if (!user) {
-			return {
-				success: true,
-				message: GENERIC_LOGIN_OTP_MESSAGE,
-			};
-		}
-
-		if (!user.emailVerified) {
 			return {
 				success: true,
 				message: GENERIC_LOGIN_OTP_MESSAGE,
@@ -523,10 +529,6 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid or expired OTP');
 		}
 
-		if (!user.emailVerified) {
-			throw new UnauthorizedException(EMAIL_NOT_VERIFIED_MESSAGE);
-		}
-
 		await this.consumeOtpOrThrow({
 			lookup: {
 				userId: user.id,
@@ -537,6 +539,12 @@ export class AuthService {
 			invalidMessage: 'Invalid or expired OTP',
 			asUnauthorized: true,
 		});
+
+		if (!user.emailVerified) {
+			await this.markContactVerifiedFromOtp(user, { email: true });
+			user.emailVerified = true;
+			user.emailVerifiedAt = new Date();
+		}
 
 		const profileId = await this.findProfileIdForUser(user.id, user.role);
 		return {
@@ -689,7 +697,11 @@ export class AuthService {
 						password: item.password,
 						phoneProof: 'staff-bulk',
 						legalConsentAccepted: true,
-					}, { requireProofs: false });
+					}, {
+						requireProofs: false,
+						attestedByStaff: true,
+						issueSession: false,
+					});
 					results.push({
 						index,
 						status: 'created',
@@ -718,9 +730,11 @@ export class AuthService {
 							legalConsentAccepted: true,
 						},
 						{
+							attestedByStaff: true,
 							enforceCandidateVerification: false,
 							requireProofs: false,
 							sendInviteEmail: false,
+							sendInviteWhatsApp: false,
 						},
 					);
 					results.push({
@@ -730,6 +744,11 @@ export class AuthService {
 						creatorUserId: result.creator.id,
 						profileId: result.profile.id,
 						inviteToken: result.invite.token,
+						inviteUrl: this.invitePublicUrl(
+							result.profile.candidateFullName,
+							result.creator.fullName,
+							result.invite.token,
+						),
 					});
 				}
 			} catch (error) {
@@ -1096,7 +1115,7 @@ export class AuthService {
 		return { success: true, message: 'Password reset successfully' };
 	}
 
-	async createStaffUser(dto: CreateStaffDto, meta: SessionRequestMeta = {}) {
+	async createStaffUser(dto: CreateStaffDto, _meta: SessionRequestMeta = {}) {
 		if (!dto.email && !dto.phone) {
 			throw new BadRequestException('Either email or phone is required');
 		}
@@ -1107,6 +1126,7 @@ export class AuthService {
 		await this.ensureUniqueUserIdentity(email, phone);
 
 		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const notes = dto.adminNotes?.trim() || null;
 		const user = await this.prisma.user.create({
 			data: {
 				role: Role.STAFF,
@@ -1114,12 +1134,12 @@ export class AuthService {
 				email,
 				phone,
 				passwordHash,
+				adminNotes: notes,
 			},
 		});
 
 		return {
 			user: this.safeUser(user),
-			...(await this.issueTokens(user, meta)),
 		};
 	}
 
@@ -1150,13 +1170,16 @@ export class AuthService {
 			legalConsentPolicyVersion?: string;
 		},
 		options: {
+			attestedByStaff?: boolean;
 			enforceCandidateVerification?: boolean;
 			requireProofs?: boolean;
 			sendInviteEmail?: boolean;
 			sendInviteWhatsApp?: boolean;
 		} = {},
 	) {
-		this.assertLegalConsent(dto, options.requireProofs !== false);
+		const attestedByStaff = options.attestedByStaff === true;
+		const requireProofs = attestedByStaff ? false : options.requireProofs !== false;
+		this.assertLegalConsent(dto, requireProofs);
 		if (dto.profileFor === 'Self') {
 			throw new BadRequestException(
 				'Self profile should use /auth/signup/self endpoint',
@@ -1173,7 +1196,7 @@ export class AuthService {
 			creatorPhoneCountryCode,
 			{
 				phoneProof: dto.phoneProof,
-				requireProofs: options.requireProofs !== false,
+				requireProofs,
 			},
 		);
 
@@ -1185,7 +1208,7 @@ export class AuthService {
 			? this.normalizeCountryCode(dto.phoneCountryCode)
 			: null;
 
-		if (!candidatePhone) {
+		if (!candidatePhone && !attestedByStaff) {
 			throw new BadRequestException(
 				'Candidate WhatsApp number is required for the invite.',
 			);
@@ -1247,6 +1270,13 @@ export class AuthService {
 			label: 'Candidate',
 		});
 
+		const creatorEmailVerified = false;
+		const creatorVerifiedAt = null;
+		const candidateEmailVerified = false;
+		const candidatePhoneVerified = attestedByStaff
+			? false
+			: enforceCandidateVerification;
+
 		const result = await this.prisma.$transaction(async (tx) => {
 			const creator = await tx.user.create({
 				data: {
@@ -1258,8 +1288,9 @@ export class AuthService {
 					email: creatorEmail || undefined,
 					phone: creatorPhone,
 					phoneCountryCode: creatorPhoneCountryCode,
-					emailVerified: false,
-					phoneVerified: true,
+					emailVerified: creatorEmailVerified,
+					emailVerifiedAt: creatorVerifiedAt,
+					phoneVerified: attestedByStaff ? false : true,
 					passwordHash: passwordHash ?? null,
 				},
 			});
@@ -1276,8 +1307,8 @@ export class AuthService {
 					candidateEmail,
 					candidatePhone,
 					candidatePhoneCountryCode,
-					candidateEmailVerified: false,
-					candidatePhoneVerified: enforceCandidateVerification,
+					candidateEmailVerified,
+					candidatePhoneVerified,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: candidateDob,
 					isClaimed: false,
@@ -1297,12 +1328,12 @@ export class AuthService {
 				},
 			});
 
-			await this.recordSignupConsents(tx, creator.id);
+			await this.recordSignupConsents(tx, creator.id, attestedByStaff ? 'staff-bulk' : 'signup');
 
 			return { creator, profile, invite };
 		});
 
-		if (options.sendInviteWhatsApp === true && result.invite.invitePhone) {
+		if (!attestedByStaff && options.sendInviteWhatsApp === true && result.invite.invitePhone) {
 			try {
 				const inviteSlug = this.buildInviteSlug(
 					result.profile.candidateFullName,
@@ -1334,7 +1365,7 @@ export class AuthService {
 				// Account is already created — creator can resend from Home.
 				console.error('WhatsApp invite send failed after creator signup', err);
 			}
-		} else if (options.sendInviteEmail !== false && result.invite.inviteEmail) {
+		} else if (!attestedByStaff && options.sendInviteEmail !== false && result.invite.inviteEmail) {
 			const frontendBaseUrl =
 				process.env.FRONTEND_BASE_URL ||
 				process.env.FRONTEND_URL ||
@@ -1358,7 +1389,7 @@ export class AuthService {
 			});
 		}
 
-		if (result.creator.email) {
+		if (result.creator.email && !attestedByStaff) {
 			await this.issueAndSendEmailVerification(result.creator.id).catch(() => undefined);
 		}
 
@@ -1375,10 +1406,8 @@ export class AuthService {
 		if (!item.phone?.trim()) {
 			throw new BadRequestException('Candidate phone is required for Self flow');
 		}
-		if (!item.password || !/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(item.password)) {
-			throw new BadRequestException(
-				'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
-			);
+		if (!isStaffBulkPasswordValid(item.password)) {
+			throw new BadRequestException('Password must be at least 8 characters.');
 		}
 	}
 
@@ -1401,10 +1430,8 @@ export class AuthService {
 		if (item.profileFor === 'Other' && !item.profileForOther?.trim()) {
 			throw new BadRequestException('Profile relation details are required for Other');
 		}
-		if (!item.password || !/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(item.password)) {
-			throw new BadRequestException(
-				'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
-			);
+		if (!isStaffBulkPasswordValid(item.password)) {
+			throw new BadRequestException('Password must be at least 8 characters.');
 		}
 	}
 
@@ -1647,6 +1674,24 @@ export class AuthService {
 		return cleaned.split(' ').slice(0, 2).join('-');
 	}
 
+	private frontendOrigin(): string {
+		return (
+			process.env.FRONTEND_BASE_URL
+			|| process.env.FRONTEND_URL
+			|| process.env.CLIENT_URL
+			|| 'http://localhost:3000'
+		).replace(/\/$/, '');
+	}
+
+	private invitePublicUrl(
+		candidateName?: string | null,
+		creatorName?: string | null,
+		token?: string,
+	): string {
+		const slug = this.buildInviteSlug(candidateName, creatorName);
+		return `${this.frontendOrigin()}/invite/${slug}?t=${encodeURIComponent(token || '')}`;
+	}
+
 	private buildInviteSlug(candidateName?: string | null, creatorName?: string | null): string {
 		const candidate = this.slugifyNamePart(candidateName);
 		const creator = this.slugifyNamePart(creatorName);
@@ -1674,6 +1719,59 @@ export class AuthService {
 	/** Record DPDP-aligned purpose consents at account creation (policy versioned). */
 	private async recordSignupConsents(tx: any, userId: string, source = 'signup') {
 		await recordAffirmativeConsents(tx, userId, source);
+	}
+
+	/** First successful login OTP is what marks staff-created contacts verified. */
+	private async markContactVerifiedFromOtp(
+		user: User,
+		patch: {
+			phone?: boolean;
+			phoneValue?: string;
+			phoneCountryCode?: string | null;
+			email?: boolean;
+		},
+	) {
+		const now = new Date();
+		const userData: {
+			phoneVerified?: boolean;
+			phone?: string;
+			phoneCountryCode?: string;
+			emailVerified?: boolean;
+			emailVerifiedAt?: Date;
+		} = {};
+		const profileData: {
+			candidatePhoneVerified?: boolean;
+			candidateEmailVerified?: boolean;
+		} = {};
+
+		if (patch.phone) {
+			userData.phoneVerified = true;
+			if (patch.phoneValue) userData.phone = patch.phoneValue;
+			if (patch.phoneCountryCode) userData.phoneCountryCode = patch.phoneCountryCode;
+			if (user.role === Role.CANDIDATE) {
+				profileData.candidatePhoneVerified = true;
+			}
+		}
+		if (patch.email) {
+			userData.emailVerified = true;
+			userData.emailVerifiedAt = now;
+			if (user.role === Role.CANDIDATE) {
+				profileData.candidateEmailVerified = true;
+			}
+		}
+
+		if (Object.keys(userData).length) {
+			await this.prisma.user.update({
+				where: { id: user.id },
+				data: userData,
+			});
+		}
+		if (Object.keys(profileData).length) {
+			await this.prisma.profile.updateMany({
+				where: { candidateUserId: user.id },
+				data: profileData,
+			});
+		}
 	}
 
 	/** Public signup/invite must send legalConsentAccepted=true from the unticked checkbox. */

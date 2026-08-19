@@ -9,7 +9,7 @@ import { SignupSelfDto } from './dto/signup-self.dto';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SendPublicOtpDto, VerifyPublicOtpDto } from './dto/public-otp.dto';
 import { Throttle } from '@nestjs/throttler';
-import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { AllowDesktop } from '../security/allow-desktop.decorator';
 import {
   ACCESS_TOKEN_COOKIE_NAME,
@@ -105,6 +105,11 @@ class CreateStaffDto {
   @IsString()
   @MinLength(8)
   password!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  adminNotes?: string;
 }
 
 class CheckSignupContactDto {

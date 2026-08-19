@@ -1,5 +1,7 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
-import { InviteStatus, Prisma } from '../prisma/client';
+import { randomBytes } from 'crypto';
+import * as bcrypt from 'bcryptjs';
+import { InviteStatus, Prisma, Role } from '../prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   BulkDecideVerificationDocumentsDto,
@@ -8,6 +10,7 @@ import {
 import { VerificationService } from '../verification/verification.service';
 import { InviteService } from '../invite/invite.service';
 import { ChatCryptoService } from '../chat/chat-crypto.service';
+import { STAFF_BULK_SIGNUP_ACTION } from '../staff/staff-bulk-audit.util';
 
 function csvEscape(value: unknown): string {
   if (value == null) return '';
@@ -22,6 +25,22 @@ function toCsv(headers: string[], rows: Array<Array<unknown>>): string {
     ...rows.map((row) => row.map(csvEscape).join(',')),
   ];
   return `${lines.join('\n')}\n`;
+}
+
+function generateTemporaryPassword(): string {
+  return randomBytes(12).toString('base64url').replace(/[^a-zA-Z0-9]/g, 'A').slice(0, 14);
+}
+
+function batchCounts(meta: unknown, after: unknown) {
+  const source = (meta && typeof meta === 'object' ? meta : null)
+    || (after && typeof after === 'object' ? after : null)
+    || {};
+  const record = source as { total?: unknown; created?: unknown; failed?: unknown };
+  return {
+    total: Number(record.total) || 0,
+    created: Number(record.created) || 0,
+    failed: Number(record.failed) || 0,
+  };
 }
 
 @Injectable()
@@ -2404,6 +2423,183 @@ export class AdminService {
       items,
       summary: { dueCount, purgedCount, pendingUploadCount },
       view,
+    };
+  }
+
+  async listStaffDirectory() {
+    const staff = await this.prisma.user.findMany({
+      where: { role: Role.STAFF },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        phone: true,
+        isActive: true,
+        isBanned: true,
+        lastSeenAt: true,
+        createdAt: true,
+        adminNotes: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+
+    const ids = staff.map((row) => row.id);
+    if (ids.length === 0) return { items: [] };
+
+    const now = new Date();
+    const [sessionGroups, batches] = await Promise.all([
+      this.prisma.authSession.groupBy({
+        by: ['userId'],
+        where: {
+          userId: { in: ids },
+          revokedAt: null,
+          expiresAt: { gt: now },
+        },
+        _count: { _all: true },
+      }),
+      this.prisma.adminAuditLog.findMany({
+        where: {
+          actorUserId: { in: ids },
+          action: STAFF_BULK_SIGNUP_ACTION,
+        },
+        select: { actorUserId: true, metadataJson: true, afterJson: true },
+      }),
+    ]);
+
+    const sessionByUser = new Map(sessionGroups.map((row) => [row.userId, row._count._all]));
+    const createdByUser = new Map<string, number>();
+    for (const batch of batches) {
+      if (!batch.actorUserId) continue;
+      const counts = batchCounts(batch.metadataJson, batch.afterJson);
+      createdByUser.set(batch.actorUserId, (createdByUser.get(batch.actorUserId) || 0) + counts.created);
+    }
+
+    return {
+      items: staff.map((row) => ({
+        ...row,
+        activeSessionCount: sessionByUser.get(row.id) || 0,
+        createdProfilesCount: createdByUser.get(row.id) || 0,
+      })),
+    };
+  }
+
+  async getStaffActivity(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true },
+    });
+    if (!user) throw new NotFoundException('User not found');
+
+    const [batches, assignedReports, assignedBugs, auditAgainst] = await Promise.all([
+      this.prisma.adminAuditLog.findMany({
+        where: { actorUserId: userId, action: STAFF_BULK_SIGNUP_ACTION },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: {
+          id: true,
+          createdAt: true,
+          metadataJson: true,
+          afterJson: true,
+        },
+      }),
+      this.prisma.profileReport.findMany({
+        where: { assignedToUserId: userId },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: {
+          id: true,
+          reason: true,
+          isResolved: true,
+          createdAt: true,
+          targetProfile: { select: { id: true, candidateFullName: true } },
+        },
+      }),
+      this.prisma.bugReport.findMany({
+        where: { assignedToUserId: userId },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: {
+          id: true,
+          description: true,
+          status: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.adminAuditLog.findMany({
+        where: { entityType: 'USER', entityId: userId },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: {
+          id: true,
+          action: true,
+          createdAt: true,
+          actorUser: { select: { fullName: true, email: true } },
+        },
+      }),
+    ]);
+
+    return {
+      batches: batches.map((batch) => ({
+        id: batch.id,
+        createdAt: batch.createdAt,
+        ...batchCounts(batch.metadataJson, batch.afterJson),
+      })),
+      assignedReports,
+      assignedBugs,
+      auditAgainst,
+    };
+  }
+
+  async resetStaffPassword(
+    userId: string,
+    actorUserId: string,
+    temporaryPassword?: string,
+  ) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true, fullName: true, email: true, phone: true },
+    });
+    if (!user) throw new NotFoundException('User not found');
+    if (user.role !== Role.STAFF) {
+      throw new BadRequestException('Password reset from this tool is limited to STAFF accounts');
+    }
+
+    const nextPassword = String(temporaryPassword || '').trim() || generateTemporaryPassword();
+    if (nextPassword.length < 8) {
+      throw new BadRequestException('Temporary password must be at least 8 characters');
+    }
+
+    const passwordHash = await bcrypt.hash(nextPassword, 10);
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          passwordHash,
+          tokenVersion: { increment: 1 },
+        },
+      }),
+      this.prisma.authSession.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+      this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'USER',
+          entityId: userId,
+          action: 'USER_PASSWORD_RESET',
+          metadataJson: { role: user.role },
+        },
+      }),
+    ]);
+
+    return {
+      userId: user.id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      temporaryPassword: nextPassword,
     };
   }
 

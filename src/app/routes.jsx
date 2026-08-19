@@ -85,7 +85,15 @@ export const router = createBrowserRouter([
       {
         Component: StaffRoute,
         children: [
-          { path: '/staff', lazy: lazyScreen(() => import('./staff/StaffDashboard'), 'StaffDashboardScreen') },
+          {
+            lazy: lazyScreen(() => import('./staff/StaffShell'), 'StaffShell'),
+            children: [
+              { path: '/staff', lazy: lazyScreen(() => import('./staff/StaffBulkSignup'), 'StaffBulkSignupScreen') },
+              { path: '/staff/lookup', lazy: lazyScreen(() => import('./staff/StaffUserLookup'), 'StaffUserLookupScreen') },
+              { path: '/staff/history', lazy: lazyScreen(() => import('./staff/StaffHistory'), 'StaffHistoryScreen') },
+              { path: '/staff/account', lazy: lazyScreen(() => import('./staff/StaffAccount'), 'StaffAccountScreen') },
+            ],
+          },
         ],
       },
       {

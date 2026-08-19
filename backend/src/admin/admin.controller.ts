@@ -90,6 +90,25 @@ export class AdminController {
     return this.adminService.getUserDetail(id);
   }
 
+  @Get('staff-directory')
+  listStaffDirectory() {
+    return this.adminService.listStaffDirectory();
+  }
+
+  @Get('staff/:id/activity')
+  getStaffActivity(@Param('id') id: string) {
+    return this.adminService.getStaffActivity(id);
+  }
+
+  @Post('users/:id/reset-password')
+  resetStaffPassword(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body() body?: { temporaryPassword?: string },
+  ) {
+    return this.adminService.resetStaffPassword(id, req.user.userId, body?.temporaryPassword);
+  }
+
   // PATCH /admin/users/:id/notes
   @Patch('users/:id/notes')
   patchUserAdminNotes(

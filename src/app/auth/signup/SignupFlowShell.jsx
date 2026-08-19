@@ -15,11 +15,11 @@ import { HEIGHTS } from '../../../config/constants';
 import { LanguageToggle } from '../../common/navbar';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
-const brandMaroon = '#6B1428';
-const brandMaroonLight = '#8B2540';
-const brandCream = '#FDF8F3';
-const brandInk = '#1A1A1A';
-const brandMuted = '#6B5344';
+export const brandMaroon = '#6B1428';
+export const brandMaroonLight = '#8B2540';
+export const brandCream = '#FDF8F3';
+export const brandInk = '#1A1A1A';
+export const brandMuted = '#6B5344';
 
 export const flowCanvas = brandCream;
 
@@ -63,10 +63,10 @@ export function FlowFormAlert({ message }) {
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 flex items-start gap-2.5"
+      className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 flex items-start gap-2.5 dark:border-red-900/60 dark:bg-red-950/40"
     >
-      <AlertCircle className="w-4 h-4 text-[#DC2626] flex-shrink-0 mt-0.5" strokeWidth={2.25} />
-      <p className="text-[13px] leading-snug text-[#B91C1C]">{message}</p>
+      <AlertCircle className="w-4 h-4 text-[#DC2626] dark:text-red-300 flex-shrink-0 mt-0.5" strokeWidth={2.25} />
+      <p className="text-[13px] leading-snug text-[#B91C1C] dark:text-red-200">{message}</p>
     </div>
   );
 }

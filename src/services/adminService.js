@@ -263,6 +263,23 @@ export async function createStaffUser(data) {
   return res.data;
 }
 
+export async function listStaffDirectory() {
+  const res = await api.get('/admin/staff-directory');
+  return res.data;
+}
+
+export async function getStaffActivity(userId) {
+  const res = await api.get(`/admin/staff/${userId}/activity`);
+  return res.data;
+}
+
+export async function resetStaffPassword(userId, temporaryPassword) {
+  const res = await api.post(`/admin/users/${userId}/reset-password`, {
+    temporaryPassword: temporaryPassword || undefined,
+  });
+  return res.data;
+}
+
 export async function listCommunityManagerTeam(communityManagerId) {
   const res = await api.get(`/admin/community-managers/${communityManagerId}/team`);
   return res.data;
