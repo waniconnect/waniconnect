@@ -153,6 +153,7 @@ export const UserScalarFieldEnum = {
   isActive: 'isActive',
   isBanned: 'isBanned',
   lastSeenAt: 'lastSeenAt',
+  adminNotes: 'adminNotes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   referredByManagerId: 'referredByManagerId',

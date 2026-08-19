@@ -223,6 +223,17 @@ export function CommunityDashboardScreen() {
 
   useEffect(() => { fetchReferrals(); }, [fetchReferrals]);
 
+  useEffect(() => {
+    if (!showQr) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setShowQr(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showQr]);
+
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(totalReferrals / PAGE_SIZE)),
     [totalReferrals],
@@ -562,14 +573,20 @@ export function CommunityDashboardScreen() {
                       <Eye className="w-3.5 h-3.5" />
                       View
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => nudgeMember(u)}
-                      className="flex-1 h-8 rounded-lg text-xs font-semibold bg-[#25D36615] text-[#128C7E] hover:bg-[#25D36625] inline-flex items-center justify-center gap-1"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      Nudge
-                    </button>
+                    {u.isOwnReferral ? (
+                      <button
+                        type="button"
+                        onClick={() => nudgeMember(u)}
+                        className="flex-1 h-8 rounded-lg text-xs font-semibold bg-[#25D36615] text-[#128C7E] hover:bg-[#25D36625] inline-flex items-center justify-center gap-1"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        Nudge
+                      </button>
+                    ) : (
+                      <span className="flex-1 h-8 rounded-lg text-[11px] font-medium text-[#64748B] bg-[#F8FAFC] inline-flex items-center justify-center">
+                        Contact hidden
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -827,13 +844,19 @@ export function CommunityDashboardScreen() {
                       <GenderBadge gender={ref.gender} />
                     </div>
                     <div className="flex gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => nudgeMember(ref)}
-                        className="h-8 w-8 rounded-lg bg-[#25D36615] text-[#128C7E] inline-flex items-center justify-center"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                      </button>
+                      {ref.isOwnReferral ? (
+                        <button
+                          type="button"
+                          onClick={() => nudgeMember(ref)}
+                          className="h-8 w-8 rounded-lg bg-[#25D36615] text-[#128C7E] inline-flex items-center justify-center"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <span className="h-8 px-2 rounded-lg bg-[#F8FAFC] text-[10px] text-[#64748B] inline-flex items-center justify-center">
+                          Hidden
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => navigate(`/community/profile/${ref.profileId || ref.id}`)}
@@ -899,10 +922,11 @@ export function CommunityDashboardScreen() {
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="Referral QR code"
+            aria-labelledby="community-referral-qr-title"
+            aria-describedby="community-referral-qr-desc"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[#0F172A]">Scan to join</h3>
+              <h3 id="community-referral-qr-title" className="text-base font-semibold text-[#0F172A]">Scan to join</h3>
               <button
                 type="button"
                 onClick={() => setShowQr(false)}
@@ -911,7 +935,7 @@ export function CommunityDashboardScreen() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-[#64748B] mb-4">
+            <p id="community-referral-qr-desc" className="text-xs text-[#64748B] mb-4">
               Print this QR for events, WhatsApp status, or community notice boards.
             </p>
             <div className="flex justify-center p-4 rounded-xl bg-[#FDF8F3] border border-[#E8DFD4]">

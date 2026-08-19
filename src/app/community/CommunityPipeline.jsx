@@ -11,6 +11,9 @@ import {
   getCommunityTeam,
   getCommunityAuditLogs,
 } from '../../services/communityService';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '../components/ui/select';
 
 const COLUMNS = [
   { key: 'NEW', label: 'New' },
@@ -54,6 +57,17 @@ export function CommunityPipelineScreen() {
   useEffect(() => {
     load();
   }, []);
+
+  useEffect(() => {
+    if (!assignFor) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setAssignFor(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [assignFor]);
 
   const teamOptions = [
     team?.owner
@@ -174,15 +188,16 @@ export function CommunityPipelineScreen() {
             <h3 className="font-semibold mb-1">Assign follow-up</h3>
             <p className="text-xs text-[#94A3B8] mb-3">{assignFor.fullName}</p>
             <label className="text-xs font-semibold block mb-1">Staff</label>
-            <select
-              className="w-full h-10 rounded-xl border border-[#E8DFD4] dark:border-border bg-transparent px-3 text-sm mb-3"
-              value={assigneeId}
-              onChange={(e) => setAssigneeId(e.target.value)}
-            >
-              {teamOptions.map((o) => (
-                <option key={o.id} value={o.id}>{o.label}</option>
-              ))}
-            </select>
+            <Select value={assigneeId} onValueChange={setAssigneeId}>
+              <SelectTrigger className="w-full mb-3">
+                <SelectValue placeholder="Select assignee" />
+              </SelectTrigger>
+              <SelectContent>
+                {teamOptions.map((o) => (
+                  <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <label className="text-xs font-semibold block mb-1">Due date (optional)</label>
             <input
               type="date"

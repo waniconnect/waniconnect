@@ -10,6 +10,7 @@ import {
 	ProfileFor,
 	Role,
 	User,
+	CrmReferralStatus,
 } from '../prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
@@ -164,6 +165,7 @@ export class AuthService {
 		const email = this.normalizeOptionalEmail(dto.email);
 		const phone = this.normalizePhone(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+		const referredByManagerId = await this.resolveReferralManagerId(dto.referralSlug);
 
 		await this.assertPreSignupVerifications(email || '', phone, phoneCountryCode, {
 			phoneProof: dto.phoneProof,
@@ -203,6 +205,10 @@ export class AuthService {
 					emailVerifiedAt: verifiedAt,
 					phoneVerified,
 					passwordHash: passwordHash ?? null,
+					referredByManagerId,
+					...(referredByManagerId
+						? { crmStatus: CrmReferralStatus.NEW }
+						: {}),
 				},
 			});
 
@@ -1168,6 +1174,7 @@ export class AuthService {
 			phoneProof?: string;
 			legalConsentAccepted?: boolean;
 			legalConsentPolicyVersion?: string;
+			referralSlug?: string;
 		},
 		options: {
 			attestedByStaff?: boolean;
@@ -1189,6 +1196,7 @@ export class AuthService {
 		const creatorEmail = this.normalizeOptionalEmail(dto.creatorEmail);
 		const creatorPhone = this.normalizePhone(dto.creatorPhone);
 		const creatorPhoneCountryCode = this.normalizeCountryCode(dto.creatorPhoneCountryCode);
+		const referredByManagerId = await this.resolveReferralManagerId(dto.referralSlug);
 
 		await this.assertPreSignupVerifications(
 			creatorEmail || '',
@@ -1292,6 +1300,10 @@ export class AuthService {
 					emailVerifiedAt: creatorVerifiedAt,
 					phoneVerified: attestedByStaff ? false : true,
 					passwordHash: passwordHash ?? null,
+					referredByManagerId,
+					...(referredByManagerId
+						? { crmStatus: CrmReferralStatus.NEW }
+						: {}),
 				},
 			});
 
@@ -1399,9 +1411,6 @@ export class AuthService {
 	private validateSelfBulkRow(item: StaffBulkSignupItem): void {
 		if (!item.name?.trim() && !(item as { firstName?: string }).firstName?.trim()) {
 			throw new BadRequestException('Candidate name is required for Self flow');
-		}
-		if (!item.email?.trim()) {
-			throw new BadRequestException('Candidate email is required for Self flow');
 		}
 		if (!item.phone?.trim()) {
 			throw new BadRequestException('Candidate phone is required for Self flow');
@@ -1657,6 +1666,19 @@ export class AuthService {
 	private normalizeCountryCode(value?: string | null): string {
 		const digits = (value || '91').replace(/\D/g, '');
 		return digits || '91';
+	}
+
+	private async resolveReferralManagerId(referralSlug?: string): Promise<string | undefined> {
+		const slug = String(referralSlug || '').trim().toLowerCase();
+		if (!slug) return undefined;
+		const manager = await this.prisma.communityManager.findUnique({
+			where: { slug },
+			select: { id: true, isActive: true },
+		});
+		if (!manager || !manager.isActive) {
+			throw new BadRequestException('Invalid referral link');
+		}
+		return manager.id;
 	}
 
 	private slugifyNamePart(value?: string | null): string {

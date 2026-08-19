@@ -22,6 +22,15 @@ import {
   BulkDecideVerificationDocumentsDto,
   DecideVerificationDocumentDto,
 } from '../verification/dto/verification-document.dto';
+import {
+  AddCommunityNetworkMemberDto,
+  AddCommunityTeamMemberDto,
+  CommunityReferralsQueryDto,
+  CreateCommunityManagerDto,
+  CreateCommunityNetworkDto,
+  UpdateCommunityManagerDto,
+  UpdateCommunityNetworkDto,
+} from './dto/community-admin.dto';
 
 /**
  * All admin routes require ADMIN role.
@@ -463,16 +472,7 @@ export class AdminController {
 
   @Post('community-managers')
   createCommunityManager(
-    @Body()
-    body: {
-      fullName: string;
-      email: string;
-      phone?: string;
-      password: string;
-      groupName: string;
-      slug: string;
-      description?: string;
-    },
+    @Body() body: CreateCommunityManagerDto,
   ) {
     return this.adminService.createCommunityManager(body);
   }
@@ -480,7 +480,7 @@ export class AdminController {
   @Patch('community-managers/:id')
   updateCommunityManager(
     @Param('id') id: string,
-    @Body() body: { groupName?: string; slug?: string; description?: string; isActive?: boolean },
+    @Body() body: UpdateCommunityManagerDto,
   ) {
     return this.adminService.updateCommunityManager(id, body);
   }
@@ -498,14 +498,7 @@ export class AdminController {
   @Post('community-managers/:id/team')
   addCommunityManagerTeamMember(
     @Param('id') id: string,
-    @Body()
-    body: {
-      fullName: string;
-      email: string;
-      phone?: string;
-      password: string;
-      role?: 'ADMIN' | 'STAFF';
-    },
+    @Body() body: AddCommunityTeamMemberDto,
   ) {
     return this.adminService.addCommunityManagerTeamMember(id, body);
   }
@@ -516,14 +509,14 @@ export class AdminController {
   }
 
   @Post('community-networks')
-  createCommunityNetwork(@Body() body: { name: string; description?: string }) {
+  createCommunityNetwork(@Body() body: CreateCommunityNetworkDto) {
     return this.adminService.createCommunityNetwork(body);
   }
 
   @Patch('community-networks/:id')
   updateCommunityNetwork(
     @Param('id') id: string,
-    @Body() body: { name?: string; description?: string; isActive?: boolean },
+    @Body() body: UpdateCommunityNetworkDto,
   ) {
     return this.adminService.updateCommunityNetwork(id, body);
   }
@@ -531,7 +524,7 @@ export class AdminController {
   @Post('community-networks/:id/members')
   addCommunityNetworkMember(
     @Param('id') id: string,
-    @Body() body: { communityManagerId: string },
+    @Body() body: AddCommunityNetworkMemberDto,
   ) {
     return this.adminService.addCommunityNetworkMember(id, body.communityManagerId);
   }
@@ -562,15 +555,12 @@ export class AdminController {
 
   @Get('community-referrals')
   listAllCommunityReferrals(
-    @Query('search') search?: string,
-    @Query('page') page?: string,
-    @Query('pageSize') pageSize?: string,
-    @Query('limit') limit?: string,
+    @Query() query: CommunityReferralsQueryDto,
   ) {
     return this.adminService.listAllCommunityReferrals({
-      search,
-      page: page ? Number(page) : undefined,
-      pageSize: pageSize ? Number(pageSize) : limit ? Number(limit) : undefined,
+      search: query.search,
+      page: query.page,
+      pageSize: query.pageSize ?? query.limit,
     });
   }
 

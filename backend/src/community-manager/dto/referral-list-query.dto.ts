@@ -1,5 +1,6 @@
-import { IsOptional, IsString, IsInt, Min, IsIn } from 'class-validator';
+import { IsOptional, IsString, IsInt, Min, IsIn, Max } from 'class-validator';
 import { Type } from 'class-transformer';
+import { CRM_REFERRAL_STATUSES } from './update-crm-status.dto';
 
 export class ReferralListQueryDto {
 	@IsOptional()
@@ -16,6 +17,7 @@ export class ReferralListQueryDto {
 	@Type(() => Number)
 	@IsInt()
 	@Min(1)
+	@Max(100)
 	limit?: number;
 
 	@IsOptional()
@@ -45,6 +47,6 @@ export class ReferralListQueryDto {
 	originManagerId?: string;
 
 	@IsOptional()
-	@IsString()
+	@IsIn([...CRM_REFERRAL_STATUSES])
 	crmStatus?: string;
 }

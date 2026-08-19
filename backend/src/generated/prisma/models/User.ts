@@ -61,6 +61,7 @@ export type UserMinAggregateOutputType = {
   isActive: boolean | null
   isBanned: boolean | null
   lastSeenAt: Date | null
+  adminNotes: string | null
   createdAt: Date | null
   updatedAt: Date | null
   referredByManagerId: string | null
@@ -94,6 +95,7 @@ export type UserMaxAggregateOutputType = {
   isActive: boolean | null
   isBanned: boolean | null
   lastSeenAt: Date | null
+  adminNotes: string | null
   createdAt: Date | null
   updatedAt: Date | null
   referredByManagerId: string | null
@@ -127,6 +129,7 @@ export type UserCountAggregateOutputType = {
   isActive: number
   isBanned: number
   lastSeenAt: number
+  adminNotes: number
   createdAt: number
   updatedAt: number
   referredByManagerId: number
@@ -170,6 +173,7 @@ export type UserMinAggregateInputType = {
   isActive?: true
   isBanned?: true
   lastSeenAt?: true
+  adminNotes?: true
   createdAt?: true
   updatedAt?: true
   referredByManagerId?: true
@@ -203,6 +207,7 @@ export type UserMaxAggregateInputType = {
   isActive?: true
   isBanned?: true
   lastSeenAt?: true
+  adminNotes?: true
   createdAt?: true
   updatedAt?: true
   referredByManagerId?: true
@@ -236,6 +241,7 @@ export type UserCountAggregateInputType = {
   isActive?: true
   isBanned?: true
   lastSeenAt?: true
+  adminNotes?: true
   createdAt?: true
   updatedAt?: true
   referredByManagerId?: true
@@ -356,6 +362,7 @@ export type UserGroupByOutputType = {
   isActive: boolean
   isBanned: boolean
   lastSeenAt: Date | null
+  adminNotes: string | null
   createdAt: Date
   updatedAt: Date
   referredByManagerId: string | null
@@ -412,6 +419,7 @@ export type UserWhereInput = {
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  adminNotes?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -482,6 +490,7 @@ export type UserOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -555,6 +564,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  adminNotes?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -625,6 +635,7 @@ export type UserOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -666,6 +677,7 @@ export type UserScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   isBanned?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  adminNotes?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -699,6 +711,7 @@ export type UserCreateInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -768,6 +781,7 @@ export type UserUncheckedCreateInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -837,6 +851,7 @@ export type UserUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -906,6 +921,7 @@ export type UserUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -975,6 +991,7 @@ export type UserCreateManyInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -1008,6 +1025,7 @@ export type UserUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -1040,6 +1058,7 @@ export type UserUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1073,6 +1092,7 @@ export type UserCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  adminNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrder
@@ -1110,6 +1130,7 @@ export type UserMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  adminNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrder
@@ -1143,6 +1164,7 @@ export type UserMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  adminNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrder
@@ -1798,6 +1820,7 @@ export type UserCreateWithoutAuthSessionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -1866,6 +1889,7 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -1950,6 +1974,7 @@ export type UserUpdateWithoutAuthSessionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -2018,6 +2043,7 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2086,6 +2112,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -2154,6 +2181,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -2238,6 +2266,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -2306,6 +2335,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2374,6 +2404,7 @@ export type UserCreateWithoutSettingsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -2442,6 +2473,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -2526,6 +2558,7 @@ export type UserUpdateWithoutSettingsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -2594,6 +2627,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2662,6 +2696,7 @@ export type UserCreateWithoutAccountClosureEventsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -2730,6 +2765,7 @@ export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -2814,6 +2850,7 @@ export type UserUpdateWithoutAccountClosureEventsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -2882,6 +2919,7 @@ export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2950,6 +2988,7 @@ export type UserCreateWithoutConsentRecordsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -3018,6 +3057,7 @@ export type UserUncheckedCreateWithoutConsentRecordsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -3102,6 +3142,7 @@ export type UserUpdateWithoutConsentRecordsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -3170,6 +3211,7 @@ export type UserUncheckedUpdateWithoutConsentRecordsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3238,6 +3280,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -3306,6 +3349,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -3379,6 +3423,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -3447,6 +3492,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -3531,6 +3577,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -3599,6 +3646,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3678,6 +3726,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -3746,6 +3795,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3814,6 +3864,7 @@ export type UserCreateWithoutUsernameHandleInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -3882,6 +3933,7 @@ export type UserUncheckedCreateWithoutUsernameHandleInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -3966,6 +4018,7 @@ export type UserUpdateWithoutUsernameHandleInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -4034,6 +4087,7 @@ export type UserUncheckedUpdateWithoutUsernameHandleInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4102,6 +4156,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -4170,6 +4225,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -4254,6 +4310,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -4322,6 +4379,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4390,6 +4448,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -4458,6 +4517,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -4531,6 +4591,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -4599,6 +4660,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -4683,6 +4745,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -4751,6 +4814,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4830,6 +4894,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -4898,6 +4963,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4966,6 +5032,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -5034,6 +5101,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -5118,6 +5186,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -5186,6 +5255,7 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5254,6 +5324,7 @@ export type UserCreateWithoutSentInvitesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -5322,6 +5393,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -5406,6 +5478,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -5474,6 +5547,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5542,6 +5616,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -5610,6 +5685,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -5694,6 +5770,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -5762,6 +5839,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5830,6 +5908,7 @@ export type UserCreateWithoutNotificationsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -5898,6 +5977,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -5982,6 +6062,7 @@ export type UserUpdateWithoutNotificationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -6050,6 +6131,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6118,6 +6200,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -6186,6 +6269,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -6270,6 +6354,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -6338,6 +6423,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6406,6 +6492,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -6474,6 +6561,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -6547,6 +6635,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -6615,6 +6704,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -6699,6 +6789,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -6767,6 +6858,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6846,6 +6938,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -6914,6 +7007,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6982,6 +7076,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -7050,6 +7145,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -7134,6 +7230,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -7202,6 +7299,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7270,6 +7368,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -7338,6 +7437,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -7422,6 +7522,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -7490,6 +7591,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7558,6 +7660,7 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -7626,6 +7729,7 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -7710,6 +7814,7 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -7778,6 +7883,7 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7846,6 +7952,7 @@ export type UserCreateWithoutChatMessageStatesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -7914,6 +8021,7 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -7998,6 +8106,7 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -8066,6 +8175,7 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8134,6 +8244,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -8202,6 +8313,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -8286,6 +8398,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -8354,6 +8467,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8422,6 +8536,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -8490,6 +8605,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -8574,6 +8690,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -8642,6 +8759,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8710,6 +8828,7 @@ export type UserCreateWithoutProfileReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -8778,6 +8897,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -8851,6 +8971,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -8919,6 +9040,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -9003,6 +9125,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -9071,6 +9194,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9150,6 +9274,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -9218,6 +9343,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9286,6 +9412,7 @@ export type UserCreateWithoutBugReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -9354,6 +9481,7 @@ export type UserUncheckedCreateWithoutBugReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -9427,6 +9555,7 @@ export type UserCreateWithoutAssignedBugReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -9495,6 +9624,7 @@ export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -9579,6 +9709,7 @@ export type UserUpdateWithoutBugReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -9647,6 +9778,7 @@ export type UserUncheckedUpdateWithoutBugReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9726,6 +9858,7 @@ export type UserUpdateWithoutAssignedBugReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -9794,6 +9927,7 @@ export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9862,6 +9996,7 @@ export type UserCreateWithoutProductFeedbacksInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -9930,6 +10065,7 @@ export type UserUncheckedCreateWithoutProductFeedbacksInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -10003,6 +10139,7 @@ export type UserCreateWithoutAssignedProductFeedbacksInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -10071,6 +10208,7 @@ export type UserUncheckedCreateWithoutAssignedProductFeedbacksInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -10155,6 +10293,7 @@ export type UserUpdateWithoutProductFeedbacksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -10223,6 +10362,7 @@ export type UserUncheckedUpdateWithoutProductFeedbacksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10302,6 +10442,7 @@ export type UserUpdateWithoutAssignedProductFeedbacksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -10370,6 +10511,7 @@ export type UserUncheckedUpdateWithoutAssignedProductFeedbacksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10438,6 +10580,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -10506,6 +10649,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -10590,6 +10734,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -10658,6 +10803,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10726,6 +10872,7 @@ export type UserCreateWithoutOtpCodesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -10794,6 +10941,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -10878,6 +11026,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -10946,6 +11095,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11014,6 +11164,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -11082,6 +11233,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -11155,6 +11307,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -11223,6 +11376,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -11312,6 +11466,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -11380,6 +11535,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11467,6 +11623,7 @@ export type UserScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  adminNotes?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredByManagerId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -11500,6 +11657,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -11568,6 +11726,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -11652,6 +11811,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -11720,6 +11880,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11788,6 +11949,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -11856,6 +12018,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -11940,6 +12103,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -12008,6 +12172,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12076,6 +12241,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -12144,6 +12310,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   referredByManagerId?: string | null
@@ -12228,6 +12395,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -12296,6 +12464,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12364,6 +12533,7 @@ export type UserCreateManyReferredByManagerInput = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
+  adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   crmStatus?: $Enums.CrmReferralStatus
@@ -12396,6 +12566,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -12464,6 +12635,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -12532,6 +12704,7 @@ export type UserUncheckedUpdateManyWithoutReferredByManagerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
@@ -12874,6 +13047,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: boolean
+  adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   referredByManagerId?: boolean
@@ -12945,6 +13119,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: boolean
+  adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   referredByManagerId?: boolean
@@ -12979,6 +13154,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: boolean
+  adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   referredByManagerId?: boolean
@@ -13013,13 +13189,14 @@ export type UserSelectScalar = {
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: boolean
+  adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   referredByManagerId?: boolean
   crmStatus?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "firstName" | "lastName" | "fullName" | "gender" | "dateOfBirth" | "email" | "phone" | "phoneCountryCode" | "phoneVerified" | "emailVerified" | "emailVerifiedAt" | "emailVerificationTokenHash" | "emailVerificationExpiresAt" | "emailVerificationSentAt" | "tokenVersion" | "contactVerificationDeadline" | "verificationHeldAt" | "pendingEmail" | "pendingPhone" | "pendingPhoneCountryCode" | "passwordHash" | "isActive" | "isBanned" | "lastSeenAt" | "createdAt" | "updatedAt" | "referredByManagerId" | "crmStatus", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "firstName" | "lastName" | "fullName" | "gender" | "dateOfBirth" | "email" | "phone" | "phoneCountryCode" | "phoneVerified" | "emailVerified" | "emailVerifiedAt" | "emailVerificationTokenHash" | "emailVerificationExpiresAt" | "emailVerificationSentAt" | "tokenVersion" | "contactVerificationDeadline" | "verificationHeldAt" | "pendingEmail" | "pendingPhone" | "pendingPhoneCountryCode" | "passwordHash" | "isActive" | "isBanned" | "lastSeenAt" | "adminNotes" | "createdAt" | "updatedAt" | "referredByManagerId" | "crmStatus", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdProfiles?: boolean | Prisma.User$createdProfilesArgs<ExtArgs>
   candidateProfile?: boolean | Prisma.User$candidateProfileArgs<ExtArgs>
@@ -13159,6 +13336,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isActive: boolean
     isBanned: boolean
     lastSeenAt: Date | null
+    /**
+     * Private admin-only note on this account (not visible to users).
+     */
+    adminNotes: string | null
     createdAt: Date
     updatedAt: Date
     referredByManagerId: string | null
@@ -13652,6 +13833,7 @@ export interface UserFieldRefs {
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly isBanned: Prisma.FieldRef<"User", 'Boolean'>
   readonly lastSeenAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly adminNotes: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly referredByManagerId: Prisma.FieldRef<"User", 'String'>

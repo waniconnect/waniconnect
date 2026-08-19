@@ -22,6 +22,7 @@ import { ReferralSignupDto } from './dto/referral-signup.dto';
 import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
+import { BulkCrmStatusDto, EscalateReferralDto } from './dto/community-actions.dto';
 import { AuthService } from '../auth/auth.service';
 import { AuthSessionService, type SessionRequestMeta } from '../auth/auth-session.service';
 import { sessionMetaFromRequest } from '../auth/session-meta';
@@ -790,6 +791,44 @@ export class CommunityManagerService {
 		return updated;
 	}
 
+	async updateBulkCrmStatus(userId: string, dto: BulkCrmStatusDto) {
+		const cm = await this.getCommunityManager(userId);
+		const uniqueUserIds = [...new Set((dto.userIds || []).filter(Boolean))];
+		if (uniqueUserIds.length === 0) {
+			throw new BadRequestException('At least one referral user id is required');
+		}
+		if (uniqueUserIds.length > 100) {
+			throw new BadRequestException('You can update up to 100 referrals in one request');
+		}
+
+		const users = await this.prisma.user.findMany({
+			where: { id: { in: uniqueUserIds } },
+			select: { id: true, referredByManagerId: true },
+		});
+		const forbidden = users.filter((u) => u.referredByManagerId !== cm.id).map((u) => u.id);
+		if (forbidden.length > 0) {
+			throw new ForbiddenException('Bulk status updates are only allowed for your own referrals');
+		}
+		const foundIds = new Set(users.map((u) => u.id));
+		const missingIds = uniqueUserIds.filter((id) => !foundIds.has(id));
+		if (missingIds.length > 0) {
+			throw new NotFoundException(`Unknown referral ids: ${missingIds.join(', ')}`);
+		}
+
+		const result = await this.prisma.user.updateMany({
+			where: { id: { in: uniqueUserIds }, referredByManagerId: cm.id },
+			data: { crmStatus: dto.crmStatus as CrmReferralStatus },
+		});
+
+		await this.writeAudit(cm.id, userId, 'UPDATE_CRM_STATUS', 'User', undefined, {
+			bulk: true,
+			crmStatus: dto.crmStatus,
+			userIds: uniqueUserIds,
+			updatedCount: result.count,
+		});
+		return { updatedCount: result.count, crmStatus: dto.crmStatus };
+	}
+
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Team seats (V2) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async listTeam(userId: string) {
@@ -993,7 +1032,10 @@ export class CommunityManagerService {
 	async respondToAdopt(userId: string, requestId: string, approve: boolean) {
 		const request = await this.prisma.communityAdoptRequest.findUnique({
 			where: { id: requestId },
-			include: { profile: { select: { candidateUserId: true } } },
+			include: {
+				profile: { select: { candidateUserId: true, candidateFullName: true } },
+				requestingManager: { select: { userId: true, groupName: true } },
+			},
 		});
 		if (!request) throw new NotFoundException('Adopt request not found');
 		if (request.profile.candidateUserId !== userId) {
@@ -1010,6 +1052,21 @@ export class CommunityManagerService {
 				respondedAt: new Date(),
 			},
 		});
+		try {
+			await this.notificationsService.createInboxNotification({
+				userId: request.requestingManager.userId,
+				type: NotificationType.INTRO_UPDATE,
+				title: approve ? 'Adopt request approved' : 'Adopt request declined',
+				message: approve
+					? `${request.profile.candidateFullName || 'Candidate'} approved your adopt request.`
+					: `${request.profile.candidateFullName || 'Candidate'} declined your adopt request.`,
+				actorProfileId: request.profileId,
+				targetProfileId: request.profileId,
+				url: '/community',
+			});
+		} catch {
+			/* no-op */
+		}
 		return { request: updated };
 	}
 
@@ -1267,6 +1324,19 @@ export class CommunityManagerService {
 			} catch {
 				/* ignore */
 			}
+		}
+		try {
+			await this.notificationsService.createInboxNotification({
+				userId: intro.requestingManager.userId,
+				type: NotificationType.INTRO_UPDATE,
+				title: 'Intro response update',
+				message: `${profile.candidateFullName} ${approve ? 'approved' : 'declined'} an intro request.`,
+				actorProfileId: profile.id,
+				targetProfileId: isA ? intro.profileBId : intro.profileAId,
+				url: '/community',
+			});
+		} catch {
+			/* no-op */
 		}
 
 		return { intro: updated };
@@ -1544,6 +1614,56 @@ export class CommunityManagerService {
 			},
 		});
 		return { items };
+	}
+
+	async escalateReferral(userId: string, profileId: string, dto: EscalateReferralDto) {
+		const cm = await this.getCommunityManager(userId);
+		const profile = await this.prisma.profile.findUnique({
+			where: { id: profileId },
+			select: { id: true, candidateUserId: true, candidateFullName: true },
+		});
+		if (!profile?.candidateUserId) {
+			throw new NotFoundException('Profile not found');
+		}
+		const target = await this.prisma.user.findUnique({
+			where: { id: profile.candidateUserId },
+			select: { referredByManagerId: true },
+		});
+		await this.assertCanViewReferredUser(cm.id, target?.referredByManagerId);
+
+		const admins = await this.prisma.user.findMany({
+			where: { role: { in: [Role.ADMIN, Role.STAFF] }, isActive: true, isBanned: false },
+			select: { id: true },
+			take: 25,
+		});
+		const reasonCategory = dto.reasonCategory?.trim() || 'GENERAL';
+		const severity = dto.severity?.trim() || 'MEDIUM';
+		const note = dto.note?.trim() || '';
+
+		await this.writeAudit(cm.id, userId, 'ESCALATE_REFERRAL', 'Profile', profileId, {
+			reasonCategory,
+			severity,
+			note: note || null,
+		});
+
+		await Promise.all(
+			admins.map(async (admin) => {
+				try {
+					await this.notificationsService.createInboxNotification({
+						userId: admin.id,
+						type: NotificationType.INTRO_UPDATE,
+						title: 'Community escalation',
+						message: `${cm.groupName} escalated ${profile.candidateFullName || 'a referral'} (${severity}). ${note || 'No additional notes.'}`,
+						targetProfileId: profileId,
+						url: '/admin/moderation',
+					});
+				} catch {
+					/* ignore duplicates */
+				}
+			}),
+		);
+
+		return { success: true };
 	}
 
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Referral Link â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -1946,7 +2066,10 @@ export class CommunityManagerService {
 	) {
 		const permission = await this.prisma.profileEditPermission.findUnique({
 			where: { id: permissionId },
-			include: { profile: { select: { candidateUserId: true } } },
+			include: {
+				profile: { select: { candidateUserId: true, candidateFullName: true } },
+				manager: { select: { userId: true, groupName: true } },
+			},
 		});
 
 		if (!permission) {
@@ -1971,6 +2094,18 @@ export class CommunityManagerService {
 				...(approve ? { expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000) } : {}),
 			},
 		});
+		try {
+			await this.notificationsService.createInboxNotification({
+				userId: permission.manager.userId,
+				type: NotificationType.INTRO_UPDATE,
+				title: approve ? 'Edit permission approved' : 'Edit permission denied',
+				message: `${permission.profile.candidateFullName || 'Candidate'} ${approve ? 'approved' : 'denied'} your edit permission request.`,
+				targetProfileId: permission.profileId,
+				url: '/community',
+			});
+		} catch {
+			/* no-op */
+		}
 
 		return {
 			success: true,

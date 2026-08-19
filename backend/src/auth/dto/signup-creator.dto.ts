@@ -104,4 +104,10 @@ export class SignupCreatorDto extends LegalConsentFieldsDto {
 	@IsString()
 	@MinLength(20)
 	phoneProof!: string;
+
+	/** Optional community referral slug from /join/:slug redirects. */
+	@IsOptional()
+	@IsString()
+	@MinLength(2)
+	referralSlug?: string;
 }

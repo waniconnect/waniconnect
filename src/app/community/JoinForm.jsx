@@ -157,17 +157,6 @@ export function JoinForm() {
   }, [profileFor, whatsappPhone.phone, whatsappPhone.countryCode]);
 
   useEffect(() => {
-    const html = document.documentElement;
-    const hadDark = html.classList.contains('dark');
-    html.classList.remove('dark');
-    const obs = new MutationObserver(() => {
-      if (html.classList.contains('dark')) html.classList.remove('dark');
-    });
-    obs.observe(html, { attributes: true, attributeFilter: ['class'] });
-    return () => { obs.disconnect(); if (hadDark) html.classList.add('dark'); };
-  }, []);
-
-  useEffect(() => {
     let cancelled = false;
     setSlugLoading(true);
     validateReferralSlug(slug)

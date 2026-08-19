@@ -264,20 +264,20 @@ export function AdminCommunityScreen() {
         <AdminCard className="mb-6 p-5">
           <h2 className="mb-3 font-semibold">Partner health</h2>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
-              <p className="text-[10px] uppercase text-[#94A3B8]">Ready to match</p>
+            <div className="rounded-xl bg-muted/40 p-3">
+              <p className="text-[10px] uppercase text-muted-foreground">Ready to match</p>
               <p className="text-xl font-bold">{metrics.readyToMatch ?? 0}</p>
             </div>
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
-              <p className="text-[10px] uppercase text-[#94A3B8]">Intros connected</p>
+            <div className="rounded-xl bg-muted/40 p-3">
+              <p className="text-[10px] uppercase text-muted-foreground">Intros connected</p>
               <p className="text-xl font-bold">{metrics.intros?.CONNECTED ?? 0}</p>
             </div>
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
-              <p className="text-[10px] uppercase text-[#94A3B8]">Adopts approved</p>
+            <div className="rounded-xl bg-muted/40 p-3">
+              <p className="text-[10px] uppercase text-muted-foreground">Adopts approved</p>
               <p className="text-xl font-bold">{metrics.adopts?.APPROVED ?? 0}</p>
             </div>
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
-              <p className="text-[10px] uppercase text-[#94A3B8]">Intros shared</p>
+            <div className="rounded-xl bg-muted/40 p-3">
+              <p className="text-[10px] uppercase text-muted-foreground">Intros shared</p>
               <p className="text-xl font-bold">{metrics.intros?.SHARED ?? 0}</p>
             </div>
           </div>
@@ -287,7 +287,7 @@ export function AdminCommunityScreen() {
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <AdminCard className="p-5">
           <div className="mb-3 flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#6B1428] dark:text-[#E8D5A3]" />
+            <Users className="h-4 w-4 text-primary" />
             <h2 className="font-semibold">Add community manager</h2>
           </div>
           <form onSubmit={onCreateCm} className="grid gap-3 sm:grid-cols-2">
@@ -319,10 +319,10 @@ export function AdminCommunityScreen() {
 
         <AdminCard className="p-5">
           <div className="mb-3 flex items-center gap-2">
-            <UserPlus className="h-4 w-4 text-[#6B1428] dark:text-[#E8D5A3]" />
+            <UserPlus className="h-4 w-4 text-primary" />
             <h2 className="font-semibold">Add community org staff</h2>
           </div>
-          <p className="mb-3 text-xs text-[#6B7280]">
+          <p className="mb-3 text-xs text-muted-foreground">
             Creates a COMMUNITY_MANAGER login attached to an existing organization as ADMIN or STAFF.
           </p>
           <AdminSelect
@@ -351,8 +351,8 @@ export function AdminCommunityScreen() {
             </AdminButton>
           </form>
           {selectedCmId ? (
-            <div className="mt-4 border-t border-[#E5E7EB] pt-3 dark:border-card">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">
+            <div className="mt-4 border-t border-border pt-3">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Team {teamLoading ? '…' : `(${team.length})`}
               </p>
               <ul className="space-y-2">
@@ -363,7 +363,7 @@ export function AdminCommunityScreen() {
                   </li>
                 ))}
                 {!teamLoading && team.length === 0 ? (
-                  <li className="text-sm text-[#6B7280]">No additional org members yet.</li>
+                  <li className="text-sm text-muted-foreground">No additional org members yet.</li>
                 ) : null}
               </ul>
             </div>
@@ -372,12 +372,12 @@ export function AdminCommunityScreen() {
       </div>
 
       <AdminCard className="mb-6 overflow-hidden">
-        <div className="border-b border-[#E5E7EB] px-5 py-4 dark:border-card">
+        <div className="border-b border-border px-5 py-4">
           <h2 className="font-semibold">Community managers</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-card">
+            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Group</th>
                 <th className="px-4 py-3">Login</th>
@@ -389,11 +389,11 @@ export function AdminCommunityScreen() {
             </thead>
             <tbody>
               {managers.map((m) => (
-                <tr key={m.id} className="border-t border-[#F3F4F6] dark:border-card">
+                <tr key={m.id} className="border-t border-border">
                   <td className="px-4 py-3 font-medium">{m.groupName}</td>
                   <td className="px-4 py-3">
                     <div>{m.fullName}</div>
-                    <div className="text-xs text-[#94A3B8]">{m.email}</div>
+                    <div className="text-xs text-muted-foreground">{m.email}</div>
                   </td>
                   <td className="px-4 py-3 font-mono text-xs">/join/{m.slug}</td>
                   <td className="px-4 py-3">{m.referralCount ?? 0}</td>
@@ -427,10 +427,10 @@ export function AdminCommunityScreen() {
 
       <AdminCard className="mb-6 p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Network className="h-4 w-4 text-[#6B1428] dark:text-[#E8D5A3]" />
+          <Network className="h-4 w-4 text-primary" />
           <h2 className="font-semibold">Shared networks</h2>
         </div>
-        <p className="mb-3 text-xs text-[#6B7280]">
+        <p className="mb-3 text-xs text-muted-foreground">
           Managers in the same network can browse each other&apos;s referrals (contacts stay private).
         </p>
         <form onSubmit={onCreateNetwork} className="mb-4 flex flex-wrap gap-2">
@@ -448,7 +448,7 @@ export function AdminCommunityScreen() {
         </form>
         <div className="space-y-3">
           {networks.map((n) => (
-            <div key={n.id} className="rounded-xl border border-[#E5E7EB] p-4 dark:border-border">
+            <div key={n.id} className="rounded-xl border border-border p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="font-semibold">{n.name}</p>
                 <AdminBadge tone={n.isActive ? 'green' : 'red'}>{n.isActive ? 'Active' : 'Inactive'}</AdminBadge>
@@ -457,7 +457,7 @@ export function AdminCommunityScreen() {
                 {(n.members || []).map((m) => (
                   <span
                     key={m.membershipId || m.id}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#6B142812] px-2.5 py-1 text-xs font-medium dark:bg-[#E8D5A320]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-medium"
                   >
                     {m.groupName}
                     <button
@@ -476,7 +476,7 @@ export function AdminCommunityScreen() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <select
-                  className="h-9 rounded-lg border border-[#E5E7EB] bg-transparent px-2 text-sm dark:border-border"
+                  className="h-9 rounded-lg border border-border bg-transparent px-2 text-sm"
                   value={addMember[n.id] || ''}
                   onChange={(e) => setAddMember((p) => ({ ...p, [n.id]: e.target.value }))}
                 >
@@ -491,16 +491,16 @@ export function AdminCommunityScreen() {
               </div>
             </div>
           ))}
-          {networks.length === 0 ? <p className="text-sm text-[#6B7280]">No networks yet.</p> : null}
+          {networks.length === 0 ? <p className="text-sm text-muted-foreground">No networks yet.</p> : null}
         </div>
       </AdminCard>
 
       <AdminCard className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 dark:border-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <Link2 className="h-4 w-4 text-[#6B1428] dark:text-[#E8D5A3]" />
+            <Link2 className="h-4 w-4 text-primary" />
             <h2 className="font-semibold">All referrals</h2>
-            {referralsLoading ? <span className="text-xs text-[#6B7280]">Loading…</span> : null}
+            {referralsLoading ? <span className="text-xs text-muted-foreground">Loading…</span> : null}
           </div>
           <div className="flex w-full flex-col gap-2 sm:max-w-md sm:flex-row sm:items-center">
             <AdminInput
@@ -529,7 +529,7 @@ export function AdminCommunityScreen() {
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-card">
+            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Brought by</th>
@@ -540,17 +540,17 @@ export function AdminCommunityScreen() {
             </thead>
             <tbody>
               {referrals.map((r) => (
-                <tr key={r.userId} className="border-t border-[#F3F4F6] dark:border-card">
+                <tr key={r.userId} className="border-t border-border">
                   <td className="px-4 py-3 font-medium">{r.fullName}</td>
                   <td className="px-4 py-3">{r.originManager?.groupName || '—'}</td>
                   <td className="px-4 py-3 text-xs">{r.crmStatus || 'NEW'}</td>
                   <td className="px-4 py-3">{r.currentCity || '—'}</td>
-                  <td className="px-4 py-3 text-xs text-[#94A3B8]">{formatAdminDate(r.createdAt)}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{formatAdminDate(r.createdAt)}</td>
                 </tr>
               ))}
               {!referralsLoading && referrals.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-[#94A3B8]">No community referrals yet</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No community referrals yet</td>
                 </tr>
               ) : null}
             </tbody>

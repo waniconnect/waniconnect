@@ -75,6 +75,7 @@ import { isAllowedMobileAppDevice } from '../../utils/deviceAccess';
 import { MobileAppOnlyScreen } from '../MobileAppOnlyScreen';
 import { useDismissBootSplash } from '../../utils/dismissBootSplash';
 import { getSignupStageMeta } from './signupProgress';
+import { validateReferralSlug } from '../../../services/communityService';
 import { buildSignupEmploymentStep4Payload } from '../../../config/employmentOptions';
 import {
   inputCls,
@@ -187,6 +188,12 @@ export function SignupScreen() {
   const [legalConsentAccepted, setLegalConsentAccepted] = useState(false);
   const [legalConsentError, setLegalConsentError] = useState('');
   const [desktopSignupComplete, setDesktopSignupComplete] = useState(false);
+  const [referralContext, setReferralContext] = useState({
+    slug: '',
+    loading: false,
+    groupName: '',
+    managerName: '',
+  });
 
   const [formData, setFormData] = useState(() => ({
     firstName: '', lastName: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
@@ -258,6 +265,52 @@ export function SignupScreen() {
       // ignore
     }
   }, []);
+
+  useEffect(() => {
+    const referralSlug = String(new URLSearchParams(location.search).get('ref') || '').trim();
+    if (!referralSlug) {
+      setReferralContext({
+        slug: '',
+        loading: false,
+        groupName: '',
+        managerName: '',
+      });
+      return;
+    }
+
+    let cancelled = false;
+    setReferralContext((prev) => ({
+      ...prev,
+      slug: referralSlug,
+      loading: true,
+      groupName: '',
+      managerName: '',
+    }));
+
+    validateReferralSlug(referralSlug)
+      .then((data) => {
+        if (cancelled) return;
+        setReferralContext({
+          slug: referralSlug,
+          loading: false,
+          groupName: data?.groupName || '',
+          managerName: data?.managerName || '',
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setReferralContext({
+          slug: '',
+          loading: false,
+          groupName: '',
+          managerName: '',
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [location.search]);
 
   const set = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
   const patch = (updates) => setFormData((prev) => ({
@@ -952,6 +1005,7 @@ export function SignupScreen() {
         phone: f.phone, phoneCountryCode: f.phoneCountryCode,
         gender: f.gender, dob: f.dob,
         phoneProof: candidatePhoneProof,
+        referralSlug: referralContext.slug || undefined,
         legalConsentAccepted: true,
         legalConsentPolicyVersion: DPDP_CONSENT_POLICY_VERSION,
       });
@@ -974,6 +1028,7 @@ export function SignupScreen() {
         phone: f.phone, phoneCountryCode: f.phoneCountryCode,
         gender: f.gender, dob: f.dob,
         phoneProof: creatorPhoneProof,
+        referralSlug: referralContext.slug || undefined,
         legalConsentAccepted: true,
         legalConsentPolicyVersion: DPDP_CONSENT_POLICY_VERSION,
       });
@@ -1308,20 +1363,6 @@ export function SignupScreen() {
   useEffect(() => {
     photosRef.current = photos;
   }, [photos]);
-
-  useEffect(() => {
-    const html = document.documentElement;
-    const hadDark = html.classList.contains('dark');
-    html.classList.remove('dark');
-    const obs = new MutationObserver(() => {
-      if (html.classList.contains('dark')) html.classList.remove('dark');
-    });
-    obs.observe(html, { attributes: true, attributeFilter: ['class'] });
-    return () => {
-      obs.disconnect();
-      if (hadDark) html.classList.add('dark');
-    };
-  }, []);
 
   useEffect(() => {
     trackSignupEvent('signup_started');
@@ -2238,6 +2279,13 @@ export function SignupScreen() {
           onBack={handleFlowBack}
         />
       ) : renderAccountFlow())}
+      {referralContext.slug && (
+        <div className="fixed left-1/2 top-2 z-[70] -translate-x-1/2 rounded-full border border-primary/20 bg-background/95 px-3 py-1.5 text-xs text-foreground shadow-sm">
+          {referralContext.loading
+            ? 'Checking referral...'
+            : `Community referral${referralContext.groupName ? `: ${referralContext.groupName}` : ''}`}
+        </div>
+      )}
     </div>
   );
 }

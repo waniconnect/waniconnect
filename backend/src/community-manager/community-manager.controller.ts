@@ -20,6 +20,22 @@ import { ReferralSignupDto } from './dto/referral-signup.dto';
 import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
+import {
+	AddTeamMemberDto,
+	AssignReferralDto,
+	AuditLogsQueryDto,
+	BulkCrmStatusDto,
+	CreateIntroDto,
+	EscalateReferralDto,
+	MatchCompareQueryDto,
+	MatchReadyQueryDto,
+	RespondDecisionDto,
+} from './dto/community-actions.dto';
+import { Step1Dto } from '../profile/dto/step1.dto';
+import { Step2Dto } from '../profile/dto/step2.dto';
+import { Step3Dto } from '../profile/dto/step3.dto';
+import { Step4Dto } from '../profile/dto/step4.dto';
+import { Step5Dto } from '../profile/dto/step5.dto';
 import { AllowDesktop } from '../security/allow-desktop.decorator';
 import { Throttle } from '@nestjs/throttler';
 import type { Request as ExpressRequest } from 'express';
@@ -99,14 +115,7 @@ export class CommunityManagerController {
 	@Roles(Role.COMMUNITY_MANAGER)
 	addTeamMember(
 		@Request() req: { user: AuthenticatedUser },
-		@Body()
-		body: {
-			fullName: string;
-			email: string;
-			phone?: string;
-			password: string;
-			role?: 'ADMIN' | 'STAFF';
-		},
+		@Body() body: AddTeamMemberDto,
 	) {
 		return this.service.addTeamMember(req.user.userId, body);
 	}
@@ -142,7 +151,7 @@ export class CommunityManagerController {
 	respondToAdopt(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('id') id: string,
-		@Body() body: { approve: boolean },
+		@Body() body: RespondDecisionDto,
 	) {
 		return this.service.respondToAdopt(req.user.userId, id, body.approve);
 	}
@@ -159,7 +168,7 @@ export class CommunityManagerController {
 	@Roles(Role.COMMUNITY_MANAGER)
 	createIntro(
 		@Request() req: { user: AuthenticatedUser },
-		@Body() body: { profileAId: string; profileBId: string; note?: string },
+		@Body() body: CreateIntroDto,
 	) {
 		return this.service.createIntro(req.user.userId, body);
 	}
@@ -175,7 +184,7 @@ export class CommunityManagerController {
 	respondToIntro(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('id') id: string,
-		@Body() body: { approve: boolean },
+		@Body() body: RespondDecisionDto,
 	) {
 		return this.service.respondToIntro(req.user.userId, id, body.approve);
 	}
@@ -185,12 +194,9 @@ export class CommunityManagerController {
 	@Roles(Role.COMMUNITY_MANAGER)
 	listReadyToMatch(
 		@Request() req: { user: AuthenticatedUser },
-		@Query('limit') limit?: string,
+		@Query() query: MatchReadyQueryDto,
 	) {
-		return this.service.listReadyToMatch(
-			req.user.userId,
-			limit ? Number(limit) : 40,
-		);
+		return this.service.listReadyToMatch(req.user.userId, query.limit ?? 40);
 	}
 
 	@Get('match/compare')
@@ -198,10 +204,9 @@ export class CommunityManagerController {
 	@Roles(Role.COMMUNITY_MANAGER)
 	compareProfiles(
 		@Request() req: { user: AuthenticatedUser },
-		@Query('profileAId') profileAId: string,
-		@Query('profileBId') profileBId: string,
+		@Query() query: MatchCompareQueryDto,
 	) {
-		return this.service.compareProfiles(req.user.userId, profileAId, profileBId);
+		return this.service.compareProfiles(req.user.userId, query.profileAId, query.profileBId);
 	}
 
 	@Get('pipeline')
@@ -216,13 +221,7 @@ export class CommunityManagerController {
 	@Roles(Role.COMMUNITY_MANAGER)
 	assignReferral(
 		@Request() req: { user: AuthenticatedUser },
-		@Body()
-		body: {
-			referredUserId: string;
-			assigneeUserId: string;
-			dueAt?: string;
-			note?: string;
-		},
+		@Body() body: AssignReferralDto,
 	) {
 		return this.service.assignReferral(req.user.userId, body);
 	}
@@ -232,12 +231,30 @@ export class CommunityManagerController {
 	@Roles(Role.COMMUNITY_MANAGER)
 	listAuditLogs(
 		@Request() req: { user: AuthenticatedUser },
-		@Query('limit') limit?: string,
+		@Query() query: AuditLogsQueryDto,
 	) {
-		return this.service.listAuditLogs(
-			req.user.userId,
-			limit ? Number(limit) : 50,
-		);
+		return this.service.listAuditLogs(req.user.userId, query.limit ?? 50);
+	}
+
+	@Post('referrals/crm-status/bulk')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateBulkCrmStatus(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() body: BulkCrmStatusDto,
+	) {
+		return this.service.updateBulkCrmStatus(req.user.userId, body);
+	}
+
+	@Post('referrals/:profileId/escalate')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	escalateReferral(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: EscalateReferralDto,
+	) {
+		return this.service.escalateReferral(req.user.userId, profileId, body);
 	}
 
 	@Get('link')
@@ -263,7 +280,7 @@ export class CommunityManagerController {
 	updateStep1(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('profileId') profileId: string,
-		@Body() body: any,
+		@Body() body: Step1Dto,
 	) {
 		return this.service.updateProfileStep(req.user.userId, profileId, 1, body);
 	}
@@ -274,7 +291,7 @@ export class CommunityManagerController {
 	updateStep2(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('profileId') profileId: string,
-		@Body() body: any,
+		@Body() body: Step2Dto,
 	) {
 		return this.service.updateProfileStep(req.user.userId, profileId, 2, body);
 	}
@@ -285,7 +302,7 @@ export class CommunityManagerController {
 	updateStep3(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('profileId') profileId: string,
-		@Body() body: any,
+		@Body() body: Step3Dto,
 	) {
 		return this.service.updateProfileStep(req.user.userId, profileId, 3, body);
 	}
@@ -296,7 +313,7 @@ export class CommunityManagerController {
 	updateStep4(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('profileId') profileId: string,
-		@Body() body: any,
+		@Body() body: Step4Dto,
 	) {
 		return this.service.updateProfileStep(req.user.userId, profileId, 4, body);
 	}
@@ -307,7 +324,7 @@ export class CommunityManagerController {
 	updateStep5(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('profileId') profileId: string,
-		@Body() body: any,
+		@Body() body: Step5Dto,
 	) {
 		return this.service.updateProfileStep(req.user.userId, profileId, 5, body);
 	}
@@ -325,7 +342,7 @@ export class CommunityManagerController {
 	respondToEditPermission(
 		@Request() req: { user: AuthenticatedUser },
 		@Param('id') id: string,
-		@Body() body: { approve: boolean },
+		@Body() body: RespondDecisionDto,
 	) {
 		return this.service.respondToEditPermission(req.user.userId, id, body.approve);
 	}

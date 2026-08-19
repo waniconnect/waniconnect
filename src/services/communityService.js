@@ -35,6 +35,11 @@ export async function updateReferralCrmStatus(profileId, crmStatus) {
   return res.data;
 }
 
+export async function updateBulkReferralCrmStatus(userIds, crmStatus) {
+  const res = await api.post('/community/referrals/crm-status/bulk', { userIds, crmStatus });
+  return res.data;
+}
+
 export async function getCommunityTeam() {
   const res = await api.get('/community/team');
   return res.data;
@@ -109,6 +114,11 @@ export async function assignCommunityReferral(data) {
 
 export async function getCommunityAuditLogs(params = {}) {
   const res = await api.get('/community/audit-logs', { params });
+  return res.data;
+}
+
+export async function escalateCommunityReferral(profileId, payload = {}) {
+  const res = await api.post(`/community/referrals/${profileId}/escalate`, payload);
   return res.data;
 }
 

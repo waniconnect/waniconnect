@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import toast from 'react-hot-toast';
 import {
@@ -24,6 +24,7 @@ import {
   addReferralNote,
   updateReferralCrmStatus,
   requestAdopt,
+  escalateCommunityReferral,
 } from '../../services/communityService';
 import { formatFullLocation, formatMoney, formatPersonName } from '../../config/constants';
 import { useCommunityLayout } from './communityLayoutContext';
@@ -92,6 +93,7 @@ export function CommunityProfileViewScreen() {
   const [savingNote, setSavingNote] = useState(false);
   const [crmStatus, setCrmStatus] = useState('NEW');
   const [savingStatus, setSavingStatus] = useState(false);
+  const [escalating, setEscalating] = useState(false);
   const [meta, setMeta] = useState({
     isOwnReferral: true,
     canRequestEdit: true,
@@ -103,28 +105,30 @@ export function CommunityProfileViewScreen() {
     originManager: null,
   });
 
-  const reload = () => {
+  const applyProfilePayload = useCallback((data) => {
+    setProfile(data.profile || data);
+    setEditPermission(data.editPermission || null);
+    setNotes(data.notes || []);
+    setCrmStatus(data.crmStatus || 'NEW');
+    setMeta({
+      isOwnReferral: data.isOwnReferral !== false,
+      canRequestEdit: Boolean(data.canRequestEdit),
+      canUpdateCrmStatus: Boolean(data.canUpdateCrmStatus),
+      canRequestAdopt: Boolean(data.canRequestAdopt),
+      contactHidden: Boolean(data.contactHidden),
+      adopted: Boolean(data.adopted),
+      adoptRequest: data.adoptRequest || null,
+      originManager: data.originManager || null,
+    });
+  }, []);
+
+  const reload = useCallback(() => {
     setLoading(true);
     return getReferralProfile(id)
-      .then((data) => {
-        setProfile(data.profile || data);
-        setEditPermission(data.editPermission || null);
-        setNotes(data.notes || []);
-        setCrmStatus(data.crmStatus || 'NEW');
-        setMeta({
-          isOwnReferral: data.isOwnReferral !== false,
-          canRequestEdit: Boolean(data.canRequestEdit),
-          canUpdateCrmStatus: Boolean(data.canUpdateCrmStatus),
-          canRequestAdopt: Boolean(data.canRequestAdopt),
-          contactHidden: Boolean(data.contactHidden),
-          adopted: Boolean(data.adopted),
-          adoptRequest: data.adoptRequest || null,
-          originManager: data.originManager || null,
-        });
-      })
+      .then(applyProfilePayload)
       .catch(() => toast.error('Failed to load profile'))
       .finally(() => setLoading(false));
-  };
+  }, [id, applyProfilePayload]);
 
   useEffect(() => {
     let cancelled = false;
@@ -132,27 +136,14 @@ export function CommunityProfileViewScreen() {
     getReferralProfile(id)
       .then((data) => {
         if (cancelled) return;
-        setProfile(data.profile || data);
-        setEditPermission(data.editPermission || null);
-        setNotes(data.notes || []);
-        setCrmStatus(data.crmStatus || 'NEW');
-        setMeta({
-          isOwnReferral: data.isOwnReferral !== false,
-          canRequestEdit: Boolean(data.canRequestEdit),
-          canUpdateCrmStatus: Boolean(data.canUpdateCrmStatus),
-          canRequestAdopt: Boolean(data.canRequestAdopt),
-          contactHidden: Boolean(data.contactHidden),
-          adopted: Boolean(data.adopted),
-          adoptRequest: data.adoptRequest || null,
-          originManager: data.originManager || null,
-        });
+        applyProfilePayload(data);
       })
       .catch(() => {
         if (!cancelled) toast.error('Failed to load profile');
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, applyProfilePayload]);
 
   useEffect(() => {
     if (!profile) {
@@ -225,6 +216,20 @@ export function CommunityProfileViewScreen() {
     }
   };
 
+  const handleEscalate = async () => {
+    const note = window.prompt('Escalation note for admin moderation team');
+    if (note == null) return;
+    setEscalating(true);
+    try {
+      await escalateCommunityReferral(id, { severity: 'MEDIUM', reasonCategory: 'MANUAL', note });
+      toast.success('Escalation sent to admin team');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to escalate referral');
+    } finally {
+      setEscalating(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
@@ -256,16 +261,20 @@ export function CommunityProfileViewScreen() {
   return (
     <div className="w-full max-w-5xl mx-auto space-y-5 text-[#0F172A] dark:text-foreground">
         <div className="flex items-center justify-end gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={handleEscalate}
+              disabled={escalating}
+              className="h-9 px-4 rounded-xl border border-amber-300 text-amber-700 dark:text-amber-400 text-sm font-semibold disabled:opacity-60"
+            >
+              {escalating ? 'Escalating…' : 'Escalate'}
+            </button>
             {meta.canRequestEdit ? (
               editPermission?.status === 'APPROVED' ? (
-                <button
-                  type="button"
-                  onClick={() => navigate(`/community/profile/${id}/edit`)}
-                  className="h-9 px-4 rounded-xl bg-[#6B1428] hover:bg-[#4A0D1C] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
-                >
+                <span className="h-9 px-4 rounded-xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-sm font-semibold inline-flex items-center gap-1.5">
                   <Pencil className="w-3.5 h-3.5" />
-                  Edit Profile
-                </button>
+                  Edit approved
+                </span>
               ) : editPermission ? (
                 <PermissionBadge status={editPermission.status} />
               ) : (

@@ -13,11 +13,11 @@ import {
 } from '../common/navbar';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 
-const shellBorder = 'border-[#E5E7EB] dark:border-border';
-const textHeading = 'text-[#4A0D1C] dark:text-foreground';
-const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const shellBorder = 'border-border';
+const textHeading = 'text-foreground';
+const textBody = 'text-muted-foreground';
 const surfaceCard = `bg-card border ${shellBorder}`;
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
+const hoverRow = 'hover:bg-muted/40 dark:hover:bg-muted';
 
 const ROUTE_META = {
   '/community': { title: 'Dashboard' },
@@ -140,7 +140,7 @@ export function CommunityTopNavbar({ onLogout }) {
                       setProfileMenuOpen(false);
                       onLogout?.();
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#3a1f1f] transition-colors"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
                     Log Out
@@ -160,7 +160,7 @@ export function CommunityMobileNavbar() {
   const location = useLocation();
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-[#E5E7EB] dark:border-border safe-area-pb">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border safe-area-pb">
       <div className="flex items-center">
         {COMMUNITY_NAV_ITEMS.map((item) => {
           const active = item.match(location.pathname);
@@ -184,11 +184,11 @@ export function CommunityMobileNavbar() {
                 navigate(item.path);
               }}
               className={`flex-1 flex flex-col items-center justify-center pt-2 pb-3 gap-1 relative transition-colors ${
-                active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#9CA3AF] dark:text-muted-foreground'
+                active ? 'text-primary' : 'text-muted-foreground'
               }`}
             >
               {active && (
-                <span className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-[#6B1428] dark:bg-[#C4A052] rounded-full" />
+                <span className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-primary rounded-full" />
               )}
               <item.icon className="w-5 h-5" />
               <span className="text-[10px] font-medium leading-none">{item.label}</span>
