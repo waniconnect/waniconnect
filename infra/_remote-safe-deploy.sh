@@ -227,6 +227,15 @@ EXCEPTION
 END $$;
 SQL
 
+echo "==> PROD additive user adminNotes SQL (idempotent; never drops data)"
+docker exec -i waniconnect-prod-postgres-1 psql -U wani -d wani_connect -v ON_ERROR_STOP=1 <<'SQL' || true
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "adminNotes" TEXT;
+SQL
+
+docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 <<'SQL' || true
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "adminNotes" TEXT;
+SQL
+
 echo "==> STAGING self-owned profileFor normalize (idempotent)"
 docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 <<'SQL' || true
 UPDATE "profiles"

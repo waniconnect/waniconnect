@@ -90,6 +90,15 @@ export class AdminController {
     return this.adminService.getUserDetail(id);
   }
 
+  // PATCH /admin/users/:id/notes
+  @Patch('users/:id/notes')
+  patchUserAdminNotes(
+    @Param('id') id: string,
+    @Body('notes') notes: string,
+  ) {
+    return this.adminService.patchUserAdminNotes(id, notes);
+  }
+
   // PATCH /admin/users/:id/ban
   @Patch('users/:id/ban')
   banUser(@Param('id') id: string) {

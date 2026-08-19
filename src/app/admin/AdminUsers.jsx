@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Ban, CheckCircle2, ChevronDown, Copy, Download, Eye, EyeOff,
-  Flag, Shield, Trash2, User, X, XCircle,
+  Ban, CheckCircle2, ChevronDown, Copy, Download, Eye,
+  ExternalLink, Flag, Monitor, Save, Shield, Smartphone,
+  Trash2, User, X, XCircle,
 } from 'lucide-react';
 import {
   listAdminUsers,
@@ -13,6 +14,7 @@ import {
   flagAdminUser,
   unflagAdminUser,
   deleteAdminUser,
+  patchAdminUserNotes,
 } from '../../services/adminService';
 import { ConfirmActionModal } from './ConfirmActionModal';
 import {
@@ -248,7 +250,157 @@ function BulkBar({ selected, onBan, onFlag, onExport, onClear, loading }) {
 
 // ─── Tabbed drawer ─────────────────────────────────────────────────────────────
 
-const DRAWER_TABS = ['Account', 'Profile', 'Safety'];
+const DRAWER_TABS = ['Account', 'Profile', 'Safety', 'Activity'];
+
+// ─── Profile completion meter ──────────────────────────────────────────────────
+
+function completionScore(profile) {
+  if (!profile) return 0;
+  const checks = [
+    profile.candidateFullName,
+    profile.candidateEmail || profile.candidatePhone,
+    profile.currentCity,
+    profile.community,
+    profile.maritalStatus,
+    profile.profileFor,
+    profile.verificationStatus === 'APPROVED',
+    profile.photos?.length > 0,
+    profile.username,
+  ];
+  const filled = checks.filter(Boolean).length;
+  return Math.round((filled / checks.length) * 100);
+}
+
+function ProfileCompletionMeter({ profile }) {
+  const pct = completionScore(profile);
+  const tone = pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500';
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-xs font-semibold text-[#6B7280]">Profile completion</span>
+        <span className="text-xs font-bold text-[#1A1A1A] dark:text-foreground">{pct}%</span>
+      </div>
+      <div className="h-2 w-full rounded-full bg-[#F3F4F6] dark:bg-card">
+        <div
+          className={`h-2 rounded-full transition-all ${tone}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ─── Admin notes editor ────────────────────────────────────────────────────────
+
+function AdminNotesEditor({ userId, initialNotes, onSaved }) {
+  const [notes, setNotes] = useState(initialNotes || '');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await patchAdminUserNotes(userId, notes);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+      onSaved?.(notes);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-xs font-semibold text-[#6B7280]">Admin notes</span>
+        <span className="text-xs text-[#9CA3AF]">Private — not visible to users</span>
+      </div>
+      <textarea
+        rows={3}
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        placeholder="Add a private note about this account…"
+        className="w-full resize-none rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm outline-none ring-[#6B1428]/30 focus:ring-2 dark:border-border dark:bg-card"
+      />
+      <div className="mt-1.5 flex items-center justify-end gap-2">
+        {saved ? <span className="text-xs text-emerald-600 flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Saved</span> : null}
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#6B1428] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#5A1020] disabled:opacity-50"
+        >
+          <Save className="h-3 w-3" />
+          {saving ? 'Saving…' : 'Save note'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Session row ───────────────────────────────────────────────────────────────
+
+function parseDevice(userAgent) {
+  if (!userAgent) return { icon: Monitor, label: 'Unknown device' };
+  const ua = userAgent.toLowerCase();
+  if (ua.includes('mobile') || ua.includes('android') || ua.includes('iphone')) {
+    return { icon: Smartphone, label: userAgent.slice(0, 60) };
+  }
+  return { icon: Monitor, label: userAgent.slice(0, 60) };
+}
+
+function SessionRow({ session }) {
+  const { icon: DeviceIcon, label } = parseDevice(session.userAgent);
+  const isActive = !session.revokedAt && new Date(session.expiresAt) > new Date();
+  return (
+    <li className="flex items-start gap-3 rounded-xl border border-[#E5E7EB] px-3 py-2.5 dark:border-card">
+      <DeviceIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#9CA3AF]" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-medium text-[#1A1A1A] dark:text-foreground">{label || 'Unknown'}</p>
+        <p className="text-xs text-[#6B7280]">
+          {session.ipAddress || 'IP unknown'} · Last seen {relativeTime(session.lastSeenAt)}
+        </p>
+        <p className="text-xs text-[#9CA3AF]">
+          Started {relativeTime(session.createdAt)} · {session.label || ''}
+        </p>
+      </div>
+      <span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+        isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-[#F3F4F6] text-[#9CA3AF]'
+      }`}>
+        {isActive ? 'Active' : session.revokedAt ? 'Revoked' : 'Expired'}
+      </span>
+    </li>
+  );
+}
+
+// ─── Quick-jump links ──────────────────────────────────────────────────────────
+
+function QuickLinks({ detail }) {
+  const profileId = detail?.candidateProfile?.id;
+  const links = [
+    profileId && { label: 'View profile', href: `/profile/${profileId}` },
+    profileId && { label: 'Profile reports', href: `/admin/moderation?profile=${profileId}` },
+    { label: 'User reports', href: `/admin/moderation?user=${detail.id}` },
+    { label: 'Audit log', href: `/admin/audit?user=${detail.id}` },
+  ].filter(Boolean);
+
+  if (!links.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {links.map(({ label, href }) => (
+        <a
+          key={href}
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#1A1A1A] transition-colors hover:border-[#6B142850] hover:bg-[#FDF8F3] dark:border-card dark:bg-background dark:text-foreground"
+        >
+          {label} <ExternalLink className="h-3 w-3 text-[#9CA3AF]" />
+        </a>
+      ))}
+    </div>
+  );
+}
 
 function UserDetailDrawer({ userId, onClose, onRefresh }) {
   const [detail, setDetail] = useState(null);
@@ -370,6 +522,7 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
 
           {detail && tab === 'Account' && (
             <div className="space-y-5 text-sm">
+              <QuickLinks detail={detail} />
               <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                 <DrawerField label="Email">
                   <span className="flex items-center gap-1 break-all">
@@ -410,11 +563,16 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
                   <DrawerField label="Account held at">{formatAdminDate(detail.verificationHeldAt)}</DrawerField>
                 ) : null}
               </div>
+              <AdminNotesEditor
+                userId={detail.id}
+                initialNotes={detail.adminNotes}
+              />
             </div>
           )}
 
           {detail && tab === 'Profile' && (
             <div className="space-y-5 text-sm">
+              <ProfileCompletionMeter profile={profile} />
               {profile ? (
                 <div className="rounded-2xl border border-[#E5E7EB] p-4 dark:border-card">
                   <div className="flex items-start gap-3">
@@ -473,10 +631,11 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
                 <p className="text-sm text-[#6B7280]">No candidate profile.</p>
               )}
 
+              {/* Creator role — profiles they manage */}
               {detail.createdProfiles?.length ? (
                 <div>
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7280]">
-                    Profiles created ({detail.createdProfiles.length})
+                    Profiles managed as creator ({detail.createdProfiles.length})
                   </h3>
                   <ul className="space-y-2">
                     {detail.createdProfiles.map((p) => (
@@ -485,10 +644,33 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
                           <p className="text-sm font-medium">{p.candidateFullName || p.id}</p>
                           <p className="text-xs text-[#6B7280]">{p.profileFor} · {formatAdminDate(p.createdAt)}</p>
                         </div>
-                        {verificationBadge(p.verificationStatus)}
+                        <div className="flex items-center gap-1.5">
+                          {verificationBadge(p.verificationStatus)}
+                          <a
+                            href={`/profile/${p.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[#9CA3AF] hover:text-[#6B1428]"
+                            title="Open profile"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
                       </li>
                     ))}
                   </ul>
+                </div>
+              ) : null}
+
+              {/* Candidate role — who created their profile */}
+              {detail.role === 'CANDIDATE' && profile && !detail.createdProfiles?.length ? (
+                <div className="rounded-xl border border-[#E5E7EB] px-3 py-2.5 dark:border-card">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#6B7280] mb-1">Relationship</p>
+                  <p className="text-sm">
+                    This candidate owns their own profile
+                    {profile.profileFor ? ` (${profile.profileFor})` : ''}.
+                  </p>
                 </div>
               ) : null}
             </div>
@@ -564,13 +746,63 @@ function UserDetailDrawer({ userId, onClose, onRefresh }) {
                   <ul className="space-y-1">
                     {detail.recentAudit.map((a) => (
                       <li key={a.id} className="flex items-start justify-between gap-3 rounded-lg border border-[#E5E7EB] px-3 py-2 text-xs dark:border-card">
-                        <span className="font-medium">{a.action}</span>
+                        <div>
+                          <span className="font-medium">{a.action}</span>
+                          {a.actorUser ? (
+                            <span className="ml-1 text-[#9CA3AF]">by {a.actorUser.fullName || a.actorUser.email}</span>
+                          ) : null}
+                        </div>
                         <span className="shrink-0 text-[#9CA3AF]">{relativeTime(a.createdAt)}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : null}
+            </div>
+          )}
+
+          {detail && tab === 'Activity' && (
+            <div className="space-y-5 text-sm">
+              {/* Session list */}
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-[#6B7280]">
+                    Login sessions ({detail.recentSessions?.length ?? 0})
+                  </h3>
+                </div>
+                {detail.recentSessions?.length ? (
+                  <ul className="space-y-2">
+                    {detail.recentSessions.map((s) => (
+                      <SessionRow key={s.id} session={s} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-[#6B7280]">No sessions recorded.</p>
+                )}
+              </div>
+
+              {/* Timeline summary */}
+              <div>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7280]">Account timeline</h3>
+                <ul className="space-y-1.5">
+                  {[
+                    { label: 'Account created', date: detail.createdAt },
+                    { label: 'Email verified', date: detail.emailVerifiedAt },
+                    { label: 'Verification held', date: detail.verificationHeldAt },
+                    { label: 'Profile submitted', date: profile?.verificationSubmittedAt },
+                    { label: 'Profile reviewed', date: profile?.verificationReviewedAt },
+                    { label: 'Last seen', date: detail.lastSeenAt },
+                  ]
+                    .filter((e) => e.date)
+                    .sort((a, b) => new Date(a.date) - new Date(b.date))
+                    .map(({ label, date }) => (
+                      <li key={label} className="flex items-start gap-3 rounded-lg px-3 py-1.5 odd:bg-[#F8F9FB] dark:odd:bg-card">
+                        <span className="min-w-[130px] text-xs text-[#6B7280]">{label}</span>
+                        <span className="text-xs font-medium">{formatAdminDate(date)}</span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             </div>
           )}
         </div>

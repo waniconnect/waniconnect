@@ -320,6 +320,8 @@ model User {
   isActive      Boolean  @default(true)
   isBanned      Boolean  @default(false)
   lastSeenAt    DateTime?
+  /// Private admin-only note on this account (not visible to users).
+  adminNotes    String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

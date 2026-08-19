@@ -37,6 +37,11 @@ export async function getAdminUserDetail(userId) {
   return res.data;
 }
 
+export async function patchAdminUserNotes(userId, notes) {
+  const res = await api.patch(`/admin/users/${userId}/notes`, { notes });
+  return res.data;
+}
+
 export async function exportAdminUsersCsv(params = {}) {
   return fetchCsv('/admin/users/export', params, 'waniconnect-users.csv');
 }

@@ -326,6 +326,7 @@ export class AdminService {
         isBanned: true,
         crmStatus: true,
         lastSeenAt: true,
+        adminNotes: true,
         createdAt: true,
         updatedAt: true,
         referredByManager: {
@@ -371,7 +372,7 @@ export class AdminService {
     });
     if (!user) throw new NotFoundException('User not found');
 
-    const [recentReports, recentAudit] = await Promise.all([
+    const [recentReports, recentAudit, recentSessions] = await Promise.all([
       this.prisma.profileReport.findMany({
         where: {
           OR: [
@@ -406,9 +407,34 @@ export class AdminService {
           actorUser: { select: { fullName: true, email: true } },
         },
       }),
+      this.prisma.authSession.findMany({
+        where: { userId: id },
+        orderBy: { lastSeenAt: 'desc' },
+        take: 15,
+        select: {
+          id: true,
+          userAgent: true,
+          ipAddress: true,
+          label: true,
+          createdAt: true,
+          lastSeenAt: true,
+          expiresAt: true,
+          revokedAt: true,
+        },
+      }),
     ]);
 
-    return { ...user, recentReports, recentAudit };
+    return { ...user, recentReports, recentAudit, recentSessions };
+  }
+
+  async patchUserAdminNotes(id: string, notes: string) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
+    if (!user) throw new NotFoundException('User not found');
+    return this.prisma.user.update({
+      where: { id },
+      data: { adminNotes: notes || null },
+      select: { id: true, adminNotes: true },
+    });
   }
 
   async exportUsersCsv(params?: {
