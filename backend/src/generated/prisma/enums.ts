@@ -76,6 +76,14 @@ export const PhotoVisibility = {
 export type PhotoVisibility = (typeof PhotoVisibility)[keyof typeof PhotoVisibility]
 
 
+export const UsernameHandleKind = {
+  PROFILE: 'PROFILE',
+  PERSON: 'PERSON'
+} as const
+
+export type UsernameHandleKind = (typeof UsernameHandleKind)[keyof typeof UsernameHandleKind]
+
+
 export const SiblingType = {
   BROTHER: 'BROTHER',
   SISTER: 'SISTER'

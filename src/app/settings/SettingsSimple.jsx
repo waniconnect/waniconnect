@@ -11,6 +11,7 @@ import {
   HelpCircle,
   IndianRupee,
   Info,
+  AtSign,
   KeyRound,
   LogOut,
   Mail,
@@ -49,6 +50,13 @@ import {
   unsubscribeFromPush,
 } from '../../services/pushNotificationsService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
+import {
+  getMyUsername,
+  getUsernameFormatError,
+  normalizeUsernameInput,
+  setMyUsername,
+  setUsernameSearchable,
+} from '../../services/usernameService';
 import toast from 'react-hot-toast';
 import { AboutUsSection } from './AboutUsSection';
 import { FeedbackSection } from './FeedbackSection';
@@ -332,6 +340,77 @@ function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
   );
 }
 
+function SetUsernameModal({ currentUsername, onClose, onSave, saving, isCreator }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(currentUsername || '');
+  const [error, setError] = useState('');
+
+  const handleSubmit = async () => {
+    const normalized = normalizeUsernameInput(value);
+    if (getUsernameFormatError(normalized)) {
+      setError(t('settings.username.errFormat'));
+      return;
+    }
+    setError('');
+    try {
+      await onSave(normalized);
+    } catch (err) {
+      const status = err?.response?.status;
+      const message = err?.response?.data?.message;
+      if (status === 409 || message === 'This username is not available') {
+        setError(t('settings.username.errTaken'));
+        return;
+      }
+      setError(typeof message === 'string' && message ? message : t('settings.username.errSave'));
+    }
+  };
+
+  return (
+    <ModalShell
+      title={currentUsername ? t('settings.username.editTitle') : t('settings.username.setTitle')}
+      onClose={onClose}
+    >
+      <div className="space-y-4">
+        <p className={`text-sm ${textMuted} leading-relaxed`}>
+          {isCreator ? t('settings.username.hintCreator') : t('settings.username.hintCandidate')}
+        </p>
+        <div>
+          <label className={`block text-sm font-medium ${textBody} mb-1.5`} htmlFor="settings-username-input">
+            {t('settings.username.fieldLabel')}
+          </label>
+          <div className={`flex items-center rounded-2xl border ${shellBorder} overflow-hidden ${focusRing}`}>
+            <span className={`pl-3 text-sm font-semibold ${textMuted}`}>@</span>
+            <input
+              id="settings-username-input"
+              type="text"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={value}
+              onChange={(e) => {
+                setValue(e.target.value);
+                if (error) setError('');
+              }}
+              className={`w-full bg-transparent px-2 py-3 text-sm ${textHeading} outline-none`}
+              placeholder={t('settings.username.placeholder')}
+            />
+          </div>
+        </div>
+        {error ? <p className="text-sm text-[#EF4444]">{error}</p> : null}
+        <button
+          type="button"
+          onClick={() => void handleSubmit()}
+          disabled={saving}
+          className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-white disabled:opacity-60"
+          style={{ background: PRIMARY_BTN_GRADIENT }}
+        >
+          {saving ? t('settings.username.saving') : t('settings.username.save')}
+        </button>
+      </div>
+    </ModalShell>
+  );
+}
+
 export function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -377,6 +456,13 @@ export function SettingsScreen() {
   });
   const [pushBusy, setPushBusy] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
+  const [usernameState, setUsernameState] = useState({
+    username: null,
+    usernameSearchable: true,
+    profileId: null,
+    loaded: false,
+    unavailable: false,
+  });
   const toastTimerRef = useRef(null);
 
   const showToast = useCallback((message) => {
@@ -390,6 +476,24 @@ export function SettingsScreen() {
     try {
       const data = await getMySettings();
       setSettingsData(data);
+      try {
+        const usernameData = await getMyUsername();
+        setUsernameState({
+          username: usernameData?.username || null,
+          usernameSearchable: usernameData?.usernameSearchable !== false,
+          profileId: usernameData?.profileId || null,
+          loaded: true,
+          unavailable: false,
+        });
+      } catch {
+        setUsernameState({
+          username: null,
+          usernameSearchable: true,
+          profileId: null,
+          loaded: true,
+          unavailable: true,
+        });
+      }
     } catch (err) {
       showToast(err?.response?.data?.message || t('settings.toast.loadFailed'));
     } finally {
@@ -591,6 +695,52 @@ export function SettingsScreen() {
       showToast(err?.response?.data?.message || t('settings.toast.passwordFailed'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveUsername = async (username) => {
+    setSaving(true);
+    try {
+      const res = await setMyUsername(username);
+      setUsernameState((prev) => ({
+        ...prev,
+        username: res?.username || username,
+        usernameSearchable: res?.usernameSearchable !== false,
+        profileId: res?.profileId || prev.profileId,
+        loaded: true,
+        unavailable: false,
+      }));
+      setModal(null);
+      showToast(t('settings.toast.usernameSaved'));
+    } catch (err) {
+      throw err;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleUsernameSearchable = async () => {
+    if (!usernameState.username) {
+      showToast(t('settings.toast.usernameSetFirst'));
+      return;
+    }
+    const nextValue = !usernameState.usernameSearchable;
+    const previous = usernameState;
+    setUsernameState((prev) => ({ ...prev, usernameSearchable: nextValue }));
+    try {
+      const res = await setUsernameSearchable(nextValue);
+      setUsernameState((prev) => ({
+        ...prev,
+        usernameSearchable: res?.usernameSearchable ?? nextValue,
+      }));
+      showToast(
+        nextValue
+          ? t('settings.privacy.usernameSearchOn')
+          : t('settings.privacy.usernameSearchOff'),
+      );
+    } catch (err) {
+      setUsernameState(previous);
+      showToast(err?.response?.data?.message || t('settings.toast.saveFailed'));
     }
   };
 
@@ -932,6 +1082,18 @@ export function SettingsScreen() {
                             : t('settings.account.setPasswordSub')}
                           onClick={() => setModal('password')}
                         />
+                        {!usernameState.unavailable ? (
+                          <SettingRow
+                            icon={AtSign}
+                            label={usernameState.username
+                              ? t('settings.account.username')
+                              : t('settings.account.setUsername')}
+                            sublabel={usernameState.username
+                              ? `@${usernameState.username}`
+                              : t('settings.account.setUsernameSub')}
+                            onClick={() => setModal('username')}
+                          />
+                        ) : null}
                       </div>
                     </div>
 
@@ -1004,6 +1166,17 @@ export function SettingsScreen() {
                               sublabel: t('settings.privacy.allowFirstMessageSub'),
                             }]
                             : []),
+                          ...(!usernameState.unavailable
+                            ? [{
+                              key: 'usernameSearchable',
+                              label: t('settings.privacy.usernameSearch'),
+                              sublabel: usernameState.username
+                                ? t('settings.privacy.usernameSearchSub')
+                                : t('settings.privacy.usernameSearchSubUnset'),
+                              disabled: !usernameState.username,
+                              onToggle: handleToggleUsernameSearchable,
+                            }]
+                            : []),
                         ].map((item) => (
                           <div key={item.key} className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
                             <div className="flex-1 min-w-0">
@@ -1011,7 +1184,10 @@ export function SettingsScreen() {
                               <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>{item.sublabel}</p>
                             </div>
                             <Toggle
-                              enabled={Boolean(preferences[item.key])}
+                              enabled={item.key === 'usernameSearchable'
+                                ? Boolean(usernameState.usernameSearchable)
+                                : Boolean(preferences[item.key])}
+                              disabled={Boolean(item.disabled)}
                               onToggle={item.onToggle || (() => patchPreferences({ [item.key]: !preferences[item.key] }))}
                             />
                           </div>
@@ -1327,6 +1503,15 @@ export function SettingsScreen() {
             onSave={handleChangePassword}
             saving={saving}
             hasPassword={Boolean(user?.hasPassword)}
+          />
+        ) : null}
+        {modal === 'username' ? (
+          <SetUsernameModal
+            currentUsername={usernameState.username || ''}
+            onClose={() => setModal(null)}
+            onSave={handleSaveUsername}
+            saving={saving}
+            isCreator={isCreator}
           />
         ) : null}
       </AnimatePresence>

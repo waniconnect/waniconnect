@@ -58,6 +58,7 @@ export const ModelName = {
   AccountClosureEvent: 'AccountClosureEvent',
   ConsentRecord: 'ConsentRecord',
   Profile: 'Profile',
+  UsernameHandle: 'UsernameHandle',
   BiodataImport: 'BiodataImport',
   BiodataImportEvent: 'BiodataImportEvent',
   VerificationDocument: 'VerificationDocument',
@@ -376,6 +377,9 @@ export const ProfileScalarFieldEnum = {
   maternalGrandmotherMobile: 'maternalGrandmotherMobile',
   maternalGrandmotherCity: 'maternalGrandmotherCity',
   maternalGrandmotherIsDeceased: 'maternalGrandmotherIsDeceased',
+  username: 'username',
+  usernameSearchable: 'usernameSearchable',
+  usernameChangedAt: 'usernameChangedAt',
   isClaimed: 'isClaimed',
   verificationStatus: 'verificationStatus',
   verificationGrandfatheredAt: 'verificationGrandfatheredAt',
@@ -388,6 +392,18 @@ export const ProfileScalarFieldEnum = {
 } as const
 
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const UsernameHandleScalarFieldEnum = {
+  username: 'username',
+  kind: 'kind',
+  profileId: 'profileId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UsernameHandleScalarFieldEnum = (typeof UsernameHandleScalarFieldEnum)[keyof typeof UsernameHandleScalarFieldEnum]
 
 
 export const BiodataImportScalarFieldEnum = {

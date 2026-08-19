@@ -391,6 +391,7 @@ export const ModelName = {
   AccountClosureEvent: 'AccountClosureEvent',
   ConsentRecord: 'ConsentRecord',
   Profile: 'Profile',
+  UsernameHandle: 'UsernameHandle',
   BiodataImport: 'BiodataImport',
   BiodataImportEvent: 'BiodataImportEvent',
   VerificationDocument: 'VerificationDocument',
@@ -455,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
+    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "usernameHandle" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -974,6 +975,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProfileCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    UsernameHandle: {
+      payload: Prisma.$UsernameHandlePayload<ExtArgs>
+      fields: Prisma.UsernameHandleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UsernameHandleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UsernameHandleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>
+        }
+        findFirst: {
+          args: Prisma.UsernameHandleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UsernameHandleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>
+        }
+        findMany: {
+          args: Prisma.UsernameHandleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>[]
+        }
+        create: {
+          args: Prisma.UsernameHandleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>
+        }
+        createMany: {
+          args: Prisma.UsernameHandleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UsernameHandleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>[]
+        }
+        delete: {
+          args: Prisma.UsernameHandleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>
+        }
+        update: {
+          args: Prisma.UsernameHandleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>
+        }
+        deleteMany: {
+          args: Prisma.UsernameHandleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UsernameHandleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UsernameHandleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>[]
+        }
+        upsert: {
+          args: Prisma.UsernameHandleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UsernameHandlePayload>
+        }
+        aggregate: {
+          args: Prisma.UsernameHandleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUsernameHandle>
+        }
+        groupBy: {
+          args: Prisma.UsernameHandleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UsernameHandleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UsernameHandleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UsernameHandleCountAggregateOutputType> | number
         }
       }
     }
@@ -4893,6 +4968,9 @@ export const ProfileScalarFieldEnum = {
   maternalGrandmotherMobile: 'maternalGrandmotherMobile',
   maternalGrandmotherCity: 'maternalGrandmotherCity',
   maternalGrandmotherIsDeceased: 'maternalGrandmotherIsDeceased',
+  username: 'username',
+  usernameSearchable: 'usernameSearchable',
+  usernameChangedAt: 'usernameChangedAt',
   isClaimed: 'isClaimed',
   verificationStatus: 'verificationStatus',
   verificationGrandfatheredAt: 'verificationGrandfatheredAt',
@@ -4905,6 +4983,18 @@ export const ProfileScalarFieldEnum = {
 } as const
 
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const UsernameHandleScalarFieldEnum = {
+  username: 'username',
+  kind: 'kind',
+  profileId: 'profileId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UsernameHandleScalarFieldEnum = (typeof UsernameHandleScalarFieldEnum)[keyof typeof UsernameHandleScalarFieldEnum]
 
 
 export const BiodataImportScalarFieldEnum = {
@@ -5946,6 +6036,20 @@ export type ListEnumProfileVerificationStatusFieldRefInput<$PrismaModel> = Field
 
 
 /**
+ * Reference to a field of type 'UsernameHandleKind'
+ */
+export type EnumUsernameHandleKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UsernameHandleKind'>
+    
+
+
+/**
+ * Reference to a field of type 'UsernameHandleKind[]'
+ */
+export type ListEnumUsernameHandleKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UsernameHandleKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'BiodataImportStatus'
  */
 export type EnumBiodataImportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BiodataImportStatus'>
@@ -6439,6 +6543,7 @@ export type GlobalOmitConfig = {
   accountClosureEvent?: Prisma.AccountClosureEventOmit
   consentRecord?: Prisma.ConsentRecordOmit
   profile?: Prisma.ProfileOmit
+  usernameHandle?: Prisma.UsernameHandleOmit
   biodataImport?: Prisma.BiodataImportOmit
   biodataImportEvent?: Prisma.BiodataImportEventOmit
   verificationDocument?: Prisma.VerificationDocumentOmit

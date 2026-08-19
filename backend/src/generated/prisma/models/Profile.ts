@@ -164,6 +164,9 @@ export type ProfileMinAggregateOutputType = {
   maternalGrandmotherMobile: string | null
   maternalGrandmotherCity: string | null
   maternalGrandmotherIsDeceased: boolean | null
+  username: string | null
+  usernameSearchable: boolean | null
+  usernameChangedAt: Date | null
   isClaimed: boolean | null
   verificationStatus: $Enums.ProfileVerificationStatus | null
   verificationGrandfatheredAt: Date | null
@@ -289,6 +292,9 @@ export type ProfileMaxAggregateOutputType = {
   maternalGrandmotherMobile: string | null
   maternalGrandmotherCity: string | null
   maternalGrandmotherIsDeceased: boolean | null
+  username: string | null
+  usernameSearchable: boolean | null
+  usernameChangedAt: Date | null
   isClaimed: boolean | null
   verificationStatus: $Enums.ProfileVerificationStatus | null
   verificationGrandfatheredAt: Date | null
@@ -426,6 +432,9 @@ export type ProfileCountAggregateOutputType = {
   maternalGrandmotherMobile: number
   maternalGrandmotherCity: number
   maternalGrandmotherIsDeceased: number
+  username: number
+  usernameSearchable: number
+  usernameChangedAt: number
   isClaimed: number
   verificationStatus: number
   verificationGrandfatheredAt: number
@@ -577,6 +586,9 @@ export type ProfileMinAggregateInputType = {
   maternalGrandmotherMobile?: true
   maternalGrandmotherCity?: true
   maternalGrandmotherIsDeceased?: true
+  username?: true
+  usernameSearchable?: true
+  usernameChangedAt?: true
   isClaimed?: true
   verificationStatus?: true
   verificationGrandfatheredAt?: true
@@ -702,6 +714,9 @@ export type ProfileMaxAggregateInputType = {
   maternalGrandmotherMobile?: true
   maternalGrandmotherCity?: true
   maternalGrandmotherIsDeceased?: true
+  username?: true
+  usernameSearchable?: true
+  usernameChangedAt?: true
   isClaimed?: true
   verificationStatus?: true
   verificationGrandfatheredAt?: true
@@ -839,6 +854,9 @@ export type ProfileCountAggregateInputType = {
   maternalGrandmotherMobile?: true
   maternalGrandmotherCity?: true
   maternalGrandmotherIsDeceased?: true
+  username?: true
+  usernameSearchable?: true
+  usernameChangedAt?: true
   isClaimed?: true
   verificationStatus?: true
   verificationGrandfatheredAt?: true
@@ -1063,6 +1081,9 @@ export type ProfileGroupByOutputType = {
   maternalGrandmotherMobile: string | null
   maternalGrandmotherCity: string | null
   maternalGrandmotherIsDeceased: boolean
+  username: string | null
+  usernameSearchable: boolean
+  usernameChangedAt: Date | null
   isClaimed: boolean
   verificationStatus: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt: Date | null
@@ -1223,6 +1244,9 @@ export type ProfileWhereInput = {
   maternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
+  username?: Prisma.StringNullableFilter<"Profile"> | string | null
+  usernameSearchable?: Prisma.BoolFilter<"Profile"> | boolean
+  usernameChangedAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   isClaimed?: Prisma.BoolFilter<"Profile"> | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFilter<"Profile"> | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
@@ -1234,6 +1258,7 @@ export type ProfileWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   createdByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   candidateUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  usernameHandle?: Prisma.XOR<Prisma.UsernameHandleNullableScalarRelationFilter, Prisma.UsernameHandleWhereInput> | null
   photos?: Prisma.ProfilePhotoListRelationFilter
   educations?: Prisma.ProfileEducationListRelationFilter
   employments?: Prisma.ProfileEmploymentListRelationFilter
@@ -1389,6 +1414,9 @@ export type ProfileOrderByWithRelationInput = {
   maternalGrandmotherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherIsDeceased?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
+  usernameSearchable?: Prisma.SortOrder
+  usernameChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isClaimed?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   verificationGrandfatheredAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1400,6 +1428,7 @@ export type ProfileOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   createdByUser?: Prisma.UserOrderByWithRelationInput
   candidateUser?: Prisma.UserOrderByWithRelationInput
+  usernameHandle?: Prisma.UsernameHandleOrderByWithRelationInput
   photos?: Prisma.ProfilePhotoOrderByRelationAggregateInput
   educations?: Prisma.ProfileEducationOrderByRelationAggregateInput
   employments?: Prisma.ProfileEmploymentOrderByRelationAggregateInput
@@ -1432,6 +1461,7 @@ export type ProfileOrderByWithRelationInput = {
 export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   candidateUserId?: string
+  username?: string
   AND?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   OR?: Prisma.ProfileWhereInput[]
   NOT?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
@@ -1558,6 +1588,8 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   maternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
+  usernameSearchable?: Prisma.BoolFilter<"Profile"> | boolean
+  usernameChangedAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   isClaimed?: Prisma.BoolFilter<"Profile"> | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFilter<"Profile"> | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
@@ -1569,6 +1601,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   createdByUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   candidateUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  usernameHandle?: Prisma.XOR<Prisma.UsernameHandleNullableScalarRelationFilter, Prisma.UsernameHandleWhereInput> | null
   photos?: Prisma.ProfilePhotoListRelationFilter
   educations?: Prisma.ProfileEducationListRelationFilter
   employments?: Prisma.ProfileEmploymentListRelationFilter
@@ -1596,7 +1629,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   adoptRequests?: Prisma.CommunityAdoptRequestListRelationFilter
   introAsA?: Prisma.CommunityIntroListRelationFilter
   introAsB?: Prisma.CommunityIntroListRelationFilter
-}, "id" | "candidateUserId">
+}, "id" | "candidateUserId" | "username">
 
 export type ProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -1724,6 +1757,9 @@ export type ProfileOrderByWithAggregationInput = {
   maternalGrandmotherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherIsDeceased?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
+  usernameSearchable?: Prisma.SortOrder
+  usernameChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isClaimed?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   verificationGrandfatheredAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1869,6 +1905,9 @@ export type ProfileScalarWhereWithAggregatesInput = {
   maternalGrandmotherMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandmotherCity?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  username?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  usernameSearchable?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  usernameChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Profile"> | Date | string | null
   isClaimed?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusWithAggregatesFilter<"Profile"> | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Profile"> | Date | string | null
@@ -2004,6 +2043,9 @@ export type ProfileCreateInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -2015,6 +2057,7 @@ export type ProfileCreateInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -2170,6 +2213,9 @@ export type ProfileUncheckedCreateInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -2179,6 +2225,7 @@ export type ProfileUncheckedCreateInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -2332,6 +2379,9 @@ export type ProfileUpdateInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2343,6 +2393,7 @@ export type ProfileUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -2498,6 +2549,9 @@ export type ProfileUncheckedUpdateInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2507,6 +2561,7 @@ export type ProfileUncheckedUpdateInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -2662,6 +2717,9 @@ export type ProfileCreateManyInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -2797,6 +2855,9 @@ export type ProfileUpdateManyMutationInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2934,6 +2995,9 @@ export type ProfileUncheckedUpdateManyInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3094,6 +3158,9 @@ export type ProfileCountOrderByAggregateInput = {
   maternalGrandmotherMobile?: Prisma.SortOrder
   maternalGrandmotherCity?: Prisma.SortOrder
   maternalGrandmotherIsDeceased?: Prisma.SortOrder
+  username?: Prisma.SortOrder
+  usernameSearchable?: Prisma.SortOrder
+  usernameChangedAt?: Prisma.SortOrder
   isClaimed?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   verificationGrandfatheredAt?: Prisma.SortOrder
@@ -3231,6 +3298,9 @@ export type ProfileMaxOrderByAggregateInput = {
   maternalGrandmotherMobile?: Prisma.SortOrder
   maternalGrandmotherCity?: Prisma.SortOrder
   maternalGrandmotherIsDeceased?: Prisma.SortOrder
+  username?: Prisma.SortOrder
+  usernameSearchable?: Prisma.SortOrder
+  usernameChangedAt?: Prisma.SortOrder
   isClaimed?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   verificationGrandfatheredAt?: Prisma.SortOrder
@@ -3356,6 +3426,9 @@ export type ProfileMinOrderByAggregateInput = {
   maternalGrandmotherMobile?: Prisma.SortOrder
   maternalGrandmotherCity?: Prisma.SortOrder
   maternalGrandmotherIsDeceased?: Prisma.SortOrder
+  username?: Prisma.SortOrder
+  usernameSearchable?: Prisma.SortOrder
+  usernameChangedAt?: Prisma.SortOrder
   isClaimed?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   verificationGrandfatheredAt?: Prisma.SortOrder
@@ -3588,6 +3661,22 @@ export type ProfileUpdateleaveDaysCustomInput = {
 
 export type EnumProfileVerificationStatusFieldUpdateOperationsInput = {
   set?: $Enums.ProfileVerificationStatus
+}
+
+export type ProfileCreateNestedOneWithoutUsernameHandleInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutUsernameHandleInput, Prisma.ProfileUncheckedCreateWithoutUsernameHandleInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutUsernameHandleInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneWithoutUsernameHandleNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutUsernameHandleInput, Prisma.ProfileUncheckedCreateWithoutUsernameHandleInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutUsernameHandleInput
+  upsert?: Prisma.ProfileUpsertWithoutUsernameHandleInput
+  disconnect?: Prisma.ProfileWhereInput | boolean
+  delete?: Prisma.ProfileWhereInput | boolean
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutUsernameHandleInput, Prisma.ProfileUpdateWithoutUsernameHandleInput>, Prisma.ProfileUncheckedUpdateWithoutUsernameHandleInput>
 }
 
 export type ProfileCreateNestedOneWithoutBiodataImportsInput = {
@@ -4096,6 +4185,9 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -4106,6 +4198,7 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -4260,6 +4353,9 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -4269,6 +4365,7 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -4432,6 +4529,9 @@ export type ProfileCreateWithoutCandidateUserInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -4442,6 +4542,7 @@ export type ProfileCreateWithoutCandidateUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -4596,6 +4697,9 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -4605,6 +4709,7 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -4784,6 +4889,9 @@ export type ProfileScalarWhereInput = {
   maternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
+  username?: Prisma.StringNullableFilter<"Profile"> | string | null
+  usernameSearchable?: Prisma.BoolFilter<"Profile"> | boolean
+  usernameChangedAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
   isClaimed?: Prisma.BoolFilter<"Profile"> | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFilter<"Profile"> | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.DateTimeNullableFilter<"Profile"> | Date | string | null
@@ -4930,6 +5038,9 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4940,6 +5051,7 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -5094,6 +5206,694 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
+  photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
+  educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
+  employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
+  businesses?: Prisma.ProfileBusinessUncheckedUpdateManyWithoutProfileNestedInput
+  incomeSources?: Prisma.ProfileIncomeSourceUncheckedUpdateManyWithoutProfileNestedInput
+  siblings?: Prisma.ProfileSiblingUncheckedUpdateManyWithoutProfileNestedInput
+  relatives?: Prisma.ProfileRelativeUncheckedUpdateManyWithoutProfileNestedInput
+  addresses?: Prisma.ProfileAddressUncheckedUpdateManyWithoutProfileNestedInput
+  interactions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutTargetProfileNestedInput
+  matchesAsLow?: Prisma.ProfileMatchUncheckedUpdateManyWithoutProfileLowNestedInput
+  matchesAsHigh?: Prisma.ProfileMatchUncheckedUpdateManyWithoutProfileHighNestedInput
+  actorNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorProfileNestedInput
+  targetNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutTargetProfileNestedInput
+  reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutTargetProfileNestedInput
+  blockedBy?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockedProfileNestedInput
+  kundaliProfileData?: Prisma.KundaliProfileDataUncheckedUpdateOneWithoutProfileNestedInput
+  kundaliBoyMatches?: Prisma.KundaliMatchUncheckedUpdateManyWithoutBoyProfileNestedInput
+  kundaliGirlMatches?: Prisma.KundaliMatchUncheckedUpdateManyWithoutGirlProfileNestedInput
+  profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
+  verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
+  editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
+  managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
+  introAsA?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileANestedInput
+  introAsB?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileBNestedInput
+}
+
+export type ProfileCreateWithoutUsernameHandleInput = {
+  id?: string
+  profileFor: $Enums.ProfileFor
+  profileForOther?: string | null
+  creatorRelation?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
+  candidateFullName: string
+  candidateEmail?: string | null
+  candidatePhone?: string | null
+  candidatePhoneCountryCode?: string | null
+  candidatePhoneVerified?: boolean
+  candidateEmailVerified?: boolean
+  candidateGender?: string | null
+  candidateDateOfBirth?: Date | string | null
+  community?: string | null
+  maritalStatus?: string | null
+  gotra?: string | null
+  gotraOther?: string | null
+  kuldevi?: string | null
+  motherTongue?: string | null
+  motherTongueOther?: string | null
+  religiousPractice?: string | null
+  nativePlace?: string | null
+  currentCity?: string | null
+  currentCityOther?: string | null
+  currentState?: string | null
+  currentStateOther?: string | null
+  currentCountry?: string | null
+  currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: string | null
+  birthName?: string | null
+  birthPlace?: string | null
+  birthTime?: string | null
+  birthLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: string | null
+  manglik?: string | null
+  kundaliAvailable?: string | null
+  rashi?: string | null
+  nakshatra?: string | null
+  height?: string | null
+  bloodGroup?: string | null
+  disability?: string | null
+  disabilityOther?: string | null
+  diet?: string | null
+  exercise?: string | null
+  smoking?: string | null
+  drinking?: string | null
+  hobbies?: Prisma.ProfileCreatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileCreatefavCuisineInput | string[]
+  favCuisineOther?: string | null
+  favMusic?: Prisma.ProfileCreatefavMusicInput | string[]
+  favMusicOther?: string | null
+  favSports?: Prisma.ProfileCreatefavSportsInput | string[]
+  favSportsOther?: string | null
+  languagesKnown?: Prisma.ProfileCreatelanguagesKnownInput | string[]
+  languagesKnownOther?: string | null
+  favMovies?: Prisma.ProfileCreatefavMoviesInput | string[]
+  favMoviesOther?: string | null
+  favTravel?: Prisma.ProfileCreatefavTravelInput | string[]
+  favTravelOther?: string | null
+  expectations?: Prisma.ProfileCreateexpectationsInput | string[]
+  expectationsOther?: string | null
+  prefAgeMin?: number | null
+  prefAgeMax?: number | null
+  prefHeightMin?: string | null
+  prefHeightMax?: string | null
+  prefIncomeMinLpa?: number | null
+  prefMaritalStatuses?: Prisma.ProfileCreateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileCreateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileCreateprefLocationsInput | string[]
+  employmentStatus?: string | null
+  workType?: string | null
+  leaveDays?: string | null
+  leaveDaysCustom?: Prisma.ProfileCreateleaveDaysCustomInput | string[]
+  occupation?: string | null
+  annualIncome?: string | null
+  annualIncomeCurrency?: string | null
+  workCity?: string | null
+  workCityOther?: string | null
+  workState?: string | null
+  workStateOther?: string | null
+  workCountry?: string | null
+  workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: string | null
+  expectedYear?: string | null
+  notWorkingReason?: string | null
+  familyType?: string | null
+  livesWithParents?: boolean | null
+  fatherName?: string | null
+  fatherOccupation?: string | null
+  fatherMobile?: string | null
+  fatherCity?: string | null
+  fatherIsDeceased?: boolean
+  motherName?: string | null
+  motherOccupation?: string | null
+  motherMobile?: string | null
+  motherCity?: string | null
+  motherIsDeceased?: boolean
+  paternalGrandName?: string | null
+  paternalGrandOccupation?: string | null
+  paternalGrandMobile?: string | null
+  paternalGrandCity?: string | null
+  paternalGrandIsDeceased?: boolean
+  paternalGrandmotherName?: string | null
+  paternalGrandmotherOccupation?: string | null
+  paternalGrandmotherMobile?: string | null
+  paternalGrandmotherCity?: string | null
+  paternalGrandmotherIsDeceased?: boolean
+  maternalGrandName?: string | null
+  maternalGrandOccupation?: string | null
+  maternalGrandMobile?: string | null
+  maternalGrandCity?: string | null
+  maternalGrandIsDeceased?: boolean
+  maternalGrandmotherName?: string | null
+  maternalGrandmotherOccupation?: string | null
+  maternalGrandmotherMobile?: string | null
+  maternalGrandmotherCity?: string | null
+  maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
+  isClaimed?: boolean
+  verificationStatus?: $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Date | string | null
+  verificationSubmittedAt?: Date | string | null
+  verificationReviewedAt?: Date | string | null
+  verificationReviewedByUserId?: string | null
+  verificationDecisionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
+  candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
+  educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
+  employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
+  businesses?: Prisma.ProfileBusinessCreateNestedManyWithoutProfileInput
+  incomeSources?: Prisma.ProfileIncomeSourceCreateNestedManyWithoutProfileInput
+  siblings?: Prisma.ProfileSiblingCreateNestedManyWithoutProfileInput
+  relatives?: Prisma.ProfileRelativeCreateNestedManyWithoutProfileInput
+  addresses?: Prisma.ProfileAddressCreateNestedManyWithoutProfileInput
+  interactions?: Prisma.ProfileInteractionCreateNestedManyWithoutTargetProfileInput
+  matchesAsLow?: Prisma.ProfileMatchCreateNestedManyWithoutProfileLowInput
+  matchesAsHigh?: Prisma.ProfileMatchCreateNestedManyWithoutProfileHighInput
+  actorNotifications?: Prisma.NotificationCreateNestedManyWithoutActorProfileInput
+  targetNotifications?: Prisma.NotificationCreateNestedManyWithoutTargetProfileInput
+  reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutTargetProfileInput
+  blockedBy?: Prisma.ProfileBlockCreateNestedManyWithoutBlockedProfileInput
+  kundaliProfileData?: Prisma.KundaliProfileDataCreateNestedOneWithoutProfileInput
+  kundaliBoyMatches?: Prisma.KundaliMatchCreateNestedManyWithoutBoyProfileInput
+  kundaliGirlMatches?: Prisma.KundaliMatchCreateNestedManyWithoutGirlProfileInput
+  profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
+  verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
+  editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
+  managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
+  adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
+  introAsA?: Prisma.CommunityIntroCreateNestedManyWithoutProfileAInput
+  introAsB?: Prisma.CommunityIntroCreateNestedManyWithoutProfileBInput
+}
+
+export type ProfileUncheckedCreateWithoutUsernameHandleInput = {
+  id?: string
+  createdByUserId: string
+  candidateUserId?: string | null
+  profileFor: $Enums.ProfileFor
+  profileForOther?: string | null
+  creatorRelation?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
+  candidateFullName: string
+  candidateEmail?: string | null
+  candidatePhone?: string | null
+  candidatePhoneCountryCode?: string | null
+  candidatePhoneVerified?: boolean
+  candidateEmailVerified?: boolean
+  candidateGender?: string | null
+  candidateDateOfBirth?: Date | string | null
+  community?: string | null
+  maritalStatus?: string | null
+  gotra?: string | null
+  gotraOther?: string | null
+  kuldevi?: string | null
+  motherTongue?: string | null
+  motherTongueOther?: string | null
+  religiousPractice?: string | null
+  nativePlace?: string | null
+  currentCity?: string | null
+  currentCityOther?: string | null
+  currentState?: string | null
+  currentStateOther?: string | null
+  currentCountry?: string | null
+  currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: string | null
+  birthName?: string | null
+  birthPlace?: string | null
+  birthTime?: string | null
+  birthLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: string | null
+  manglik?: string | null
+  kundaliAvailable?: string | null
+  rashi?: string | null
+  nakshatra?: string | null
+  height?: string | null
+  bloodGroup?: string | null
+  disability?: string | null
+  disabilityOther?: string | null
+  diet?: string | null
+  exercise?: string | null
+  smoking?: string | null
+  drinking?: string | null
+  hobbies?: Prisma.ProfileCreatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileCreatefavCuisineInput | string[]
+  favCuisineOther?: string | null
+  favMusic?: Prisma.ProfileCreatefavMusicInput | string[]
+  favMusicOther?: string | null
+  favSports?: Prisma.ProfileCreatefavSportsInput | string[]
+  favSportsOther?: string | null
+  languagesKnown?: Prisma.ProfileCreatelanguagesKnownInput | string[]
+  languagesKnownOther?: string | null
+  favMovies?: Prisma.ProfileCreatefavMoviesInput | string[]
+  favMoviesOther?: string | null
+  favTravel?: Prisma.ProfileCreatefavTravelInput | string[]
+  favTravelOther?: string | null
+  expectations?: Prisma.ProfileCreateexpectationsInput | string[]
+  expectationsOther?: string | null
+  prefAgeMin?: number | null
+  prefAgeMax?: number | null
+  prefHeightMin?: string | null
+  prefHeightMax?: string | null
+  prefIncomeMinLpa?: number | null
+  prefMaritalStatuses?: Prisma.ProfileCreateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileCreateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileCreateprefLocationsInput | string[]
+  employmentStatus?: string | null
+  workType?: string | null
+  leaveDays?: string | null
+  leaveDaysCustom?: Prisma.ProfileCreateleaveDaysCustomInput | string[]
+  occupation?: string | null
+  annualIncome?: string | null
+  annualIncomeCurrency?: string | null
+  workCity?: string | null
+  workCityOther?: string | null
+  workState?: string | null
+  workStateOther?: string | null
+  workCountry?: string | null
+  workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: string | null
+  expectedYear?: string | null
+  notWorkingReason?: string | null
+  familyType?: string | null
+  livesWithParents?: boolean | null
+  fatherName?: string | null
+  fatherOccupation?: string | null
+  fatherMobile?: string | null
+  fatherCity?: string | null
+  fatherIsDeceased?: boolean
+  motherName?: string | null
+  motherOccupation?: string | null
+  motherMobile?: string | null
+  motherCity?: string | null
+  motherIsDeceased?: boolean
+  paternalGrandName?: string | null
+  paternalGrandOccupation?: string | null
+  paternalGrandMobile?: string | null
+  paternalGrandCity?: string | null
+  paternalGrandIsDeceased?: boolean
+  paternalGrandmotherName?: string | null
+  paternalGrandmotherOccupation?: string | null
+  paternalGrandmotherMobile?: string | null
+  paternalGrandmotherCity?: string | null
+  paternalGrandmotherIsDeceased?: boolean
+  maternalGrandName?: string | null
+  maternalGrandOccupation?: string | null
+  maternalGrandMobile?: string | null
+  maternalGrandCity?: string | null
+  maternalGrandIsDeceased?: boolean
+  maternalGrandmotherName?: string | null
+  maternalGrandmotherOccupation?: string | null
+  maternalGrandmotherMobile?: string | null
+  maternalGrandmotherCity?: string | null
+  maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
+  isClaimed?: boolean
+  verificationStatus?: $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Date | string | null
+  verificationSubmittedAt?: Date | string | null
+  verificationReviewedAt?: Date | string | null
+  verificationReviewedByUserId?: string | null
+  verificationDecisionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
+  educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
+  employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
+  businesses?: Prisma.ProfileBusinessUncheckedCreateNestedManyWithoutProfileInput
+  incomeSources?: Prisma.ProfileIncomeSourceUncheckedCreateNestedManyWithoutProfileInput
+  siblings?: Prisma.ProfileSiblingUncheckedCreateNestedManyWithoutProfileInput
+  relatives?: Prisma.ProfileRelativeUncheckedCreateNestedManyWithoutProfileInput
+  addresses?: Prisma.ProfileAddressUncheckedCreateNestedManyWithoutProfileInput
+  interactions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutTargetProfileInput
+  matchesAsLow?: Prisma.ProfileMatchUncheckedCreateNestedManyWithoutProfileLowInput
+  matchesAsHigh?: Prisma.ProfileMatchUncheckedCreateNestedManyWithoutProfileHighInput
+  actorNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorProfileInput
+  targetNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTargetProfileInput
+  reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutTargetProfileInput
+  blockedBy?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockedProfileInput
+  kundaliProfileData?: Prisma.KundaliProfileDataUncheckedCreateNestedOneWithoutProfileInput
+  kundaliBoyMatches?: Prisma.KundaliMatchUncheckedCreateNestedManyWithoutBoyProfileInput
+  kundaliGirlMatches?: Prisma.KundaliMatchUncheckedCreateNestedManyWithoutGirlProfileInput
+  profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
+  verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
+  editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
+  managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
+  introAsA?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileAInput
+  introAsB?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileBInput
+}
+
+export type ProfileCreateOrConnectWithoutUsernameHandleInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutUsernameHandleInput, Prisma.ProfileUncheckedCreateWithoutUsernameHandleInput>
+}
+
+export type ProfileUpsertWithoutUsernameHandleInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutUsernameHandleInput, Prisma.ProfileUncheckedUpdateWithoutUsernameHandleInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutUsernameHandleInput, Prisma.ProfileUncheckedCreateWithoutUsernameHandleInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutUsernameHandleInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutUsernameHandleInput, Prisma.ProfileUncheckedUpdateWithoutUsernameHandleInput>
+}
+
+export type ProfileUpdateWithoutUsernameHandleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
+  profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateGender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotraOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kuldevi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongueOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religiousPractice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nativePlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manglik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exercise?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smoking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drinking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hobbies?: Prisma.ProfileUpdatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileUpdatefavCuisineInput | string[]
+  favCuisineOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMusic?: Prisma.ProfileUpdatefavMusicInput | string[]
+  favMusicOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favSports?: Prisma.ProfileUpdatefavSportsInput | string[]
+  favSportsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languagesKnown?: Prisma.ProfileUpdatelanguagesKnownInput | string[]
+  languagesKnownOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMovies?: Prisma.ProfileUpdatefavMoviesInput | string[]
+  favMoviesOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favTravel?: Prisma.ProfileUpdatefavTravelInput | string[]
+  favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
+  expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefAgeMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefAgeMax?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefHeightMin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefHeightMax?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefIncomeMinLpa?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  prefMaritalStatuses?: Prisma.ProfileUpdateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileUpdateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileUpdateprefLocationsInput | string[]
+  employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDaysCustom?: Prisma.ProfileUpdateleaveDaysCustomInput | string[]
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
+  candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
+  educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
+  employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
+  businesses?: Prisma.ProfileBusinessUpdateManyWithoutProfileNestedInput
+  incomeSources?: Prisma.ProfileIncomeSourceUpdateManyWithoutProfileNestedInput
+  siblings?: Prisma.ProfileSiblingUpdateManyWithoutProfileNestedInput
+  relatives?: Prisma.ProfileRelativeUpdateManyWithoutProfileNestedInput
+  addresses?: Prisma.ProfileAddressUpdateManyWithoutProfileNestedInput
+  interactions?: Prisma.ProfileInteractionUpdateManyWithoutTargetProfileNestedInput
+  matchesAsLow?: Prisma.ProfileMatchUpdateManyWithoutProfileLowNestedInput
+  matchesAsHigh?: Prisma.ProfileMatchUpdateManyWithoutProfileHighNestedInput
+  actorNotifications?: Prisma.NotificationUpdateManyWithoutActorProfileNestedInput
+  targetNotifications?: Prisma.NotificationUpdateManyWithoutTargetProfileNestedInput
+  reportedBy?: Prisma.ProfileReportUpdateManyWithoutTargetProfileNestedInput
+  blockedBy?: Prisma.ProfileBlockUpdateManyWithoutBlockedProfileNestedInput
+  kundaliProfileData?: Prisma.KundaliProfileDataUpdateOneWithoutProfileNestedInput
+  kundaliBoyMatches?: Prisma.KundaliMatchUpdateManyWithoutBoyProfileNestedInput
+  kundaliGirlMatches?: Prisma.KundaliMatchUpdateManyWithoutGirlProfileNestedInput
+  profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
+  verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
+  editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
+  managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
+  introAsA?: Prisma.CommunityIntroUpdateManyWithoutProfileANestedInput
+  introAsB?: Prisma.CommunityIntroUpdateManyWithoutProfileBNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutUsernameHandleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
+  profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateGender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotraOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kuldevi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongueOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religiousPractice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nativePlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manglik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exercise?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smoking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drinking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hobbies?: Prisma.ProfileUpdatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileUpdatefavCuisineInput | string[]
+  favCuisineOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMusic?: Prisma.ProfileUpdatefavMusicInput | string[]
+  favMusicOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favSports?: Prisma.ProfileUpdatefavSportsInput | string[]
+  favSportsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languagesKnown?: Prisma.ProfileUpdatelanguagesKnownInput | string[]
+  languagesKnownOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMovies?: Prisma.ProfileUpdatefavMoviesInput | string[]
+  favMoviesOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favTravel?: Prisma.ProfileUpdatefavTravelInput | string[]
+  favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
+  expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefAgeMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefAgeMax?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefHeightMin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefHeightMax?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefIncomeMinLpa?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  prefMaritalStatuses?: Prisma.ProfileUpdateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileUpdateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileUpdateprefLocationsInput | string[]
+  employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDaysCustom?: Prisma.ProfileUpdateleaveDaysCustomInput | string[]
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5256,6 +6056,9 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -5267,6 +6070,7 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -5421,6 +6225,9 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -5430,6 +6237,7 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -5598,6 +6406,9 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5609,6 +6420,7 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -5763,6 +6575,9 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5772,6 +6587,7 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -5924,6 +6740,9 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -5935,6 +6754,7 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -6089,6 +6909,9 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -6098,6 +6921,7 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -6266,6 +7090,9 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6277,6 +7104,7 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -6431,6 +7259,9 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6440,6 +7271,7 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -6592,6 +7424,9 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -6603,6 +7438,7 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -6757,6 +7593,9 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -6766,6 +7605,7 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -6934,6 +7774,9 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6945,6 +7788,7 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -7099,6 +7943,9 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7108,6 +7955,7 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -7260,6 +8108,9 @@ export type ProfileCreateWithoutPhotosInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -7271,6 +8122,7 @@ export type ProfileCreateWithoutPhotosInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
   businesses?: Prisma.ProfileBusinessCreateNestedManyWithoutProfileInput
@@ -7425,6 +8277,9 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -7434,6 +8289,7 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
   businesses?: Prisma.ProfileBusinessUncheckedCreateNestedManyWithoutProfileInput
@@ -7602,6 +8458,9 @@ export type ProfileUpdateWithoutPhotosInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7613,6 +8472,7 @@ export type ProfileUpdateWithoutPhotosInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
   businesses?: Prisma.ProfileBusinessUpdateManyWithoutProfileNestedInput
@@ -7767,6 +8627,9 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7776,6 +8639,7 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
   businesses?: Prisma.ProfileBusinessUncheckedUpdateManyWithoutProfileNestedInput
@@ -7928,6 +8792,9 @@ export type ProfileCreateWithoutEducationsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -7939,6 +8806,7 @@ export type ProfileCreateWithoutEducationsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
   businesses?: Prisma.ProfileBusinessCreateNestedManyWithoutProfileInput
@@ -8093,6 +8961,9 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -8102,6 +8973,7 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
   businesses?: Prisma.ProfileBusinessUncheckedCreateNestedManyWithoutProfileInput
@@ -8270,6 +9142,9 @@ export type ProfileUpdateWithoutEducationsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8281,6 +9156,7 @@ export type ProfileUpdateWithoutEducationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
   businesses?: Prisma.ProfileBusinessUpdateManyWithoutProfileNestedInput
@@ -8435,6 +9311,9 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8444,6 +9323,7 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
   businesses?: Prisma.ProfileBusinessUncheckedUpdateManyWithoutProfileNestedInput
@@ -8596,6 +9476,9 @@ export type ProfileCreateWithoutEmploymentsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -8607,6 +9490,7 @@ export type ProfileCreateWithoutEmploymentsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   businesses?: Prisma.ProfileBusinessCreateNestedManyWithoutProfileInput
@@ -8761,6 +9645,9 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -8770,6 +9657,7 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   businesses?: Prisma.ProfileBusinessUncheckedCreateNestedManyWithoutProfileInput
@@ -8938,6 +9826,9 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8949,6 +9840,7 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   businesses?: Prisma.ProfileBusinessUpdateManyWithoutProfileNestedInput
@@ -9103,6 +9995,9 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9112,6 +10007,7 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   businesses?: Prisma.ProfileBusinessUncheckedUpdateManyWithoutProfileNestedInput
@@ -9264,6 +10160,9 @@ export type ProfileCreateWithoutBusinessesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -9275,6 +10174,7 @@ export type ProfileCreateWithoutBusinessesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -9429,6 +10329,9 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -9438,6 +10341,7 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -9606,6 +10510,9 @@ export type ProfileUpdateWithoutBusinessesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9617,6 +10524,7 @@ export type ProfileUpdateWithoutBusinessesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -9771,6 +10679,9 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9780,6 +10691,7 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -9932,6 +10844,9 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -9943,6 +10858,7 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -10097,6 +11013,9 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -10106,6 +11025,7 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -10274,6 +11194,9 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -10285,6 +11208,7 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -10439,6 +11363,9 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -10448,6 +11375,7 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -10600,6 +11528,9 @@ export type ProfileCreateWithoutSiblingsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -10611,6 +11542,7 @@ export type ProfileCreateWithoutSiblingsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -10765,6 +11697,9 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -10774,6 +11709,7 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -10942,6 +11878,9 @@ export type ProfileUpdateWithoutSiblingsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -10953,6 +11892,7 @@ export type ProfileUpdateWithoutSiblingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -11107,6 +12047,9 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -11116,6 +12059,7 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -11268,6 +12212,9 @@ export type ProfileCreateWithoutRelativesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -11279,6 +12226,7 @@ export type ProfileCreateWithoutRelativesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -11433,6 +12381,9 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -11442,6 +12393,7 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -11610,6 +12562,9 @@ export type ProfileUpdateWithoutRelativesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -11621,6 +12576,7 @@ export type ProfileUpdateWithoutRelativesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -11775,6 +12731,9 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -11784,6 +12743,7 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -11936,6 +12896,9 @@ export type ProfileCreateWithoutAddressesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -11947,6 +12910,7 @@ export type ProfileCreateWithoutAddressesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -12101,6 +13065,9 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -12110,6 +13077,7 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -12278,6 +13246,9 @@ export type ProfileUpdateWithoutAddressesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -12289,6 +13260,7 @@ export type ProfileUpdateWithoutAddressesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -12443,6 +13415,9 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -12452,6 +13427,7 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -12604,6 +13580,9 @@ export type ProfileCreateWithoutInvitesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -12615,6 +13594,7 @@ export type ProfileCreateWithoutInvitesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -12769,6 +13749,9 @@ export type ProfileUncheckedCreateWithoutInvitesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -12778,6 +13761,7 @@ export type ProfileUncheckedCreateWithoutInvitesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -12946,6 +13930,9 @@ export type ProfileUpdateWithoutInvitesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -12957,6 +13944,7 @@ export type ProfileUpdateWithoutInvitesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -13111,6 +14099,9 @@ export type ProfileUncheckedUpdateWithoutInvitesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -13120,6 +14111,7 @@ export type ProfileUncheckedUpdateWithoutInvitesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -13272,6 +14264,9 @@ export type ProfileCreateWithoutInteractionsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -13283,6 +14278,7 @@ export type ProfileCreateWithoutInteractionsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -13437,6 +14433,9 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -13446,6 +14445,7 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -13614,6 +14614,9 @@ export type ProfileUpdateWithoutInteractionsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -13625,6 +14628,7 @@ export type ProfileUpdateWithoutInteractionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -13779,6 +14783,9 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -13788,6 +14795,7 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -13940,6 +14948,9 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -13951,6 +14962,7 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -14105,6 +15117,9 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -14114,6 +15129,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -14271,6 +15287,9 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -14282,6 +15301,7 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -14436,6 +15456,9 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -14445,6 +15468,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -14613,6 +15637,9 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -14624,6 +15651,7 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -14778,6 +15806,9 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -14787,6 +15818,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -14950,6 +15982,9 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -14961,6 +15996,7 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -15115,6 +16151,9 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -15124,6 +16163,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -15276,6 +16316,9 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -15287,6 +16330,7 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -15441,6 +16485,9 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -15450,6 +16497,7 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -15607,6 +16655,9 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -15618,6 +16669,7 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -15772,6 +16824,9 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -15781,6 +16836,7 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -15949,6 +17005,9 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -15960,6 +17019,7 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -16114,6 +17174,9 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16123,6 +17186,7 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -16286,6 +17350,9 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16297,6 +17364,7 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -16451,6 +17519,9 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16460,6 +17531,7 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -16612,6 +17684,9 @@ export type ProfileCreateWithoutReportedByInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -16623,6 +17698,7 @@ export type ProfileCreateWithoutReportedByInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -16777,6 +17853,9 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -16786,6 +17865,7 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -16954,6 +18034,9 @@ export type ProfileUpdateWithoutReportedByInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16965,6 +18048,7 @@ export type ProfileUpdateWithoutReportedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -17119,6 +18203,9 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -17128,6 +18215,7 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -17280,6 +18368,9 @@ export type ProfileCreateWithoutBlockedByInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -17291,6 +18382,7 @@ export type ProfileCreateWithoutBlockedByInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -17445,6 +18537,9 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -17454,6 +18549,7 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -17622,6 +18718,9 @@ export type ProfileUpdateWithoutBlockedByInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -17633,6 +18732,7 @@ export type ProfileUpdateWithoutBlockedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -17787,6 +18887,9 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -17796,6 +18899,7 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -17948,6 +19052,9 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -17959,6 +19066,7 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -18113,6 +19221,9 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -18122,6 +19233,7 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -18290,6 +19402,9 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -18301,6 +19416,7 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -18455,6 +19571,9 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -18464,6 +19583,7 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -18616,6 +19736,9 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -18627,6 +19750,7 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -18781,6 +19905,9 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -18790,6 +19917,7 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -18947,6 +20075,9 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -18958,6 +20089,7 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -19112,6 +20244,9 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -19121,6 +20256,7 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -19289,6 +20425,9 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -19300,6 +20439,7 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -19454,6 +20594,9 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -19463,6 +20606,7 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -19626,6 +20770,9 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -19637,6 +20784,7 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -19791,6 +20939,9 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -19800,6 +20951,7 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -19952,6 +21104,9 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -19963,6 +21118,7 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -20117,6 +21273,9 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -20126,6 +21285,7 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -20294,6 +21454,9 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20305,6 +21468,7 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -20459,6 +21623,9 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20468,6 +21635,7 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -20620,6 +21788,9 @@ export type ProfileCreateWithoutIntroAsAInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -20631,6 +21802,7 @@ export type ProfileCreateWithoutIntroAsAInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -20785,6 +21957,9 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -20794,6 +21969,7 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -20951,6 +22127,9 @@ export type ProfileCreateWithoutIntroAsBInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -20962,6 +22141,7 @@ export type ProfileCreateWithoutIntroAsBInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -21116,6 +22296,9 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -21125,6 +22308,7 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -21293,6 +22477,9 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21304,6 +22491,7 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -21458,6 +22646,9 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21467,6 +22658,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -21630,6 +22822,9 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21641,6 +22836,7 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -21795,6 +22991,9 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21804,6 +23003,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -21956,6 +23156,9 @@ export type ProfileCreateWithoutManagerNotesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -21967,6 +23170,7 @@ export type ProfileCreateWithoutManagerNotesInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -22121,6 +23325,9 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -22130,6 +23337,7 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -22298,6 +23506,9 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22309,6 +23520,7 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -22463,6 +23675,9 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22472,6 +23687,7 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -22624,6 +23840,9 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -22635,6 +23854,7 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   updatedAt?: Date | string
   createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
   candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
@@ -22789,6 +24009,9 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -22798,6 +24021,7 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   verificationDecisionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
   photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
   educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
   employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
@@ -22966,6 +24190,9 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22977,6 +24204,7 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -23131,6 +24359,9 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -23140,6 +24371,7 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -23293,6 +24525,9 @@ export type ProfileCreateManyCreatedByUserInput = {
   maternalGrandmotherMobile?: string | null
   maternalGrandmotherCity?: string | null
   maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
   isClaimed?: boolean
   verificationStatus?: $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Date | string | null
@@ -23428,6 +24663,9 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -23438,6 +24676,7 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
@@ -23592,6 +24831,9 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -23601,6 +24843,7 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
   photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
   educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
   employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
@@ -23755,6 +24998,9 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
   verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -24148,6 +25394,9 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   maternalGrandmotherMobile?: boolean
   maternalGrandmotherCity?: boolean
   maternalGrandmotherIsDeceased?: boolean
+  username?: boolean
+  usernameSearchable?: boolean
+  usernameChangedAt?: boolean
   isClaimed?: boolean
   verificationStatus?: boolean
   verificationGrandfatheredAt?: boolean
@@ -24159,6 +25408,7 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedAt?: boolean
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
+  usernameHandle?: boolean | Prisma.Profile$usernameHandleArgs<ExtArgs>
   photos?: boolean | Prisma.Profile$photosArgs<ExtArgs>
   educations?: boolean | Prisma.Profile$educationsArgs<ExtArgs>
   employments?: boolean | Prisma.Profile$employmentsArgs<ExtArgs>
@@ -24315,6 +25565,9 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   maternalGrandmotherMobile?: boolean
   maternalGrandmotherCity?: boolean
   maternalGrandmotherIsDeceased?: boolean
+  username?: boolean
+  usernameSearchable?: boolean
+  usernameChangedAt?: boolean
   isClaimed?: boolean
   verificationStatus?: boolean
   verificationGrandfatheredAt?: boolean
@@ -24454,6 +25707,9 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   maternalGrandmotherMobile?: boolean
   maternalGrandmotherCity?: boolean
   maternalGrandmotherIsDeceased?: boolean
+  username?: boolean
+  usernameSearchable?: boolean
+  usernameChangedAt?: boolean
   isClaimed?: boolean
   verificationStatus?: boolean
   verificationGrandfatheredAt?: boolean
@@ -24593,6 +25849,9 @@ export type ProfileSelectScalar = {
   maternalGrandmotherMobile?: boolean
   maternalGrandmotherCity?: boolean
   maternalGrandmotherIsDeceased?: boolean
+  username?: boolean
+  usernameSearchable?: boolean
+  usernameChangedAt?: boolean
   isClaimed?: boolean
   verificationStatus?: boolean
   verificationGrandfatheredAt?: boolean
@@ -24604,10 +25863,11 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "livesWithParents" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "livesWithParents" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "username" | "usernameSearchable" | "usernameChangedAt" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
+  usernameHandle?: boolean | Prisma.Profile$usernameHandleArgs<ExtArgs>
   photos?: boolean | Prisma.Profile$photosArgs<ExtArgs>
   educations?: boolean | Prisma.Profile$educationsArgs<ExtArgs>
   employments?: boolean | Prisma.Profile$employmentsArgs<ExtArgs>
@@ -24651,6 +25911,7 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     createdByUser: Prisma.$UserPayload<ExtArgs>
     candidateUser: Prisma.$UserPayload<ExtArgs> | null
+    usernameHandle: Prisma.$UsernameHandlePayload<ExtArgs> | null
     photos: Prisma.$ProfilePhotoPayload<ExtArgs>[]
     educations: Prisma.$ProfileEducationPayload<ExtArgs>[]
     employments: Prisma.$ProfileEmploymentPayload<ExtArgs>[]
@@ -24817,6 +26078,15 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     maternalGrandmotherMobile: string | null
     maternalGrandmotherCity: string | null
     maternalGrandmotherIsDeceased: boolean
+    /**
+     * Canonical lowercase handle for Discover username search. Unique when set.
+     */
+    username: string | null
+    /**
+     * When false, username lookup returns the same miss as an unknown handle.
+     */
+    usernameSearchable: boolean
+    usernameChangedAt: Date | null
     isClaimed: boolean
     verificationStatus: $Enums.ProfileVerificationStatus
     verificationGrandfatheredAt: Date | null
@@ -25222,6 +26492,7 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   createdByUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   candidateUser<T extends Prisma.Profile$candidateUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$candidateUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  usernameHandle<T extends Prisma.Profile$usernameHandleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$usernameHandleArgs<ExtArgs>>): Prisma.Prisma__UsernameHandleClient<runtime.Types.Result.GetResult<Prisma.$UsernameHandlePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   photos<T extends Prisma.Profile$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfilePhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   educations<T extends Prisma.Profile$educationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$educationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileEducationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employments<T extends Prisma.Profile$employmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$employmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileEmploymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -25403,6 +26674,9 @@ export interface ProfileFieldRefs {
   readonly maternalGrandmotherMobile: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandmotherCity: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandmotherIsDeceased: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly username: Prisma.FieldRef<"Profile", 'String'>
+  readonly usernameSearchable: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly usernameChangedAt: Prisma.FieldRef<"Profile", 'DateTime'>
   readonly isClaimed: Prisma.FieldRef<"Profile", 'Boolean'>
   readonly verificationStatus: Prisma.FieldRef<"Profile", 'ProfileVerificationStatus'>
   readonly verificationGrandfatheredAt: Prisma.FieldRef<"Profile", 'DateTime'>
@@ -25829,6 +27103,25 @@ export type Profile$candidateUserArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Profile.usernameHandle
+ */
+export type Profile$usernameHandleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UsernameHandle
+   */
+  select?: Prisma.UsernameHandleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UsernameHandle
+   */
+  omit?: Prisma.UsernameHandleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UsernameHandleInclude<ExtArgs> | null
+  where?: Prisma.UsernameHandleWhereInput
 }
 
 /**

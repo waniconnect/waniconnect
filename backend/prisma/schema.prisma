@@ -57,6 +57,12 @@ enum PhotoVisibility {
   CANDIDATES
 }
 
+/// Global @handle namespace. v1 writes PROFILE only (matrimony biodata). PERSON is for later wedding add-member.
+enum UsernameHandleKind {
+  PROFILE
+  PERSON
+}
+
 enum SiblingType {
   BROTHER
   SISTER
@@ -347,6 +353,7 @@ model User {
   uploadedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentUploader")
   reviewedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentReviewer")
   biodataImports BiodataImport[] @relation("BiodataImportUploader")
+  usernameHandle UsernameHandle?
 
   referredByManagerId String?
   referredByManager   CommunityManager? @relation("ReferredUsers", fields: [referredByManagerId], references: [id], onDelete: SetNull)
@@ -633,6 +640,13 @@ model Profile {
   maternalGrandmotherCity        String?
   maternalGrandmotherIsDeceased  Boolean  @default(false)
 
+  /// Canonical lowercase handle for Discover username search. Unique when set.
+  username                     String?                   @unique
+  /// When false, username lookup returns the same miss as an unknown handle.
+  usernameSearchable           Boolean                   @default(true)
+  usernameChangedAt            DateTime?
+  usernameHandle               UsernameHandle?
+
   isClaimed                     Boolean                   @default(false)
   verificationStatus            ProfileVerificationStatus @default(DOCUMENT_PENDING)
   verificationGrandfatheredAt   DateTime?
@@ -685,6 +699,21 @@ model Profile {
   @@index([familyType])
   @@index([verificationStatus, verificationSubmittedAt])
   @@map("profiles")
+}
+
+/// Source of uniqueness across biodata handles (now) and person handles (wedding later).
+model UsernameHandle {
+  username  String             @id
+  kind      UsernameHandleKind
+  profileId String?            @unique
+  profile   Profile?           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  userId    String?            @unique
+  user      User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@index([kind])
+  @@map("username_handles")
 }
 
 model BiodataImport {

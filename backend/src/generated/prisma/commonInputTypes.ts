@@ -456,6 +456,23 @@ export type EnumProfileVerificationStatusWithAggregatesFilter<$PrismaModel = nev
   _max?: Prisma.NestedEnumProfileVerificationStatusFilter<$PrismaModel>
 }
 
+export type EnumUsernameHandleKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.UsernameHandleKind | Prisma.EnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUsernameHandleKindFilter<$PrismaModel> | $Enums.UsernameHandleKind
+}
+
+export type EnumUsernameHandleKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UsernameHandleKind | Prisma.EnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUsernameHandleKindWithAggregatesFilter<$PrismaModel> | $Enums.UsernameHandleKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUsernameHandleKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUsernameHandleKindFilter<$PrismaModel>
+}
+
 export type EnumBiodataImportStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.BiodataImportStatus | Prisma.EnumBiodataImportStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BiodataImportStatus[] | Prisma.ListEnumBiodataImportStatusFieldRefInput<$PrismaModel>
@@ -1357,6 +1374,23 @@ export type NestedEnumProfileVerificationStatusWithAggregatesFilter<$PrismaModel
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumProfileVerificationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumProfileVerificationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumUsernameHandleKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.UsernameHandleKind | Prisma.EnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUsernameHandleKindFilter<$PrismaModel> | $Enums.UsernameHandleKind
+}
+
+export type NestedEnumUsernameHandleKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UsernameHandleKind | Prisma.EnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  in?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UsernameHandleKind[] | Prisma.ListEnumUsernameHandleKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUsernameHandleKindWithAggregatesFilter<$PrismaModel> | $Enums.UsernameHandleKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUsernameHandleKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUsernameHandleKindFilter<$PrismaModel>
 }
 
 export type NestedEnumBiodataImportStatusFilter<$PrismaModel = never> = {

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Users, SlidersHorizontal, X, LogOut, Sparkles,
+  Users, SlidersHorizontal, X, LogOut, Sparkles, Search,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, HEADER_ACTIONS_CLASS, PAGE_HEADER_SHELL_CLASS, PAGE_HEADER_ROW_CLASS } from '../common/navbar';
@@ -59,6 +59,7 @@ import {
   filtersAreEqual,
 } from './filterHelpers';
 import { FilterModal, MyFiltersPanel } from './FilterPanels';
+import { UsernameSearchSheet } from './UsernameSearchSheet';
 
 /* --- Filter options (mirrors PreferencesScreen) ---------------------------- */
 const ageOptions          = SEARCH_AGE_OPTIONS;
@@ -182,6 +183,7 @@ export function SearchScreen() {
   const { getOnlineStatus } = usePresence();
 
   const [showFilterPanel,     setShowFilterPanel]     = useState(false);
+  const [showUsernameSearch,  setShowUsernameSearch]  = useState(false);
   const [showMyFilters,       setShowMyFilters]       = useState(false);
   const [savedFilters,        setSavedFilters]        = useState(EMPTY_FILTERS);
   const [lastAppliedReady,    setLastAppliedReady]    = useState(false);
@@ -993,6 +995,18 @@ export function SearchScreen() {
                 </div>
               </div>
               <div className={HEADER_ACTIONS_CLASS}>
+                <button
+                  type="button"
+                  onClick={() => setShowUsernameSearch(true)}
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+                    showUsernameSearch
+                      ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-background'
+                      : `${textHeading} hover:bg-black/[0.06] dark:hover:bg-white/10`
+                  }`}
+                  aria-label={t('discover.username.searchAria')}
+                >
+                  <Search className="w-7 h-7" strokeWidth={1.7} />
+                </button>
                 <NotificationsPopup />
                 <button
                   type="button"
@@ -1326,6 +1340,16 @@ export function SearchScreen() {
       </div>
 
 
+
+      {showUsernameSearch ? (
+        <UsernameSearchSheet
+          onClose={() => setShowUsernameSearch(false)}
+          onFound={(profileId, username) => {
+            setShowUsernameSearch(false);
+            openProfile(profileId, username);
+          }}
+        />
+      ) : null}
 
       {showFilterPanel ? (
           <FilterModal

@@ -53,6 +53,11 @@ export type ConsentRecord = Prisma.ConsentRecordModel
  */
 export type Profile = Prisma.ProfileModel
 /**
+ * Model UsernameHandle
+ * Source of uniqueness across biodata handles (now) and person handles (wedding later).
+ */
+export type UsernameHandle = Prisma.UsernameHandleModel
+/**
  * Model BiodataImport
  * 
  */

@@ -30,6 +30,7 @@ import { SecurityModule } from './security/security.module';
 import { CompaniesModule } from './companies/companies.module';
 import { LocationsModule } from './locations/locations.module';
 import { PlayEarlyAccessModule } from './play-early-access/play-early-access.module';
+import { UsernameModule } from './username/username.module';
 import { MobileDeviceGuard } from './security/mobile-device.guard';
 
 @Module({
@@ -68,6 +69,7 @@ import { MobileDeviceGuard } from './security/mobile-device.guard';
 		CompaniesModule,
 		LocationsModule,
 		PlayEarlyAccessModule,
+		UsernameModule,
 	],
 	providers: [
 		{
