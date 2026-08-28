@@ -1130,6 +1130,7 @@ export class SettingsService {
       });
 
       await tx.pushSubscription.deleteMany({ where: { userId: user.id } });
+      await tx.nativePushToken.deleteMany({ where: { userId: user.id } });
 
       for (const profile of profiles) {
         await tx.profilePhoto.deleteMany({ where: { profileId: profile.id } });

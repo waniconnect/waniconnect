@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { NotificationType } from '../prisma/client';
 import * as webpush from 'web-push';
 import { PrismaService } from '../prisma/prisma.service';
+import { FcmPushService } from './fcm-push.service';
 
 type PushPreferenceKey =
   | 'notifMatches'
@@ -81,7 +82,10 @@ export class PushNotificationsService {
   private readonly brandIconUrl: string;
   private readonly brandBadgeUrl: string;
 
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly fcmPushService: FcmPushService,
+  ) {
     const vapid = resolveVapidEnv();
     this.vapidPublicKey = vapid.publicKey;
     this.vapidPrivateKey = vapid.privateKey;
@@ -151,10 +155,6 @@ export class PushNotificationsService {
   }
 
   async sendToUser(input: PushMessageInput) {
-    if (!this.isConfigured()) {
-      return;
-    }
-
     const [subscriptions, settings] = await Promise.all([
       this.prisma.pushSubscription.findMany({ where: { userId: input.userId } }),
       this.prisma.userSettings.findUnique({
@@ -170,68 +170,81 @@ export class PushNotificationsService {
       }),
     ]);
 
-    if (subscriptions.length === 0) {
-      this.logger.warn(
-        `No push subscriptions stored for user ${input.userId}; skipping OS push (${input.type}). Re-enable "Browser push" in Settings.`,
-      );
-      return;
-    }
-
     if (input.preferenceKey && settings && settings[input.preferenceKey] === false) {
       return;
     }
 
     const origin = resolvePublicOrigin();
-    // Prefer resized avatar endpoint — multi-MB originals often fail on Android tray.
     const resizedAvatar = input.iconProfileId
       ? `${origin}/api/notifications/push-avatar/${encodeURIComponent(input.iconProfileId)}`
       : null;
     const profileIcon = resizedAvatar || toAbsolutePublicUrl(input.icon);
-    const payload = JSON.stringify({
+    const payloadObject = {
       title: input.title,
       body: input.body,
       type: input.type,
       url: input.url || '/notifications',
-      // Large icon (right on Android): resized sender photo when available.
       icon: profileIcon || this.brandIconUrl,
-      // Full-color brand for SW fallback / desktop.
       brandIcon: this.brandIconUrl,
-      // Status-bar badge: white silhouette only (never opaque color → blank square).
       badge: this.brandBadgeUrl,
       playSound: settings?.notifSounds !== false,
       timestamp: Date.now(),
       conversationId: input.conversationId || null,
       senderProfileId: input.senderProfileId || null,
       messages: Array.isArray(input.messages) ? input.messages : null,
-    });
+    };
+    const payload = JSON.stringify(payloadObject);
 
-    await Promise.all(
-      subscriptions.map(async (subscription) => {
-        try {
-          await webpush.sendNotification(
-            {
-              endpoint: subscription.endpoint,
-              keys: {
-                p256dh: subscription.p256dh,
-                auth: subscription.auth,
+    const webConfigured = this.isConfigured();
+    const fcmConfigured = this.fcmPushService.isConfigured();
+    if (subscriptions.length === 0 && !fcmConfigured) {
+      this.logger.warn(
+        `No push subscriptions stored for user ${input.userId}; skipping OS push (${input.type}). Re-enable push in Settings.`,
+      );
+    }
+
+    if (webConfigured && subscriptions.length > 0) {
+      await Promise.all(
+        subscriptions.map(async (subscription) => {
+          try {
+            await webpush.sendNotification(
+              {
+                endpoint: subscription.endpoint,
+                keys: {
+                  p256dh: subscription.p256dh,
+                  auth: subscription.auth,
+                },
               },
-            },
-            payload,
-          );
-        } catch (error: any) {
-          const statusCode = Number(error?.statusCode || 0);
-          if (statusCode === 404 || statusCode === 410) {
-            await this.prisma.pushSubscription.deleteMany({
-              where: { endpoint: subscription.endpoint },
-            });
-            return;
-          }
+              payload,
+            );
+          } catch (error: any) {
+            const statusCode = Number(error?.statusCode || 0);
+            if (statusCode === 404 || statusCode === 410) {
+              await this.prisma.pushSubscription.deleteMany({
+                where: { endpoint: subscription.endpoint },
+              });
+              return;
+            }
 
-          this.logger.warn(
-            `Failed to send push notification to ${subscription.endpoint}: ${error?.message || 'unknown error'}`,
-          );
-        }
-      }),
-    );
+            this.logger.warn(
+              `Failed to send push notification to ${subscription.endpoint}: ${error?.message || 'unknown error'}`,
+            );
+          }
+        }),
+      );
+    }
+
+    if (fcmConfigured) {
+      await this.fcmPushService.sendToUser(input.userId, {
+        title: payloadObject.title,
+        body: payloadObject.body,
+        type: String(payloadObject.type),
+        url: payloadObject.url,
+        icon: payloadObject.icon,
+        badge: payloadObject.badge,
+        conversationId: payloadObject.conversationId,
+        senderProfileId: payloadObject.senderProfileId,
+      });
+    }
   }
 }

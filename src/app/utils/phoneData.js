@@ -91,13 +91,79 @@ export function normalizePhoneDigits(value) {
   return digits.replace(/^0+/, '') || digits;
 }
 
-export function parseInternationalPhone(countryCode, nationalNumber) {
-  const code = normalizeCountryCodeDigits(countryCode);
-  const national = normalizePhoneDigits(nationalNumber);
+/**
+ * Normalize user input before validation — international users often paste
+ * +E.164 or include the calling code in the national field.
+ * @returns {{ countryCode: string, national: string, iso: string|null }}
+ */
+export function coercePhoneParts(countryCode, nationalInput, countryIso = null) {
+  const raw = String(nationalInput || '').trim();
+  let code = normalizeCountryCodeDigits(countryCode);
+  let iso = countryIso || null;
+
+  if (raw.startsWith('+')) {
+    try {
+      const parsed = parsePhoneNumberFromString(raw);
+      if (parsed?.isValid()) {
+        return {
+          countryCode: parsed.countryCallingCode,
+          national: String(parsed.nationalNumber),
+          iso: parsed.country || iso,
+        };
+      }
+    } catch {
+      /* fall through */
+    }
+  }
+
+  let national = normalizePhoneDigits(raw);
+  if (!national) {
+    return { countryCode: code, national: '', iso };
+  }
+
+  if (national.startsWith(code) && national.length > code.length + 4) {
+    const stripped = national.slice(code.length);
+    try {
+      const parsed = parsePhoneNumberFromString(
+        `+${code}${stripped}`,
+        iso || undefined,
+      );
+      if (parsed?.isValid() && parsed.countryCallingCode === code) {
+        national = String(parsed.nationalNumber);
+        iso = parsed.country || iso;
+      }
+    } catch {
+      /* keep original national */
+    }
+  }
+
+  if (iso) {
+    try {
+      const parsed = parsePhoneNumberFromString(national, iso);
+      if (parsed?.isValid() && parsed.countryCallingCode === code) {
+        return {
+          countryCode: parsed.countryCallingCode,
+          national: String(parsed.nationalNumber),
+          iso: parsed.country || iso,
+        };
+      }
+    } catch {
+      /* fall through */
+    }
+  }
+
+  return { countryCode: code, national, iso };
+}
+
+export function parseInternationalPhone(countryCode, nationalNumber, countryIso = null) {
+  const coerced = coercePhoneParts(countryCode, nationalNumber, countryIso);
+  const { countryCode: code, national, iso } = coerced;
   if (!code || !national) return null;
 
   try {
-    const parsed = parsePhoneNumberFromString(`+${code}${national}`);
+    const parsed = iso
+      ? parsePhoneNumberFromString(national, iso)
+      : parsePhoneNumberFromString(`+${code}${national}`);
     if (!parsed || !parsed.isValid() || parsed.countryCallingCode !== code) {
       return null;
     }
@@ -107,8 +173,8 @@ export function parseInternationalPhone(countryCode, nationalNumber) {
   }
 }
 
-export function isValidInternationalPhone(countryCode, nationalNumber) {
-  return Boolean(parseInternationalPhone(countryCode, nationalNumber));
+export function isValidInternationalPhone(countryCode, nationalNumber, countryIso = null) {
+  return Boolean(parseInternationalPhone(countryCode, nationalNumber, countryIso));
 }
 
 export function getWhatsAppFormatHint(countryCode) {

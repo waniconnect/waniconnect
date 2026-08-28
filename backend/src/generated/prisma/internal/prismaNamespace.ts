@@ -409,6 +409,7 @@ export const ModelName = {
   ProfileMatch: 'ProfileMatch',
   Notification: 'Notification',
   PushSubscription: 'PushSubscription',
+  NativePushToken: 'NativePushToken',
   ChatConversation: 'ChatConversation',
   ChatParticipantState: 'ChatParticipantState',
   ChatMessage: 'ChatMessage',
@@ -457,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "usernameHandle" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "referralAttributionLog" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
+    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "usernameHandle" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "nativePushToken" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "referralAttributionLog" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2308,6 +2309,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PushSubscriptionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PushSubscriptionCountAggregateOutputType> | number
+        }
+      }
+    }
+    NativePushToken: {
+      payload: Prisma.$NativePushTokenPayload<ExtArgs>
+      fields: Prisma.NativePushTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NativePushTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NativePushTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.NativePushTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NativePushTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>
+        }
+        findMany: {
+          args: Prisma.NativePushTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>[]
+        }
+        create: {
+          args: Prisma.NativePushTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>
+        }
+        createMany: {
+          args: Prisma.NativePushTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NativePushTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.NativePushTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>
+        }
+        update: {
+          args: Prisma.NativePushTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.NativePushTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NativePushTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NativePushTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.NativePushTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NativePushTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.NativePushTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNativePushToken>
+        }
+        groupBy: {
+          args: Prisma.NativePushTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NativePushTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NativePushTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NativePushTokenCountAggregateOutputType> | number
         }
       }
     }
@@ -5407,6 +5482,19 @@ export const PushSubscriptionScalarFieldEnum = {
 export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
+export const NativePushTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  platform: 'platform',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NativePushTokenScalarFieldEnum = (typeof NativePushTokenScalarFieldEnum)[keyof typeof NativePushTokenScalarFieldEnum]
+
+
 export const ChatConversationScalarFieldEnum = {
   id: 'id',
   participantAUserId: 'participantAUserId',
@@ -6696,6 +6784,7 @@ export type GlobalOmitConfig = {
   profileMatch?: Prisma.ProfileMatchOmit
   notification?: Prisma.NotificationOmit
   pushSubscription?: Prisma.PushSubscriptionOmit
+  nativePushToken?: Prisma.NativePushTokenOmit
   chatConversation?: Prisma.ChatConversationOmit
   chatParticipantState?: Prisma.ChatParticipantStateOmit
   chatMessage?: Prisma.ChatMessageOmit

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { PhoneCodeSelect } from '../../components/PhoneInput';
-import { getPhoneCountryCodes, normalizeCountryCodeDigits, normalizePhoneDigits, getWhatsAppFormatHint } from '../../utils/phoneData';
+import { getPhoneCountryCodes, normalizeCountryCodeDigits, normalizePhoneDigits, getWhatsAppFormatHint, coercePhoneParts } from '../../utils/phoneData';
 import {
   DobFields, HeightFields, FlowField, FlowOptionCard, OtpBoxes, PersonSection, flowInputCls, flowInputErrorCls,
   flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls, flowPhoneCodeErrorCls,
@@ -105,10 +105,29 @@ function NameFields({
   );
 }
 
-function FlowPhoneRow({ countryCode, national, onCountryCodeChange, onNationalChange, onBlur, invalid, placeholder = 'WhatsApp number' }) {
+function FlowPhoneRow({
+  countryCode,
+  countryIso = null,
+  national,
+  onCountryCodeChange,
+  onNationalChange,
+  onBlur,
+  invalid,
+  placeholder = 'WhatsApp number',
+}) {
   const codes = useMemo(() => getPhoneCountryCodes(), []);
   const normalizedCode = normalizeCountryCodeDigits(countryCode);
   const maxDigits = maxNationalDigits(normalizedCode);
+
+  const handleNationalChange = (value) => {
+    const coerced = coercePhoneParts(normalizedCode, value, countryIso);
+    if (coerced.countryCode !== normalizedCode) {
+      onCountryCodeChange(coerced.countryCode, coerced.iso);
+    } else if (coerced.iso && coerced.iso !== countryIso) {
+      onCountryCodeChange(normalizedCode, coerced.iso);
+    }
+    onNationalChange(coerced.national);
+  };
 
   return (
     <div className="flex items-stretch gap-2.5" data-phone-row>
@@ -124,7 +143,7 @@ function FlowPhoneRow({ countryCode, national, onCountryCodeChange, onNationalCh
         inputMode="numeric"
         maxLength={maxDigits}
         value={national || ''}
-        onChange={(e) => onNationalChange(normalizePhoneDigits(e.target.value).slice(0, maxDigits))}
+        onChange={(e) => handleNationalChange(e.target.value)}
         onBlur={onBlur}
         placeholder={placeholder}
         autoComplete="tel-national"
@@ -452,10 +471,11 @@ export function AccountScreenFields({
         >
           <FlowPhoneRow
             countryCode={phone.countryCode}
+            countryIso={phone.countryIso}
             national={phone.national}
-            onCountryCodeChange={(code) => {
+            onCountryCodeChange={(code, iso) => {
               clearError('phone');
-              phone.onCountryCodeChange(code);
+              phone.onCountryCodeChange(code, iso);
             }}
             onNationalChange={(value) => {
               clearError('phone');

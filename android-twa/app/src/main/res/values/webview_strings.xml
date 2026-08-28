@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webview_offline_message">No internet connection. Check your network and try again.</string>
+    <string name="webview_ssl_error_message">Secure connection could not be established. Please try again later.</string>
+    <string name="webview_retry">Retry</string>
+    <string name="webview_file_chooser_title">Choose file</string>
+    <string name="notification_channel_name">WaniConnect alerts</string>
+    <string name="notification_channel_description">Matches, messages, and profile updates</string>
+</resources>

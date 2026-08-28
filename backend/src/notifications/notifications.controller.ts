@@ -18,7 +18,9 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { AllowDesktop } from '../security/allow-desktop.decorator';
 import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
+import { RegisterNativePushDto } from './dto/register-native-push.dto';
 import { SavePushSubscriptionDto } from './dto/save-push-subscription.dto';
+import { UnregisterNativePushDto } from './dto/unregister-native-push.dto';
 import { NotificationsService } from './notifications.service';
 
 @Controller('notifications')
@@ -111,5 +113,23 @@ export class NotificationsController {
     @Body() dto: RemovePushSubscriptionDto,
   ) {
     return this.notificationsService.removePushSubscription(req.user, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('push/fcm/register')
+  registerNativePush(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: RegisterNativePushDto,
+  ) {
+    return this.notificationsService.registerNativePushToken(req.user, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete('push/fcm/unregister')
+  unregisterNativePush(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: UnregisterNativePushDto,
+  ) {
+    return this.notificationsService.unregisterNativePushToken(req.user, dto);
   }
 }

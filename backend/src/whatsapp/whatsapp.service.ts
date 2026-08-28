@@ -4,7 +4,7 @@ import {
 	InternalServerErrorException,
 	Logger,
 } from '@nestjs/common';
-import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
+import { buildE164FromParts } from '../common/phone.util';
 
 type SendOtpOptions = {
 	toE164: string;
@@ -78,24 +78,19 @@ export class WhatsAppService {
 		return process.env.NODE_ENV === 'production';
 	}
 
-	buildE164(countryCode: string, nationalNumber: string): string {
-		const cc = (countryCode || '91').replace(/\D/g, '') || '91';
-		const national = nationalNumber.replace(/\D/g, '').replace(/^0+/, '')
-			|| nationalNumber.replace(/\D/g, '');
-		const parsed = parsePhoneNumberFromString(`+${cc}${national}`);
-
-		if (
-			!parsed
-			|| !parsed.isValid()
-			|| parsed.countryCallingCode !== cc
-		) {
+	buildE164(
+		countryCode: string,
+		nationalNumber: string,
+		countryIso?: string | null,
+	): string {
+		try {
+			// Meta expects E.164 digits without the leading plus sign.
+			return buildE164FromParts(countryCode, nationalNumber, countryIso);
+		} catch {
 			throw new BadRequestException(
 				'Enter a valid WhatsApp number for the selected country code.',
 			);
 		}
-
-		// Meta expects E.164 digits without the leading plus sign.
-		return parsed.number.slice(1);
 	}
 
 	/**

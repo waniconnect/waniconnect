@@ -67,6 +67,12 @@ android-twa/*.aab
 android-twa/app/build/
 android-twa/build/
 android-twa/.gradle/
+android-twa/app/google-services.json
+
+# Local Android QA / release artifacts (do not commit)
+android-twa/_p*
+android-twa/app-release-*
+android-twa/*.idsig
 
 
 infra/.vapid-staging.env

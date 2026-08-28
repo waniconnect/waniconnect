@@ -14,7 +14,7 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Keep in sync with src/config/swUrl.js (SW_CACHE_VERSION). */
-const CACHE_VERSION = '2026-08-11-v9';
+const CACHE_VERSION = '2026-08-29-v10';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
@@ -437,7 +437,9 @@ self.addEventListener('message', (event) => {
 });
 
 // Workbox caching only on non-local hosts (avoid trapping local CRA behind stale caches).
+// Push handlers above must keep working even when Workbox CDN is blocked by CSP.
 if (!isLocalDevHost) {
+try {
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.3.0/workbox-sw.js');
 
 workbox.setConfig({ debug: false });
@@ -609,4 +611,7 @@ self.addEventListener('activate', (event) => {
     );
   })());
 });
+} catch (workboxError) {
+  console.warn('[sw] Workbox caching unavailable; push notifications still active.', workboxError);
+}
 }

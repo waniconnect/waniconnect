@@ -8,6 +8,17 @@ jest.mock('web-push', () => ({
 
 const webpush = require('web-push');
 
+function buildFcmMock(overrides: Record<string, unknown> = {}) {
+	return {
+		isConfigured: jest.fn().mockReturnValue(false),
+		sendToUser: jest.fn().mockResolvedValue(undefined),
+		saveToken: jest.fn(),
+		removeToken: jest.fn(),
+		countTokensForUser: jest.fn().mockResolvedValue(0),
+		...overrides,
+	};
+}
+
 describe('PushNotificationsService', () => {
 	const originalEnv = { ...process.env };
 
@@ -50,7 +61,7 @@ describe('PushNotificationsService', () => {
 		delete process.env.VAPID_PUBLIC_KEY;
 		delete process.env.VAPID_PRIVATE_KEY;
 
-		const service = new PushNotificationsService(buildPrisma() as any);
+		const service = new PushNotificationsService(buildPrisma() as any, buildFcmMock() as any);
 		expect(service.isConfigured()).toBe(false);
 		expect(service.getPublicKey()).toBeNull();
 	});
@@ -61,7 +72,7 @@ describe('PushNotificationsService', () => {
 		process.env.VAPID_PUBLIC_KEY = 'pub-alias';
 		process.env.VAPID_PRIVATE_KEY = 'priv-alias';
 
-		const service = new PushNotificationsService(buildPrisma() as any);
+		const service = new PushNotificationsService(buildPrisma() as any, buildFcmMock() as any);
 		expect(service.isConfigured()).toBe(true);
 		expect(service.getPublicKey()).toBe('pub-alias');
 		expect(webpush.setVapidDetails).toHaveBeenCalled();
@@ -84,7 +95,7 @@ describe('PushNotificationsService', () => {
 			notifSounds: true,
 		});
 
-		const service = new PushNotificationsService(prisma as any);
+		const service = new PushNotificationsService(prisma as any, buildFcmMock() as any);
 		await service.sendToUser({
 			userId: 'u1',
 			title: 'Interest',
@@ -101,7 +112,7 @@ describe('PushNotificationsService', () => {
 		process.env.PUSH_VAPID_PRIVATE_KEY = 'priv';
 
 		const prisma = buildPrisma();
-		const service = new PushNotificationsService(prisma as any);
+		const service = new PushNotificationsService(prisma as any, buildFcmMock() as any);
 		await service.sendToUser({
 			userId: 'u1',
 			title: 'Match',
@@ -126,7 +137,7 @@ describe('PushNotificationsService', () => {
 		delete process.env.VAPID_PRIVATE_KEY;
 
 		const prisma = buildPrisma();
-		const service = new PushNotificationsService(prisma as any);
+		const service = new PushNotificationsService(prisma as any, buildFcmMock() as any);
 		await service.sendToUser({
 			userId: 'u1',
 			title: 'Hello',

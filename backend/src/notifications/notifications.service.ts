@@ -5,9 +5,12 @@ import { ChatMessageType, InteractionType, NotificationType, Prisma, Role } from
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
+import { RegisterNativePushDto } from './dto/register-native-push.dto';
 import { SavePushSubscriptionDto } from './dto/save-push-subscription.dto';
+import { UnregisterNativePushDto } from './dto/unregister-native-push.dto';
 import { NotificationsGateway } from './notifications.gateway';
 import { PushNotificationsService } from './push-notifications.service';
+import { FcmPushService } from './fcm-push.service';
 import {
 	interestSenderKindFromRole,
 	type InterestSenderKind,
@@ -51,6 +54,7 @@ export class NotificationsService {
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly pushNotificationsService: PushNotificationsService,
+		private readonly fcmPushService: FcmPushService,
 		private readonly notificationsGateway: NotificationsGateway,
 		private readonly chatCryptoService: ChatCryptoService,
 	) {}
@@ -84,14 +88,24 @@ export class NotificationsService {
 	}
 
 	async getPushStatus(user: AuthenticatedUser) {
-		const enabled = this.pushNotificationsService.isConfigured();
-		const count = enabled
-			? await this.pushNotificationsService.countSubscriptionsForUser(user.userId)
-			: 0;
+		const webEnabled = this.pushNotificationsService.isConfigured();
+		const fcmEnabled = this.fcmPushService.isConfigured();
+		const [webCount, nativeCount] = await Promise.all([
+			webEnabled
+				? this.pushNotificationsService.countSubscriptionsForUser(user.userId)
+				: Promise.resolve(0),
+			fcmEnabled
+				? this.fcmPushService.countTokensForUser(user.userId)
+				: Promise.resolve(0),
+		]);
+		const subscribed = webCount > 0 || nativeCount > 0;
 		return {
-			enabled,
-			subscribed: count > 0,
-			subscriptionCount: count,
+			enabled: webEnabled || fcmEnabled,
+			webEnabled,
+			fcmEnabled,
+			subscribed,
+			subscriptionCount: webCount,
+			nativeTokenCount: nativeCount,
 		};
 	}
 
@@ -115,6 +129,25 @@ export class NotificationsService {
 		dto: RemovePushSubscriptionDto,
 	) {
 		return this.pushNotificationsService.removeSubscription(user.userId, dto.endpoint);
+	}
+
+	async registerNativePushToken(
+		user: AuthenticatedUser,
+		dto: RegisterNativePushDto,
+	) {
+		return this.fcmPushService.saveToken({
+			userId: user.userId,
+			token: dto.token,
+			platform: dto.platform,
+			userAgent: dto.userAgent,
+		});
+	}
+
+	async unregisterNativePushToken(
+		user: AuthenticatedUser,
+		dto: UnregisterNativePushDto,
+	) {
+		return this.fcmPushService.removeToken(user.userId, dto.token);
 	}
 
 	async getUnreadCount(user: AuthenticatedUser) {

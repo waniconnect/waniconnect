@@ -7,6 +7,7 @@ import { NotificationsController } from './notifications.controller';
 import { NotificationsGateway } from './notifications.gateway';
 import { NotificationsService } from './notifications.service';
 import { PushNotificationsService } from './push-notifications.service';
+import { FcmPushService } from './fcm-push.service';
 
 @Module({
 	imports: [
@@ -19,6 +20,7 @@ import { PushNotificationsService } from './push-notifications.service';
 		NotificationsGateway,
 		NotificationsService,
 		PushNotificationsService,
+		FcmPushService,
 		ChatCryptoService,
 	],
 	exports: [NotificationsGateway, NotificationsService],

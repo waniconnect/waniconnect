@@ -14,13 +14,50 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
-export function isPushSupported() {
+function getNativeBridge() {
+  if (typeof window === 'undefined') return null;
+  const bridge = window.WaniAndroidBridge;
+  if (!bridge || typeof bridge.isNativePushAvailable !== 'function') {
+    return null;
+  }
+  try {
+    return bridge.isNativePushAvailable() ? bridge : null;
+  } catch {
+    return null;
+  }
+}
+
+function isAndroidWebViewWithoutFcm() {
+  if (typeof window === 'undefined') return false;
+  const bridge = window.WaniAndroidBridge;
+  if (!bridge || typeof bridge.isWebViewShell !== 'function') {
+    return false;
+  }
+  try {
+    return bridge.isWebViewShell() && !bridge.isNativePushAvailable();
+  } catch {
+    return false;
+  }
+}
+
+export function isNativePushAvailable() {
+  return Boolean(getNativeBridge());
+}
+
+function isWebPushSupported() {
+  if (isAndroidWebViewWithoutFcm()) {
+    return false;
+  }
   return (
     typeof window !== 'undefined' &&
     'serviceWorker' in navigator &&
     'PushManager' in window &&
     'Notification' in window
   );
+}
+
+export function isPushSupported() {
+  return isNativePushAvailable() || isWebPushSupported();
 }
 
 export async function getPushConfig() {
@@ -35,9 +72,24 @@ async function getServerPushStatus() {
       enabled: Boolean(res.data?.enabled),
       subscribed: Boolean(res.data?.subscribed),
       subscriptionCount: Number(res.data?.subscriptionCount || 0),
+      nativeTokenCount: Number(res.data?.nativeTokenCount || 0),
+      fcmEnabled: Boolean(res.data?.fcmEnabled),
+      webEnabled: Boolean(res.data?.webEnabled),
     };
   } catch {
     return null;
+  }
+}
+
+function getNativePushPermission() {
+  const bridge = getNativeBridge();
+  if (!bridge || typeof bridge.getNativePushPermission !== 'function') {
+    return 'unsupported';
+  }
+  try {
+    return bridge.getNativePushPermission() || 'default';
+  } catch {
+    return 'default';
   }
 }
 
@@ -61,10 +113,50 @@ async function getServiceWorkerRegistration() {
  *   permission: string,
  *   serverEnabled: boolean,
  *   serverSynced: boolean,
+ *   native: boolean,
  * }>}
  */
 export async function getPushDeliveryStatus() {
-  if (!isPushSupported()) {
+  const nativeBridge = getNativeBridge();
+  if (nativeBridge) {
+    const serverStatus = await getServerPushStatus();
+    const serverEnabled = Boolean(serverStatus?.enabled || serverStatus?.fcmEnabled);
+    const permission = getNativePushPermission();
+    const serverSynced = Boolean(
+      serverStatus?.subscribed || Number(serverStatus?.nativeTokenCount || 0) > 0,
+    );
+
+    let status = 'default';
+    if (!serverEnabled) status = 'server_disabled';
+    else if (permission === 'denied') status = 'denied';
+    else if (serverSynced && permission === 'granted') status = 'subscribed';
+    else if (permission === 'granted') status = 'prompt';
+    else status = 'default';
+
+    return {
+      status,
+      supported: true,
+      subscribed: serverSynced && permission === 'granted',
+      permission,
+      serverEnabled,
+      serverSynced,
+      native: true,
+    };
+  }
+
+  if (isAndroidWebViewWithoutFcm()) {
+    return {
+      status: 'server_disabled',
+      supported: false,
+      subscribed: false,
+      permission: 'unsupported',
+      serverEnabled: false,
+      serverSynced: false,
+      native: true,
+    };
+  }
+
+  if (!isWebPushSupported()) {
     return {
       status: 'unsupported',
       supported: false,
@@ -72,6 +164,7 @@ export async function getPushDeliveryStatus() {
       permission: 'unsupported',
       serverEnabled: false,
       serverSynced: false,
+      native: false,
     };
   }
 
@@ -94,7 +187,6 @@ export async function getPushDeliveryStatus() {
   let status = 'default';
   if (!serverEnabled) status = 'server_disabled';
   else if (permission === 'denied') status = 'denied';
-  // Only claim "Enabled" when the server actually has this user's endpoint.
   else if (browserSubscribed && serverSynced) status = 'subscribed';
   else if (permission === 'granted') status = 'prompt';
   else status = 'default';
@@ -106,6 +198,7 @@ export async function getPushDeliveryStatus() {
     permission,
     serverEnabled,
     serverSynced,
+    native: false,
   };
 }
 
@@ -145,7 +238,24 @@ async function dropLocalSubscription(subscription) {
 }
 
 export async function subscribeToPush() {
-  if (!isPushSupported()) {
+  const nativeBridge = getNativeBridge();
+  if (nativeBridge) {
+    const serverStatus = await getServerPushStatus();
+    if (!serverStatus?.enabled && !serverStatus?.fcmEnabled) {
+      const error = new Error('Push notifications are not configured on the server yet.');
+      error.code = 'PUSH_NOT_CONFIGURED';
+      throw error;
+    }
+
+    if (typeof nativeBridge.requestNativePush === 'function') {
+      nativeBridge.requestNativePush();
+    }
+
+    // Registration completes asynchronously on the native side.
+    return { subscribed: true, permission: getNativePushPermission() };
+  }
+
+  if (!isWebPushSupported()) {
     const error = new Error('Push notifications are not supported on this browser.');
     error.code = 'PUSH_UNSUPPORTED';
     throw error;
@@ -198,7 +308,6 @@ export async function subscribeToPush() {
       userAgent: navigator.userAgent,
     });
   } catch (error) {
-    // Never leave a browser-only sub that makes Settings say Enabled while DB is empty.
     await dropLocalSubscription(subscription);
     throw error;
   }
@@ -211,7 +320,24 @@ export async function subscribeToPush() {
  * Does not call Notification.requestPermission().
  */
 export async function ensurePushSubscriptionIfGranted() {
-  if (!isPushSupported()) {
+  const nativeBridge = getNativeBridge();
+  if (nativeBridge) {
+    if (getNativePushPermission() !== 'granted') {
+      return { ok: false, reason: 'not_granted' };
+    }
+    try {
+      if (typeof nativeBridge.syncNativePush === 'function') {
+        nativeBridge.syncNativePush();
+      } else if (typeof nativeBridge.requestNativePush === 'function') {
+        nativeBridge.requestNativePush();
+      }
+      return { ok: true, reason: 'subscribed' };
+    } catch {
+      return { ok: false, reason: 'error' };
+    }
+  }
+
+  if (!isWebPushSupported()) {
     return { ok: false, reason: 'unsupported' };
   }
   if (Notification.permission !== 'granted') {
@@ -246,7 +372,17 @@ export async function ensurePushSubscriptionIfGranted() {
 }
 
 export async function unsubscribeFromPush() {
-  if (!isPushSupported()) {
+  const nativeBridge = getNativeBridge();
+  if (nativeBridge) {
+    if (typeof nativeBridge.unregisterNativePushSync === 'function') {
+      nativeBridge.unregisterNativePushSync();
+    } else if (typeof nativeBridge.unregisterNativePush === 'function') {
+      nativeBridge.unregisterNativePush();
+    }
+    return { subscribed: false };
+  }
+
+  if (!isWebPushSupported()) {
     return { subscribed: false };
   }
 

@@ -22,6 +22,7 @@ import { SignupStep3 } from './PersonalDetails';
 import { SignupStep4 } from './CareerEducation';
 import { SignupStep5 } from './FamilyDetails';
 import { isValidNationalPhone } from '../../components/PhoneInput';
+import { coercePhoneParts } from '../../utils/phoneData';
 import { emptyLocationFields } from '../../utils/locationData';
 import {
   ProfileForScreen,
@@ -196,10 +197,10 @@ export function SignupScreen() {
   });
 
   const [formData, setFormData] = useState(() => ({
-    firstName: '', lastName: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
+    firstName: '', lastName: '', name: '', email: '', phone: '', phoneCountryCode: '91', phoneCountryIso: 'IN', gender: '', dob: '',
     password: '', confirmPassword: '',
     profileFor: '', profileForOther: '',
-    creatorFirstName: '', creatorLastName: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
+    creatorFirstName: '', creatorLastName: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorPhoneCountryIso: 'IN', creatorEmail: '', creatorGender: '',
     maritalStatus: '', height: '', community: 'Ladshakhiya Wani', gotra: '', gotraOther: '', kuldevi: '',
     height: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
@@ -342,9 +343,10 @@ export function SignupScreen() {
   };
 
   const handleCreatorPhoneOtpSend = async () => {
-    if (!isValidNationalPhone(f.creatorPhone, f.creatorPhoneCountryCode)) return;
+    const coerced = coercePhoneParts(f.creatorPhoneCountryCode, f.creatorPhone, f.creatorPhoneCountryIso);
+    if (!isValidNationalPhone(coerced.national, coerced.countryCode, coerced.iso)) return;
     try {
-      const res = await sendPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode);
+      const res = await sendPhoneOtp(coerced.national, coerced.countryCode, coerced.iso);
       setCreatorPhoneOtpSent(true);
       setCreatorPhoneVerified(false);
       setCreatorPhoneVerifiedAt(null);
@@ -370,7 +372,8 @@ export function SignupScreen() {
   const handleCreatorPhoneOtpVerify = async () => {
     if (creatorPhoneOtp.length !== 6) return;
     try {
-      const result = await verifyPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode, creatorPhoneOtp);
+      const coerced = coercePhoneParts(f.creatorPhoneCountryCode, f.creatorPhone, f.creatorPhoneCountryIso);
+      const result = await verifyPhoneOtp(coerced.national, coerced.countryCode, creatorPhoneOtp, coerced.iso);
       setCreatorPhoneVerified(true);
       setCreatorPhoneVerifiedAt(new Date().toISOString());
       setCreatorPhoneProof(result?.signupProof || '');
@@ -383,9 +386,10 @@ export function SignupScreen() {
   };
 
   const handleCandidatePhoneOtpSend = async () => {
-    if (!isValidNationalPhone(f.phone, f.phoneCountryCode)) return;
+    const coerced = coercePhoneParts(f.phoneCountryCode, f.phone, f.phoneCountryIso);
+    if (!isValidNationalPhone(coerced.national, coerced.countryCode, coerced.iso)) return;
     try {
-      const res = await sendPhoneOtp(f.phone, f.phoneCountryCode);
+      const res = await sendPhoneOtp(coerced.national, coerced.countryCode, coerced.iso);
       setCandidatePhoneOtpSent(true);
       setCandidatePhoneVerified(false);
       setCandidatePhoneVerifiedAt(null);
@@ -411,7 +415,8 @@ export function SignupScreen() {
   const handleCandidatePhoneOtpVerify = async () => {
     if (candidatePhoneOtp.length !== 6) return;
     try {
-      const result = await verifyPhoneOtp(f.phone, f.phoneCountryCode, candidatePhoneOtp);
+      const coerced = coercePhoneParts(f.phoneCountryCode, f.phone, f.phoneCountryIso);
+      const result = await verifyPhoneOtp(coerced.national, coerced.countryCode, candidatePhoneOtp, coerced.iso);
       setCandidatePhoneVerified(true);
       setCandidatePhoneVerifiedAt(new Date().toISOString());
       setCandidatePhoneProof(result?.signupProof || '');
@@ -480,7 +485,7 @@ export function SignupScreen() {
     );
     if (!data.creatorGender && !impliedCreatorGender) return 'Please select how you are related to the candidate.';
     if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
-    if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
+    if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode, data.creatorPhoneCountryIso)) return 'Please enter a valid creator phone number.';
     if (!creatorPhoneVerified) return 'Please verify creator WhatsApp OTP before continuing.';
 
     return '';
@@ -494,7 +499,7 @@ export function SignupScreen() {
     if (!String(data.firstName || '').trim()) return `Please enter ${whose} first name.`;
     if (!String(data.lastName || '').trim()) return `Please enter ${whose} last name.`;
     if (!String(data.phone || '').trim()) return `Please enter ${whose} phone number.`;
-    if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return `Please enter a valid phone number for ${who}.`;
+    if (!isValidNationalPhone(data.phone, data.phoneCountryCode, data.phoneCountryIso)) return `Please enter a valid phone number for ${who}.`;
     if (!data.gender) return `Please select ${whose} gender.`;
     if (!data.dob) return `Please select ${whose} date of birth.`;
     if (!String(data.height || '').trim()) {
@@ -617,7 +622,7 @@ export function SignupScreen() {
       if (isCreator) {
         if (!String(data.creatorPhone || '').trim()) {
           errors.phone = mr ? mr.yourWhatsapp : 'Please enter your WhatsApp number.';
-        } else if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) {
+        } else if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode, data.creatorPhoneCountryIso)) {
           errors.phone = mr ? mr.yourWhatsappInvalid : 'Please enter a valid WhatsApp number.';
         }
         return errors;
@@ -626,7 +631,7 @@ export function SignupScreen() {
         errors.phone = isSelf
           ? 'Please enter your WhatsApp number.'
           : (mr ? mr.theirWhatsapp : `Please enter ${whose} WhatsApp number.`);
-      } else if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) {
+      } else if (!isValidNationalPhone(data.phone, data.phoneCountryCode, data.phoneCountryIso)) {
         errors.phone = isSelf
           ? 'Please enter a valid WhatsApp number.'
           : (mr ? mr.theirWhatsappInvalid : `Please enter a valid WhatsApp number for ${who}.`);
@@ -1517,9 +1522,11 @@ export function SignupScreen() {
 
     const phone = isCreatorPhase ? f.creatorPhone : f.phone;
     const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
+    const phoneCountryIso = isCreatorPhase ? f.creatorPhoneCountryIso : f.phoneCountryIso;
+    const coerced = coercePhoneParts(phoneCountryCode, phone, phoneCountryIso);
 
     try {
-      const res = await sendPhoneOtp(phone, phoneCountryCode);
+      const res = await sendPhoneOtp(coerced.national, coerced.countryCode, coerced.iso);
       if (isCreatorPhase) {
         setCreatorPhoneOtpSent(true);
         setCreatorPhoneVerified(false);
@@ -2099,8 +2106,13 @@ export function SignupScreen() {
   const phoneBinding = isCreatorPhase
     ? {
       countryCode: f.creatorPhoneCountryCode,
+      countryIso: f.creatorPhoneCountryIso,
       national: f.creatorPhone,
-      onCountryCodeChange: (value) => { set('creatorPhoneCountryCode', value); resetCreatorPhoneVerification(); },
+      onCountryCodeChange: (code, iso) => {
+        set('creatorPhoneCountryCode', code);
+        if (iso) set('creatorPhoneCountryIso', iso);
+        resetCreatorPhoneVerification();
+      },
       onNationalChange: (value) => { set('creatorPhone', value); resetCreatorPhoneVerification(); },
       otp: creatorPhoneOtp,
       onOtpChange: setCreatorPhoneOtp,
@@ -2111,8 +2123,13 @@ export function SignupScreen() {
     }
     : {
       countryCode: f.phoneCountryCode,
+      countryIso: f.phoneCountryIso,
       national: f.phone,
-      onCountryCodeChange: (value) => { set('phoneCountryCode', value); resetCandidatePhoneVerification(); },
+      onCountryCodeChange: (code, iso) => {
+        set('phoneCountryCode', code);
+        if (iso) set('phoneCountryIso', iso);
+        resetCandidatePhoneVerification();
+      },
       onNationalChange: (value) => { set('phone', value); resetCandidatePhoneVerification(); },
       otp: candidatePhoneOtp,
       onOtpChange: setCandidatePhoneOtp,

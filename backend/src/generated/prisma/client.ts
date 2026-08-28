@@ -165,6 +165,11 @@ export type Notification = Prisma.NotificationModel
  */
 export type PushSubscription = Prisma.PushSubscriptionModel
 /**
+ * Model NativePushToken
+ * 
+ */
+export type NativePushToken = Prisma.NativePushTokenModel
+/**
  * Model ChatConversation
  * 
  */

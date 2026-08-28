@@ -22,6 +22,7 @@ import { ReferralAttributionService } from '../referral/referral-attribution.ser
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
 import { resolvePersonNameParts } from '../common/person-name.util';
+import { coercePhoneParts } from '../common/phone.util';
 import { assertEligibleDob } from '../common/age.util';
 import { isStaffBulkPasswordValid } from './staff-bulk-attestation.util';
 import {
@@ -87,6 +88,7 @@ type EmailLoginVerifyDto = EmailLoginSendDto & {
 type SendOtpDto = {
 	phone?: string;
 	phoneCountryCode?: string;
+	phoneCountryIso?: string;
 	email?: string;
 	purpose?: 'EMAIL_VERIFY' | 'PHONE_VERIFY' | 'SIGNUP_VERIFY' | OtpPurpose;
 };
@@ -94,6 +96,7 @@ type SendOtpDto = {
 type VerifyOtpDto = {
 	phone?: string;
 	phoneCountryCode?: string;
+	phoneCountryIso?: string;
 	email?: string;
 	code: string;
 	purpose?: 'EMAIL_VERIFY' | 'PHONE_VERIFY' | OtpPurpose;
@@ -935,12 +938,17 @@ export class AuthService {
 			throw new BadRequestException('phone or email is required');
 		}
 
-		const phone = this.normalizePhone(dto.phone);
-		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+		const resolved = this.resolvePhoneForOtp(dto);
+		const phone = resolved.phone;
+		const phoneCountryCode = resolved.phoneCountryCode;
 		if (purpose !== OtpPurpose.PHONE_VERIFY) {
 			throw new BadRequestException('Phone OTP requires PHONE_VERIFY purpose');
 		}
-		const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
+		const toE164 = this.whatsAppService.buildE164(
+			phoneCountryCode,
+			phone,
+			resolved.phoneCountryIso,
+		);
 		await this.assertOtpSendRateLimit({ phone, phoneCountryCode, purpose });
 
 		const otpRecord = await this.prisma.otpCode.create({
@@ -967,10 +975,11 @@ export class AuthService {
 			throw new BadRequestException('phone or email is required');
 		}
 
-		const phone = dto.phone ? this.normalizePhone(dto.phone) : undefined;
-		const phoneCountryCode = dto.phone
-			? this.normalizeCountryCode(dto.phoneCountryCode)
-			: undefined;
+		const resolvedPhone = dto.phone
+			? this.resolvePhoneForOtp(dto)
+			: null;
+		const phone = resolvedPhone?.phone;
+		const phoneCountryCode = resolvedPhone?.phoneCountryCode;
 		const email = dto.email ? this.normalizeEmail(dto.email) : undefined;
 
 		const purposeRaw = dto.purpose || (email ? 'EMAIL_VERIFY' : 'PHONE_VERIFY');
@@ -1731,6 +1740,24 @@ export class AuthService {
 	private normalizeCountryCode(value?: string | null): string {
 		const digits = (value || '91').replace(/\D/g, '');
 		return digits || '91';
+	}
+
+	private resolvePhoneForOtp(input: {
+		phone?: string;
+		phoneCountryCode?: string;
+		phoneCountryIso?: string | null;
+	}) {
+		const phoneCountryCode = this.normalizeCountryCode(input.phoneCountryCode);
+		const coerced = coercePhoneParts(
+			phoneCountryCode,
+			input.phone || '',
+			input.phoneCountryIso,
+		);
+		return {
+			phone: coerced.national,
+			phoneCountryCode: coerced.countryCode,
+			phoneCountryIso: coerced.iso,
+		};
 	}
 
 	private async resolveReferralManagerId(referralSlug?: string): Promise<string | undefined> {

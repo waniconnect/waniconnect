@@ -76,6 +76,7 @@ export const ModelName = {
   ProfileMatch: 'ProfileMatch',
   Notification: 'Notification',
   PushSubscription: 'PushSubscription',
+  NativePushToken: 'NativePushToken',
   ChatConversation: 'ChatConversation',
   ChatParticipantState: 'ChatParticipantState',
   ChatMessage: 'ChatMessage',
@@ -740,6 +741,19 @@ export const PushSubscriptionScalarFieldEnum = {
 } as const
 
 export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
+
+
+export const NativePushTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  platform: 'platform',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NativePushTokenScalarFieldEnum = (typeof NativePushTokenScalarFieldEnum)[keyof typeof NativePushTokenScalarFieldEnum]
 
 
 export const ChatConversationScalarFieldEnum = {

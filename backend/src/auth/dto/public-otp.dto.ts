@@ -13,6 +13,11 @@ export class SendPublicOtpDto {
 	@IsString()
 	phoneCountryCode?: string;
 
+	@IsOptional()
+	@IsString()
+	@Matches(/^[A-Z]{2}$/)
+	phoneCountryIso?: string;
+
 	/** When set with both contacts, both channels are sent in one call. */
 	@IsOptional()
 	@IsIn(['EMAIL_VERIFY', 'PHONE_VERIFY', 'SIGNUP_VERIFY'])
@@ -31,6 +36,11 @@ export class VerifyPublicOtpDto {
 	@IsOptional()
 	@IsString()
 	phoneCountryCode?: string;
+
+	@IsOptional()
+	@IsString()
+	@Matches(/^[A-Z]{2}$/)
+	phoneCountryIso?: string;
 
 	@IsString()
 	@Matches(/^\d{6}$/)

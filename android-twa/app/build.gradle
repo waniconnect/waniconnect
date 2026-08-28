@@ -20,6 +20,12 @@ plugins {
     id 'com.android.application'
 }
 
+def googleServicesFile = file('google-services.json')
+def fcmEnabled = googleServicesFile.exists()
+if (fcmEnabled) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
 def twaManifest = [
     applicationId: 'com.waniconnect.app',
     hostName: 'waniconnect.com', // The domain being opened in the TWA.
@@ -33,7 +39,7 @@ def twaManifest = [
     navigationDividerColor: '#000000', // The navbar divider color.
     navigationDividerColorDark: '#000000', // The dark navbar divider color.
     backgroundColor: '#FBF7F2', // Launch fill only — no branded splash graphic.
-    enableNotifications: true, // Set to true to enable notification delegation.
+    enableNotifications: false, // TWA delegation disabled during WebView migration.
     // Every shortcut must include the following fields:
     // - name: String that will show up in the shortcut.
     // - short_name: Shorter string used if |name| is too long.
@@ -53,12 +59,16 @@ def twaManifest = [
 android {
     compileSdkVersion 36
     namespace "com.waniconnect.app"
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId "com.waniconnect.app"
         minSdkVersion 21
         targetSdkVersion 36
-        versionCode 2
-        versionName "1.0.1"
+        versionCode 7
+        versionName "1.0.6"
+        buildConfigField "boolean", "FCM_ENABLED", fcmEnabled.toString()
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -150,9 +160,32 @@ android {
 
         
     }
+    signingConfigs {
+        release {
+            def keystorePass = System.getenv('BUBBLEWRAP_KEYSTORE_PASSWORD')
+            def keyPass = System.getenv('BUBBLEWRAP_KEY_PASSWORD') ?: keystorePass
+            if (keystorePass != null) {
+                storeFile file("${rootDir}/android.keystore")
+                storePassword keystorePass
+                keyAlias 'android'
+                keyPassword keyPass
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv('BUBBLEWRAP_KEYSTORE_PASSWORD') != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    if (fcmEnabled) {
+        sourceSets {
+            main {
+                java.srcDirs += 'src/fcm/java'
+            }
         }
     }
     compileOptions {
@@ -190,7 +223,7 @@ task generateShorcutsFile {
                     'intent'(
                             'android:action': 'android.intent.action.MAIN',
                             'android:targetPackage': twaManifest.applicationId,
-                            'android:targetClass': twaManifest.applicationId + '.LauncherActivity',
+                            'android:targetClass': twaManifest.applicationId + '.WebViewMainActivity',
                             'android:data': s.url)
                     'categories'('android:name': 'android.intent.category.LAUNCHER')
                 }
@@ -207,7 +240,16 @@ repositories {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    
-        implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
-    
+
+    // WebView shell (Phase 1 primary launcher)
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+
+    // Native FCM push (Phase 8) — only when google-services.json is present
+    if (fcmEnabled) {
+        implementation platform('com.google.firebase:firebase-bom:33.7.0')
+        implementation 'com.google.firebase:firebase-messaging'
+    }
+
+    // Kept so preserved TWA rollback classes still compile
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
 }

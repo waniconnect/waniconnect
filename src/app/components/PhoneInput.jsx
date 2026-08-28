@@ -6,6 +6,7 @@ import {
   normalizeCountryCodeDigits,
   normalizePhoneDigits,
   isValidInternationalPhone,
+  coercePhoneParts,
   parseStoredPhone,
   combinePhoneParts,
   getWhatsAppFormatHint,
@@ -197,7 +198,7 @@ export function PhoneCodeSelect({
         aria-selected={selectedOpt}
         onClick={() => {
           setSelectedIso(opt.iso || null);
-          onChange(opt.code);
+          onChange(opt.code, opt.iso || null);
           setOpen(false);
         }}
         className={cn(
@@ -298,6 +299,7 @@ export function PhoneCodeSelect({
 export function PhoneInput({
   label,
   countryCode,
+  countryIso = null,
   nationalNumber,
   onCountryCodeChange,
   onNationalNumberChange,
@@ -317,6 +319,16 @@ export function PhoneInput({
     }
   }, [maxDigits, nationalNumber, onNationalNumberChange]);
 
+  const handleNationalChange = (value) => {
+    const coerced = coercePhoneParts(normalizedCode, value, countryIso);
+    if (coerced.countryCode !== normalizedCode) {
+      onCountryCodeChange(coerced.countryCode, coerced.iso);
+    } else if (coerced.iso && coerced.iso !== countryIso) {
+      onCountryCodeChange(normalizedCode, coerced.iso);
+    }
+    onNationalNumberChange(coerced.national);
+  };
+
   return (
     <div className={className}>
       {label && <Label>{label}</Label>}
@@ -334,7 +346,7 @@ export function PhoneInput({
             inputMode="numeric"
             maxLength={maxDigits}
             value={nationalNumber || ''}
-            onChange={(e) => onNationalNumberChange(limitNationalDigits(e.target.value, normalizedCode))}
+            onChange={(e) => handleNationalChange(e.target.value)}
             placeholder={placeholder}
             className={`${inputCls} pl-10`}
           />
@@ -345,8 +357,8 @@ export function PhoneInput({
   );
 }
 
-export function isValidNationalPhone(national, countryCode = '91') {
-  return isValidInternationalPhone(countryCode, national);
+export function isValidNationalPhone(national, countryCode = '91', countryIso = null) {
+  return isValidInternationalPhone(countryCode, national, countryIso);
 }
 
 export function StoredPhoneInput({ label, value, onChange, placeholder, className = '' }) {

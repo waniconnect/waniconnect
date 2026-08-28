@@ -8,6 +8,7 @@ import {
 import { clearChatCaches } from '../app/chat/chatMessageCache';
 import { clearPushAuthSession, syncPushAuthSession } from '../services/pushAuthSession';
 import { logoutSession } from '../services/authService';
+import { unsubscribeFromPush } from '../services/pushNotificationsService';
 
 const AuthContext = createContext(null);
 
@@ -107,14 +108,25 @@ export function AuthProvider({ children }) {
   function logout() {
     forceDisconnectSockets();
     clearChatCaches();
-    if (useCookieHttpAuth()) {
-      void logoutSession().catch(() => {});
-    }
-    clearAuthStorage();
-    void clearPushAuthSession();
-    setToken(null);
-    setUser(null);
-    setProfileId(null);
+    void (async () => {
+      try {
+        await unsubscribeFromPush();
+      } catch {
+        /* ignore — still proceed with logout */
+      }
+      if (useCookieHttpAuth()) {
+        try {
+          await logoutSession();
+        } catch {
+          /* ignore */
+        }
+      }
+      clearAuthStorage();
+      await clearPushAuthSession();
+      setToken(null);
+      setUser(null);
+      setProfileId(null);
+    })();
   }
 
   useEffect(() => {

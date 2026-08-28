@@ -149,10 +149,11 @@ export async function resendEmailVerification() {
   return res.data;
 }
 
-export async function sendPhoneOtp(phone, phoneCountryCode) {
+export async function sendPhoneOtp(phone, phoneCountryCode, phoneCountryIso) {
   const res = await api.post('/auth/otp/send', {
     phone,
     phoneCountryCode,
+    ...(phoneCountryIso ? { phoneCountryIso } : {}),
     purpose: 'PHONE_VERIFY',
   });
   return res.data;
@@ -173,10 +174,11 @@ export async function sendSignupContactOtps({
   return res.data;
 }
 
-export async function verifyPhoneOtp(phone, phoneCountryCode, code) {
+export async function verifyPhoneOtp(phone, phoneCountryCode, code, phoneCountryIso) {
   const res = await api.post('/auth/otp/verify', {
     phone,
     phoneCountryCode,
+    ...(phoneCountryIso ? { phoneCountryIso } : {}),
     code,
     purpose: 'PHONE_VERIFY',
   });

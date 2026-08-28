@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WaniConnect.WebView" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/webview_canvas</item>
+        <item name="android:statusBarColor">@color/webview_canvas</item>
+        <item name="android:navigationBarColor">@color/webview_nav_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
