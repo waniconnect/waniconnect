@@ -8,6 +8,7 @@ import { Toaster } from 'react-hot-toast';
 import { InstallPrompt } from './components/InstallPrompt';
 import { UpdateNotification } from './components/UpdateNotification';
 import { dismissBootSplash } from './utils/dismissBootSplash';
+import { SeoProvider } from './components/GlobalSeo';
 
 export default function App() {
   // Failsafe: never leave the TWA HTML boot splash covering deep links
@@ -18,6 +19,7 @@ export default function App() {
   }, []);
 
   return (
+    <SeoProvider>
     <AuthProvider>
       <PresenceProvider>
         <ThemeProvider>
@@ -42,5 +44,6 @@ export default function App() {
         </ThemeProvider>
       </PresenceProvider>
     </AuthProvider>
+    </SeoProvider>
   );
 }

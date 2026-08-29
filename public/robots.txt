@@ -1,0 +1,33 @@
+# Wani Connect — search engine directives
+# https://waniconnect.com
+
+User-agent: *
+Allow: /
+Allow: /welcome
+Allow: /wani-matrimony
+Allow: /ladshakhiya-wani-matrimony
+Allow: /sanskruti-parampara
+Allow: /ladshakhiya-wani-vivah
+Allow: /plans
+Allow: /stories
+Allow: /guides/
+Allow: /privacy
+Allow: /terms
+Allow: /usage
+
+Disallow: /login
+Disallow: /signup
+Disallow: /admin
+Disallow: /staff
+Disallow: /community/
+Disallow: /home
+Disallow: /search
+Disallow: /matches
+Disallow: /chat
+Disallow: /settings
+Disallow: /profile/
+Disallow: /share/profile/
+Disallow: /invite/
+Disallow: /api/
+
+Sitemap: https://waniconnect.com/sitemap.xml

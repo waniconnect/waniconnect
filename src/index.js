@@ -2,11 +2,13 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import { prepareI18n } from './config/i18n';
+import { initSeoAnalytics } from './config/seoAnalytics';
 import './styles/index.css';
 import * as swRegistration from './swRegistration';
 
 async function boot() {
   await prepareI18n();
+  initSeoAnalytics();
   const root = createRoot(document.getElementById('root'));
   root.render(<App />);
 

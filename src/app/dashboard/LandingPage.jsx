@@ -1631,6 +1631,27 @@ export function SplashScreen() {
             </div>
 
             <div>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/45">Matrimony</p>
+              <div className="flex flex-col gap-3">
+                {[
+                  { to: '/wani-matrimony', label: 'Wani matrimony' },
+                  { to: '/ladshakhiya-wani-matrimony', label: 'Ladshakhiya Wani matrimony' },
+                  { to: '/sanskruti-parampara', label: 'Sanskruti parampara' },
+                  { to: '/ladshakhiya-wani-vivah', label: 'लाडशाखीय वाणी विवाह' },
+                  { to: '/guides/kundali-matching', label: 'Kundali matching guide' },
+                ].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="text-sm text-white/70 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div>
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/45">{t('welcome.footer.legal')}</p>
               <div className="flex flex-col gap-3">
                 {[

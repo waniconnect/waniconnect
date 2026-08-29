@@ -7,7 +7,7 @@
     "start:lan": "set HOST=0.0.0.0&&react-scripts start",
     "start:https": "node scripts/dev-https-lan.cjs",
     "start:https:cra": "set HTTPS=true&&set HOST=0.0.0.0&&react-scripts start",
-    "build": "react-scripts build",
+    "build": "node scripts/generate-sitemap.cjs && react-scripts build && node scripts/generate-sitemap.cjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -62,6 +62,7 @@
     "react-dnd": "16.0.1",
     "react-dnd-html5-backend": "16.0.1",
     "react-dom": "18.3.1",
+    "react-helmet-async": "^3.0.0",
     "react-hook-form": "7.55.0",
     "react-hot-toast": "^2.6.0",
     "react-i18next": "^17.0.4",
