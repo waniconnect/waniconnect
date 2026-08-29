@@ -8,6 +8,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --legacy-peer-deps
 
 COPY public ./public
+COPY scripts ./scripts
 COPY src ./src
 COPY tailwind.config.js ./tailwind.config.js
 COPY postcss.config.js ./postcss.config.js
