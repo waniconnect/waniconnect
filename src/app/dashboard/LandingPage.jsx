@@ -1636,9 +1636,14 @@ export function SplashScreen() {
                 {[
                   { to: '/wani-matrimony', label: 'Wani matrimony' },
                   { to: '/ladshakhiya-wani-matrimony', label: 'Ladshakhiya Wani matrimony' },
+                  { to: '/wani-vivah', label: 'Wani vivah' },
+                  { to: '/wani-marriage', label: 'Wani marriage' },
+                  { to: '/wani-community', label: 'Wani community' },
                   { to: '/sanskruti-parampara', label: 'Sanskruti parampara' },
                   { to: '/ladshakhiya-wani-vivah', label: 'लाडशाखीय वाणी विवाह' },
-                  { to: '/guides/kundali-matching', label: 'Kundali matching guide' },
+                  { to: '/guides/create-biodata', label: 'Biodata guide' },
+                  { to: '/about', label: 'About Wani Connect' },
+                  { to: '/contact', label: 'Contact' },
                 ].map((item) => (
                   <Link
                     key={item.to}

@@ -21,10 +21,18 @@ export const router = createBrowserRouter([
   { path: '/ladshakhiya-wani-matrimony', lazy: lazyScreen(() => import('./seo/KeywordLandingPage'), 'LadshakhiyaWaniMatrimonyPage') },
   { path: '/sanskruti-parampara', lazy: lazyScreen(() => import('./seo/KeywordLandingPage'), 'SanskrutiParamparaPage') },
   { path: '/ladshakhiya-wani-vivah', lazy: lazyScreen(() => import('./seo/KeywordLandingPage'), 'LadshakhiyaWaniVivahPage') },
+  { path: '/wani-vivah', lazy: lazyScreen(() => import('./seo/KeywordLandingPage'), 'WaniVivahPage') },
+  { path: '/wani-marriage', lazy: lazyScreen(() => import('./seo/KeywordLandingPage'), 'WaniMarriagePage') },
+  { path: '/wani-community', lazy: lazyScreen(() => import('./seo/KeywordLandingPage'), 'WaniCommunityPage') },
+  { path: '/wani-matrimony-biodata', lazy: lazyScreen(() => import('./seo/KeywordLandingPage'), 'WaniMatrimonyBiodataPage') },
+  { path: '/about', lazy: lazyScreen(() => import('./seo/AboutContactPages'), 'AboutPage') },
+  { path: '/contact', lazy: lazyScreen(() => import('./seo/AboutContactPages'), 'ContactPage') },
   { path: '/stories', lazy: lazyScreen(() => import('./seo/StoriesPage'), 'StoriesPage') },
   { path: '/guides/kundali-matching', lazy: lazyScreen(() => import('./seo/GuidePage'), 'KundaliGuidePage') },
   { path: '/guides/create-biodata', lazy: lazyScreen(() => import('./seo/GuidePage'), 'BiodataGuidePage') },
   { path: '/guides/wani-marriage-traditions', lazy: lazyScreen(() => import('./seo/GuidePage'), 'TraditionsGuidePage') },
+  { path: '/guides/matrimonial-profile-tips', lazy: lazyScreen(() => import('./seo/GuidePage'), 'ProfileTipsGuidePage') },
+  { path: '/guides/privacy-and-verification', lazy: lazyScreen(() => import('./seo/GuidePage'), 'PrivacyGuidePage') },
   { path: '/plans', lazy: lazyScreen(() => import('./plans/PlansPage'), 'PlansPage') },
   { path: '/login', lazy: lazyScreen(() => import('./auth/LoginScreen'), 'LoginScreen') },
   { path: '/admin/login', lazy: lazyScreen(() => import('./auth/AdminLoginScreen'), 'AdminLoginScreen') },
@@ -124,4 +132,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
+  // Unknown URLs — real 404 content + noindex (avoids soft-404 SPA shells)
+  { path: '*', lazy: lazyScreen(() => import('./seo/NotFoundPage'), 'NotFoundPage') },
 ]);

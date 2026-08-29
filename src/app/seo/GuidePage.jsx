@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { SEO_GUIDES } from './seoLandingContent';
 import { SITE_NAME } from '../../config/seo';
+import { SeoRelatedLinks } from './AboutContactPages';
 
 const brandMaroon = '#6B1428';
 const brandCream = '#F7F3EE';
@@ -34,6 +35,7 @@ export function GuidePage({ guideKey }) {
         <Link to="/signup" className="inline-block mt-6 rounded-full px-6 py-3 font-bold text-white" style={{ backgroundColor: brandMaroon }}>
           Start on Wani Connect
         </Link>
+        <SeoRelatedLinks />
       </main>
     </div>
   );
@@ -49,4 +51,12 @@ export function BiodataGuidePage() {
 
 export function TraditionsGuidePage() {
   return <GuidePage guideKey="wani-marriage-traditions" />;
+}
+
+export function ProfileTipsGuidePage() {
+  return <GuidePage guideKey="matrimonial-profile-tips" />;
+}
+
+export function PrivacyGuidePage() {
+  return <GuidePage guideKey="privacy-and-verification" />;
 }

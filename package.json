@@ -7,7 +7,7 @@
     "start:lan": "set HOST=0.0.0.0&&react-scripts start",
     "start:https": "node scripts/dev-https-lan.cjs",
     "start:https:cra": "set HTTPS=true&&set HOST=0.0.0.0&&react-scripts start",
-    "build": "node scripts/generate-sitemap.cjs && react-scripts build && node scripts/generate-sitemap.cjs",
+    "build": "node scripts/generate-sitemap.cjs && react-scripts build && node scripts/generate-sitemap.cjs && node scripts/prerender-seo-pages.cjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

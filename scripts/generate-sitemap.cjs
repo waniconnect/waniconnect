@@ -1,31 +1,14 @@
 #!/usr/bin/env node
 /**
- * Regenerates public/sitemap.xml from src/config/seo.js paths at build time.
- * Run: node scripts/generate-sitemap.cjs
+ * Regenerates public/sitemap.xml and build/sitemap.xml from scripts/seo-build-data.cjs
  */
 const fs = require('fs');
 const path = require('path');
+const { SITE_URL, SITEMAP_PATHS } = require('./seo-build-data.cjs');
 
-const SITE_URL = 'https://waniconnect.com';
 const LASTMOD = new Date().toISOString().slice(0, 10);
 
-const PATHS = [
-  { path: '/welcome', changefreq: 'weekly', priority: '1.0' },
-  { path: '/wani-matrimony', changefreq: 'weekly', priority: '0.95' },
-  { path: '/ladshakhiya-wani-matrimony', changefreq: 'weekly', priority: '0.95' },
-  { path: '/sanskruti-parampara', changefreq: 'monthly', priority: '0.9' },
-  { path: '/ladshakhiya-wani-vivah', changefreq: 'weekly', priority: '0.9' },
-  { path: '/plans', changefreq: 'monthly', priority: '0.85' },
-  { path: '/stories', changefreq: 'monthly', priority: '0.8' },
-  { path: '/guides/kundali-matching', changefreq: 'monthly', priority: '0.75' },
-  { path: '/guides/create-biodata', changefreq: 'monthly', priority: '0.75' },
-  { path: '/guides/wani-marriage-traditions', changefreq: 'monthly', priority: '0.75' },
-  { path: '/privacy', changefreq: 'yearly', priority: '0.4' },
-  { path: '/terms', changefreq: 'yearly', priority: '0.4' },
-  { path: '/usage', changefreq: 'yearly', priority: '0.4' },
-];
-
-const urls = PATHS.map(
+const urls = SITEMAP_PATHS.map(
   ({ path: p, changefreq, priority }) => `  <url>
     <loc>${SITE_URL}${p}</loc>
     <lastmod>${LASTMOD}</lastmod>

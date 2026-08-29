@@ -5,7 +5,7 @@ export const SITE_NAME = 'Wani Connect';
 export const SITE_NAME_ALT = 'WaniConnect';
 export const SITE_LOCALE = 'en_IN';
 
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/icons/icon-512x512.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/brand-logo-mark.png`;
 
 export const DEFAULT_SEO = {
   title: 'Wani Connect — Ladshakhiya Wani Matrimony | वाणी Connect',
@@ -56,15 +56,23 @@ export function isNoindexPath(pathname) {
 /** Indexable public routes for sitemap */
 export const SITEMAP_PATHS = [
   { path: '/welcome', changefreq: 'weekly', priority: '1.0' },
+  { path: '/about', changefreq: 'monthly', priority: '0.9' },
   { path: '/wani-matrimony', changefreq: 'weekly', priority: '0.95' },
   { path: '/ladshakhiya-wani-matrimony', changefreq: 'weekly', priority: '0.95' },
+  { path: '/wani-vivah', changefreq: 'weekly', priority: '0.9' },
+  { path: '/wani-marriage', changefreq: 'weekly', priority: '0.9' },
+  { path: '/wani-community', changefreq: 'monthly', priority: '0.85' },
+  { path: '/wani-matrimony-biodata', changefreq: 'monthly', priority: '0.85' },
   { path: '/sanskruti-parampara', changefreq: 'monthly', priority: '0.9' },
   { path: '/ladshakhiya-wani-vivah', changefreq: 'weekly', priority: '0.9' },
   { path: '/plans', changefreq: 'monthly', priority: '0.85' },
   { path: '/stories', changefreq: 'monthly', priority: '0.8' },
+  { path: '/contact', changefreq: 'yearly', priority: '0.5' },
   { path: '/guides/kundali-matching', changefreq: 'monthly', priority: '0.75' },
   { path: '/guides/create-biodata', changefreq: 'monthly', priority: '0.75' },
   { path: '/guides/wani-marriage-traditions', changefreq: 'monthly', priority: '0.75' },
+  { path: '/guides/matrimonial-profile-tips', changefreq: 'monthly', priority: '0.7' },
+  { path: '/guides/privacy-and-verification', changefreq: 'monthly', priority: '0.7' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.4' },
   { path: '/terms', changefreq: 'yearly', priority: '0.4' },
   { path: '/usage', changefreq: 'yearly', priority: '0.4' },
@@ -88,6 +96,16 @@ export function getSeoForPath(pathname) {
     };
   }
 
+  const known = PAGE_SEO[normalized];
+  if (!known) {
+    return {
+      title: `Page not found — ${SITE_NAME}`,
+      description: DEFAULT_SEO.description,
+      noindex: true,
+      canonical: absoluteUrl('/welcome'),
+    };
+  }
+
   if (normalized === '/') {
     return {
       ...PAGE_SEO['/welcome'],
@@ -95,10 +113,7 @@ export function getSeoForPath(pathname) {
     };
   }
 
-  return PAGE_SEO[normalized] || {
-    ...DEFAULT_SEO,
-    canonical: absoluteUrl(normalized),
-  };
+  return known;
 }
 
 export const PAGE_SEO = {
@@ -131,10 +146,11 @@ export const PAGE_SEO = {
         name: SITE_NAME,
         url: SITE_URL,
         inLanguage: ['en-IN', 'mr-IN'],
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: `${SITE_URL}/signup`,
-          'query-input': 'required name=search_term_string',
+        publisher: {
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: SITE_URL,
+          logo: DEFAULT_OG_IMAGE,
         },
       },
     ],
@@ -222,5 +238,52 @@ export const PAGE_SEO = {
       'Understanding Ladshakhiya Wani marriage traditions, sanskruti parampara, and how modern matrimony respects community values on Wani Connect.',
     keywords: 'Wani marriage traditions, Sanskruti Parampara, Ladshakhiya Wani samaj marriage',
     canonical: absoluteUrl('/guides/wani-marriage-traditions'),
+  },
+  '/guides/matrimonial-profile-tips': {
+    title: 'Matrimonial Profile Tips — Wani Connect Guide',
+    description: 'Practical tips for creating a strong Wani matrimonial profile on Wani Connect — what Ladshakhiya Wani families look for.',
+    keywords: 'Wani matrimonial profile, matrimony profile tips, Wani Connect biodata',
+    canonical: absoluteUrl('/guides/matrimonial-profile-tips'),
+  },
+  '/guides/privacy-and-verification': {
+    title: 'Privacy & Verification — Wani Connect Matrimony',
+    description: 'How Wani Connect protects Ladshakhiya Wani matrimony profiles with WhatsApp verification, privacy controls, and chat after mutual interest.',
+    keywords: 'Wani Connect privacy, matrimony verification, safe Wani matrimony',
+    canonical: absoluteUrl('/guides/privacy-and-verification'),
+  },
+  '/about': {
+    title: 'About Wani Connect — Ladshakhiya Wani Matrimony Platform',
+    description: 'About Wani Connect — the official matrimonial platform for the Ladshakhiya Wani community at waniconnect.com.',
+    keywords: 'About Wani Connect, WaniConnect, waniconnect.com, Ladshakhiya Wani matrimony platform',
+    canonical: absoluteUrl('/about'),
+  },
+  '/contact': {
+    title: 'Contact Wani Connect — Support & Community',
+    description: 'Contact Wani Connect support for help with Wani matrimony profiles, verification, and community partnerships.',
+    canonical: absoluteUrl('/contact'),
+  },
+  '/wani-vivah': {
+    title: 'Wani Vivah — Marriage Matchmaking | Wani Connect',
+    description: 'Wani vivah and Wani samaj vivah on Wani Connect — matrimony for Ladshakhiya Wani families at waniconnect.com.',
+    keywords: 'Wani vivah, Wani samaj vivah, Wani Connect matrimony, Ladshakhiya Wani vivah',
+    canonical: absoluteUrl('/wani-vivah'),
+  },
+  '/wani-marriage': {
+    title: 'Wani Marriage — Find a Life Partner | Wani Connect',
+    description: 'Wani marriage matchmaking for Ladshakhiya Wani families — biodata, kundali matching, and privacy on Wani Connect.',
+    keywords: 'Wani marriage, Wani Connect marriage, Ladshakhiya Wani marriage bureau',
+    canonical: absoluteUrl('/wani-marriage'),
+  },
+  '/wani-community': {
+    title: 'Ladshakhiya Wani Community — Wani Connect',
+    description: 'The Ladshakhiya Wani community and Wani samaj vivah resources on Wani Connect — waniconnect.com.',
+    keywords: 'Ladshakhiya Wani community, Wani samaj, Wani community marriage',
+    canonical: absoluteUrl('/wani-community'),
+  },
+  '/wani-matrimony-biodata': {
+    title: 'Wani Matrimonial Biodata — Wani Connect',
+    description: 'Create a complete Wani matrimonial biodata on Wani Connect — gotra, family, career, photos, and kundali details.',
+    keywords: 'Wani matrimonial biodata, Wani marriage biodata, Wani vivah biodata',
+    canonical: absoluteUrl('/wani-matrimony-biodata'),
   },
 };

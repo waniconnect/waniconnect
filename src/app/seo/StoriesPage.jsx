@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { SITE_NAME } from '../../config/seo';
+import { SeoRelatedLinks } from './AboutContactPages';
 
 const brandMaroon = '#6B1428';
 const brandCream = '#F7F3EE';
@@ -36,6 +37,7 @@ export function StoriesPage() {
         <p className="text-sm text-[#8B7355]">
           Wani Connect is matrimony-only — not a dating platform. Stories focus on marriage-minded journeys within the Wani community.
         </p>
+        <SeoRelatedLinks />
       </main>
     </div>
   );

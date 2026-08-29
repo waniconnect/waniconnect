@@ -145,6 +145,110 @@ export const SEO_LANDING_PAGES = {
       },
     ],
   },
+  'wani-vivah': {
+    slug: 'wani-vivah',
+    h1: 'Wani Vivah — Marriage Matchmaking for the Wani Community',
+    eyebrow: 'Wani Connect',
+    intro:
+      'Wani vivah on Wani Connect means marriage introductions within the Ladshakhiya Wani samaj — with family involvement, kundali matching, and privacy your elders expect. waniconnect.com is the official platform.',
+    sections: [
+      {
+        title: 'Wani samaj vivah with modern privacy',
+        body:
+          'Traditional Wani vivah processes often rely on WhatsApp forwards and scattered biodata PDFs. Wani Connect centralizes verified profiles while keeping contact details private until mutual interest.',
+      },
+      {
+        title: 'For candidates and parents',
+        body:
+          'Create a profile for yourself or help a son, daughter, or sibling. Wani Connect supports family managers without taking control away from the candidate.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'What is Wani vivah on Wani Connect?',
+        a: 'Wani vivah refers to marriage matchmaking within the Wani community. Wani Connect is a matrimony-only platform — not dating — for Ladshakhiya Wani families.',
+      },
+      {
+        q: 'Is Wani Connect the official Wani vivah website?',
+        a: 'Yes. The official website is waniconnect.com. Search for "Wani Connect matrimony" or visit waniconnect.com directly.',
+      },
+    ],
+  },
+  'wani-marriage': {
+    slug: 'wani-marriage',
+    h1: 'Wani Marriage — Ladshakhiya Wani Life Partners on Wani Connect',
+    eyebrow: 'Wani Connect Matrimony',
+    intro:
+      'Looking for Wani marriage prospects? Wani Connect helps Ladshakhiya Wani families find compatible life partners through structured biodata, kundali scores, and respectful in-app chat after mutual interest.',
+    sections: [
+      {
+        title: 'Marriage-minded, always',
+        body:
+          'Every feature on Wani Connect serves Wani marriage — from gotra fields to family sections. There are no swipe-dating mechanics or casual chat with strangers.',
+      },
+      {
+        title: 'Fair discovery for Wani marriage',
+        body:
+          'Profiles are not auctioned to the highest bidder. Wani Connect membership supports equal visibility so Wani marriage decisions focus on compatibility, not spending power.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'How do I start searching for Wani marriage on Wani Connect?',
+        a: 'Sign up at waniconnect.com, complete your biodata, verify WhatsApp OTP, and use search filters for community, location, education, and kundali preferences.',
+      },
+    ],
+  },
+  'wani-community': {
+    slug: 'wani-community',
+    h1: 'Ladshakhiya Wani Community — Matrimony on Wani Connect',
+    eyebrow: 'Wani Samaj',
+    intro:
+      'The Ladshakhiya Wani community in Maharashtra has a proud history of social reform and unity. Wani Connect is the digital matrimony platform designed for this community — Wani samaj vivah with dignity.',
+    sections: [
+      {
+        title: 'Community-built matrimony',
+        body:
+          'Wani Connect is community-funded matrimony for Wani families. It reflects samaj values: fairness in marriage expenses, respect for both sides, and technology that helps rather than exploits.',
+      },
+      {
+        title: 'Wani community marriage resources',
+        body:
+          'Explore guides on biodata creation, kundali matching, and Wani marriage traditions — all linked from Wani Connect to help families make informed decisions.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Who is Wani Connect for?',
+        a: 'Ladshakhiya Wani candidates, parents, and family members seeking marriage within the Wani community — in Maharashtra, across India, and internationally.',
+      },
+    ],
+  },
+  'wani-matrimony-biodata': {
+    slug: 'wani-matrimony-biodata',
+    h1: 'Wani Matrimonial Biodata — Create Yours on Wani Connect',
+    eyebrow: 'Biodata Guide',
+    intro:
+      'A clear Wani matrimonial biodata saves time for both families. Wani Connect walks you through education, gotra, career, family, photos, and kundali details families expect in Ladshakhiya Wani lagnam.',
+    sections: [
+      {
+        title: 'What belongs in a Wani matrimonial biodata',
+        body:
+          'Personal basics, education, employment, native place, gotra, manglik status, parents and siblings, and recent photographs. Wani Connect stores this securely and shares progressively.',
+      },
+      {
+        title: 'Parents filling biodata for children',
+        body:
+          'Family managers can complete biodata for sons or daughters while the candidate verifies and participates. Common in Wani samaj vivah workflows.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Where can I learn to format a Wani matrimonial biodata?',
+        a: 'Read our step-by-step guide at waniconnect.com/guides/create-biodata, then create your profile on Wani Connect.',
+      },
+    ],
+  },
 };
 
 export const SEO_GUIDES = {
@@ -193,6 +297,50 @@ export const SEO_GUIDES = {
       {
         title: 'Digital matrimony with dignity',
         body: 'Wani Connect translates these values into software — equal membership, no pay-to-win ranking, and matrimony-only purpose.',
+      },
+      {
+        title: 'Wani sanskruti in modern lagnam',
+        body: 'Gotra, kuldevi, mother tongue, and native place remain central to how Wani families evaluate compatibility. Wani Connect biodata reflects these fields explicitly.',
+      },
+    ],
+  },
+  'matrimonial-profile-tips': {
+    slug: 'matrimonial-profile-tips',
+    h1: 'Matrimonial Profile Tips for Wani Families',
+    intro:
+      'A thoughtful Wani Connect profile helps the right families find you faster. These tips reflect what Ladshakhiya Wani elders and candidates commonly look for.',
+    sections: [
+      {
+        title: 'Be accurate and complete',
+        body: 'Incomplete biodata slows decisions. Fill education, profession, native place, and family sections honestly — Wani Connect guides you step by step.',
+      },
+      {
+        title: 'Photos matter — with dignity',
+        body: 'Use recent, clear photos. Wani Connect lets you control visibility; photos are not sold or shown to unverified strangers.',
+      },
+      {
+        title: 'Write for families, not algorithms',
+        body: 'Describe values, lifestyle, and expectations plainly. Families read profiles together; clarity beats buzzwords.',
+      },
+    ],
+  },
+  'privacy-and-verification': {
+    slug: 'privacy-and-verification',
+    h1: 'Privacy & Verification on Wani Connect',
+    intro:
+      'Wani Connect is built so Ladshakhiya Wani families can search matrimony profiles without exposing phone numbers to everyone. Verification builds trust without oversharing.',
+    sections: [
+      {
+        title: 'WhatsApp OTP verification',
+        body: 'Every account verifies a phone number via WhatsApp OTP. This reduces fake profiles while keeping your number private until you choose to share it.',
+      },
+      {
+        title: 'Trusted Member verification',
+        body: 'Candidates may complete masked identity verification to become Trusted Members — encrypted, never shown to other members, used for browse gates and safety.',
+      },
+      {
+        title: 'Chat after mutual interest',
+        body: 'In-app messaging opens only when both sides express interest. No cold calls from strangers who purchased your contact details.',
       },
     ],
   },

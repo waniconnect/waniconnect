@@ -104,8 +104,14 @@ export function KeywordLandingPage({ content }) {
         <nav className="mt-10 text-sm text-[#8B7355] flex flex-wrap gap-x-4 gap-y-2">
           <Link to="/wani-matrimony" className="underline">Wani matrimony</Link>
           <Link to="/ladshakhiya-wani-matrimony" className="underline">Ladshakhiya Wani matrimony</Link>
+          <Link to="/wani-vivah" className="underline">Wani vivah</Link>
+          <Link to="/wani-marriage" className="underline">Wani marriage</Link>
+          <Link to="/wani-community" className="underline">Wani community</Link>
           <Link to="/sanskruti-parampara" className="underline">Sanskruti parampara</Link>
           <Link to="/ladshakhiya-wani-vivah" className="underline">लाडशाखीय वाणी विवाह</Link>
+          <Link to="/guides/create-biodata" className="underline">Biodata guide</Link>
+          <Link to="/about" className="underline">About</Link>
+          <Link to="/contact" className="underline">Contact</Link>
           <Link to="/plans" className="underline">Plans</Link>
           <Link to="/privacy" className="underline">Privacy</Link>
         </nav>
@@ -128,4 +134,20 @@ export function SanskrutiParamparaPage() {
 
 export function LadshakhiyaWaniVivahPage() {
   return <KeywordLandingPage content={SEO_LANDING_PAGES['ladshakhiya-wani-vivah']} />;
+}
+
+export function WaniVivahPage() {
+  return <KeywordLandingPage content={SEO_LANDING_PAGES['wani-vivah']} />;
+}
+
+export function WaniMarriagePage() {
+  return <KeywordLandingPage content={SEO_LANDING_PAGES['wani-marriage']} />;
+}
+
+export function WaniCommunityPage() {
+  return <KeywordLandingPage content={SEO_LANDING_PAGES['wani-community']} />;
+}
+
+export function WaniMatrimonyBiodataPage() {
+  return <KeywordLandingPage content={SEO_LANDING_PAGES['wani-matrimony-biodata']} />;
 }

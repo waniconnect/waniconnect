@@ -1,0 +1,23 @@
+# Wani Connect — URLs to submit in Google Search Console
+# After verifying waniconnect.com, submit sitemap: https://waniconnect.com/sitemap.xml
+# Then use URL Inspection → Request Indexing for each priority URL below.
+
+https://waniconnect.com/welcome
+https://waniconnect.com/about
+https://waniconnect.com/wani-matrimony
+https://waniconnect.com/ladshakhiya-wani-matrimony
+https://waniconnect.com/wani-vivah
+https://waniconnect.com/wani-marriage
+https://waniconnect.com/wani-community
+https://waniconnect.com/wani-matrimony-biodata
+https://waniconnect.com/sanskruti-parampara
+https://waniconnect.com/ladshakhiya-wani-vivah
+https://waniconnect.com/guides/create-biodata
+https://waniconnect.com/guides/kundali-matching
+https://waniconnect.com/guides/wani-marriage-traditions
+https://waniconnect.com/guides/matrimonial-profile-tips
+https://waniconnect.com/guides/privacy-and-verification
+https://waniconnect.com/contact
+https://waniconnect.com/plans
+
+# Build-time GSC verification: set REACT_APP_GSC_VERIFICATION to the meta tag content value.
