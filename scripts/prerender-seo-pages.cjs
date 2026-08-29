@@ -117,7 +117,7 @@ function buildPrerenderShell(page, template) {
       </header>
       <h1 style="font-size:1.75rem;line-height:1.25;margin:0 0 1rem;color:#6B1428">${escapeHtml(page.h1)}</h1>
       <p style="font-size:1.05rem;line-height:1.6;margin:0 0 1.5rem;color:#5C4033">${escapeHtml(page.intro)}</p>
-      <p style="font-size:0.95rem;color:#5C4033"><a href="${SITE_URL}/signup" style="color:#6B1428;font-weight:600">Create your free Wani Connect profile</a> · <a href="${SITE_URL}/wani-matrimony" style="color:#6B1428">Wani matrimony</a> · <a href="${SITE_URL}/ladshakhiya-wani-matrimony" style="color:#6B1428">Ladshakhiya Wani matrimony</a></p>
+      <p style="font-size:0.95rem;color:#5C4033"><a href="${SITE_URL}/signup" style="color:#6B1428;font-weight:600">Create your free Wani Connect profile</a></p>
     </main>`;
 
   let html = template;

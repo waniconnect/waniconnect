@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { SEO_GUIDES } from './seoLandingContent';
 import { SITE_NAME } from '../../config/seo';
-import { SeoRelatedLinks } from './AboutContactPages';
 
 const brandMaroon = '#6B1428';
 const brandCream = '#F7F3EE';
@@ -35,7 +34,9 @@ export function GuidePage({ guideKey }) {
         <Link to="/signup" className="inline-block mt-6 rounded-full px-6 py-3 font-bold text-white" style={{ backgroundColor: brandMaroon }}>
           Start on Wani Connect
         </Link>
-        <SeoRelatedLinks />
+        <p className="mt-8 text-sm">
+          <Link to="/welcome" className="underline text-[#8B7355]">← Back to Wani Connect</Link>
+        </p>
       </main>
     </div>
   );
