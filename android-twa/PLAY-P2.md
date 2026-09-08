@@ -38,27 +38,15 @@ Upload-key SHA-256 already in assetlinks:
 
 ## Store listing draft (2.2 — paste when ready)
 
+**Source of truth:** [`play-listing/STORE-LISTING.md`](./play-listing/STORE-LISTING.md) (ASO-expanded).
+
 **Short description** (max 80 chars):
 
 ```
-Wani community matrimony — biodata, matches, Kundali & private chat.
+Ladshakhiya Wani matrimony — biodata, Kundali match & private chat.
 ```
 
-**Full description:**
-
-```
-वाणी Connect (WaniConnect) is a matrimony app built for the Wani community — tradition and technology together, with equal respect for every member and every family.
-
-• Create a detailed profile (or invite family to help)
-• Upload biodata and review mapped details
-• Discover and shortlist compatible matches
-• Kundali insights for cultural matching
-• Private in-app chat after mutual interest
-• Privacy controls, blocks, and verification
-
-Where Traditions Meet True Connections.
-Website: https://waniconnect.com
-```
+**Full description:** see `play-listing/STORE-LISTING.md` (keywords: Wani matrimony, Ladshakhiya Wani, Kundali, biodata, vivah/shaadi/lagnam, privacy, WhatsApp verification).
 
 **App category:** Lifestyle or Social (Dating/matrimony — pick closest allowed; often **Lifestyle** or **Social**)
 
