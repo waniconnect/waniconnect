@@ -82,6 +82,10 @@ export class FcmPushService {
       },
     });
 
+    this.logger.log(
+      `Native push token saved for user ${input.userId} (${input.platform || 'android'}).`,
+    );
+
     return { enabled: true };
   }
 

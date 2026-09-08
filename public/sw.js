@@ -14,7 +14,7 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Keep in sync with src/config/swUrl.js (SW_CACHE_VERSION). */
-const CACHE_VERSION = '2026-08-29-v10';
+const CACHE_VERSION = '2026-09-08-v11';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
@@ -317,6 +317,8 @@ async function showChatPushNotification(payload) {
       tag,
       renotify: true,
       silent: payload.playSound === false,
+      // Only Reply is ours. Chrome Android may still inject a system "Unsubscribe"
+      // button next to custom actions — that cannot be disabled by sites.
       actions: [
         {
           action: 'reply',
@@ -384,6 +386,13 @@ self.addEventListener('notificationclick', (event) => {
     targetUrl = new URL(rawUrl, self.location.origin).href;
   } catch {
     targetUrl = `${self.location.origin}/notifications`;
+  }
+
+  // Chrome Android injects a system "Unsubscribe" action — not ours. Never treat it as Reply.
+  const action = String(event.action || '').toLowerCase();
+  if (action === 'unsubscribe' || action === 'settings' || action === 'dismiss') {
+    event.notification.close();
+    return;
   }
 
   const replyText = typeof event.reply === 'string' ? event.reply.trim() : '';

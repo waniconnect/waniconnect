@@ -8,10 +8,19 @@ function shouldUsePwaLanding() {
   return isAllowedMobileAppDevice();
 }
 
+/** Googlebot smartphone (and peers) must see /welcome — never /login noindex. */
+function isSearchEngineBot() {
+  if (typeof navigator === 'undefined') return false;
+  return /Googlebot|Google-InspectionTool|AdsBot-Google|bingbot|BingPreview|DuckDuckBot|Baiduspider|YandexBot|Applebot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot/i.test(
+    navigator.userAgent || '',
+  );
+}
+
 /**
  * Entry route for `/`.
  * Mobile / PWA / TWA → login or home immediately (no second React splash).
  * Desktop → marketing landing at `/welcome`.
+ * Crawlers always → `/welcome` (indexable), even when UA looks like a phone.
  *
  * Branding during load is handled by the app canvas background (no branded splash).
  * A second React splash was causing the double-screen flash.
@@ -32,12 +41,12 @@ export function PwaLandingEntry() {
   }, []);
 
   useEffect(() => {
-    if (!usePwaFlow) {
+    if (!usePwaFlow || isSearchEngineBot()) {
       dismissBootSplash();
     }
   }, [usePwaFlow]);
 
-  if (!usePwaFlow) {
+  if (isSearchEngineBot() || !usePwaFlow) {
     return <Navigate to="/welcome" replace />;
   }
 

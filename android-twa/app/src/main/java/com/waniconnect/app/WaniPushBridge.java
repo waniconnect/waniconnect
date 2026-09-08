@@ -7,6 +7,8 @@ import android.webkit.JavascriptInterface;
 
 import androidx.core.content.ContextCompat;
 
+import androidx.annotation.Nullable;
+
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -77,5 +79,20 @@ public class WaniPushBridge {
     @JavascriptInterface
     public void syncNativePush() {
         activity.runOnUiThread(() -> WaniPushRegistrar.syncRegistration(activity));
+    }
+
+    /** Returns the cached device FCM token (if Firebase already issued one). */
+    @JavascriptInterface
+    @Nullable
+    public String getCachedFcmToken() {
+        return WaniPushRegistrar.getCachedToken(activity);
+    }
+
+    /** Called from JS after /notifications/push/fcm/register succeeds. */
+    @JavascriptInterface
+    public void onNativePushRegistered(boolean success) {
+        if (success) {
+            WaniPushRegistrar.markRegisteredFromJs(activity);
+        }
     }
 }

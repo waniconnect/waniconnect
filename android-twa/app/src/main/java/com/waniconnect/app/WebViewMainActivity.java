@@ -13,9 +13,9 @@ import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
-import android.text.TextUtils;
 import android.webkit.CookieManager;
 import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
@@ -36,6 +36,8 @@ import androidx.core.content.ContextCompat;
 
 import android.content.pm.ApplicationInfo;
 
+import java.lang.ref.WeakReference;
+
 /**
  * Primary launcher for Wani Connect (WebView shell).
  * Replaces the Bubblewrap TWA launcher for Phase 1 migration.
@@ -45,6 +47,8 @@ public class WebViewMainActivity extends AppCompatActivity {
     private static final String TAG = "WebViewMain";
     private static final String LAUNCH_URL = "https://waniconnect.com/";
     private static final int REQUEST_POST_NOTIFICATIONS = 4108;
+
+    private static WeakReference<WebViewMainActivity> activeInstance;
 
     private WebView webView;
     private ProgressBar progressBar;
@@ -91,6 +95,34 @@ public class WebViewMainActivity extends AppCompatActivity {
         }
 
         loadUrl(launchUrl);
+        activeInstance = new WeakReference<>(this);
+    }
+
+    @Nullable
+    public static WebViewMainActivity currentActivity() {
+        return activeInstance != null ? activeInstance.get() : null;
+    }
+
+    /** Hands the native FCM token to the loaded React app (cookie-authenticated axios). */
+    public void registerFcmTokenViaJs(String token) {
+        if (webView == null || TextUtils.isEmpty(token)) {
+            return;
+        }
+        runOnUiThread(() -> {
+            String quoted;
+            try {
+                quoted = org.json.JSONObject.quote(token);
+            } catch (Exception ex) {
+                Log.w(TAG, "Failed to quote FCM token for JS relay", ex);
+                return;
+            }
+            webView.evaluateJavascript(
+                    "(function(){try{if(window.__waniNativePush&&window.__waniNativePush.registerToken){"
+                            + "window.__waniNativePush.registerToken("
+                            + quoted
+                            + ");}}catch(e){}})()",
+                    null);
+        });
     }
 
     @Override
@@ -188,6 +220,9 @@ public class WebViewMainActivity extends AppCompatActivity {
         if (webView != null) {
             webView.destroy();
             webView = null;
+        }
+        if (activeInstance != null && activeInstance.get() == this) {
+            activeInstance = null;
         }
         super.onDestroy();
     }
@@ -420,8 +455,12 @@ public class WebViewMainActivity extends AppCompatActivity {
         public void onPageFinished(WebView view, String url) {
             progressBar.setVisibility(View.GONE);
             hideOfflinePanel();
-            if (WaniPushApiClient.hasAuthSession()) {
+            if (url != null && url.contains("waniconnect.com")) {
                 WaniPushRegistrar.syncRegistration(WebViewMainActivity.this);
+                view.evaluateJavascript(
+                        "(function(){try{if(window.__waniNativePush&&window.__waniNativePush.syncFromNative){"
+                                + "window.__waniNativePush.syncFromNative();}}catch(e){}})()",
+                        null);
             }
         }
 

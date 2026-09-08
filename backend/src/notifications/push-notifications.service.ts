@@ -35,6 +35,120 @@ const DEFAULT_PUBLIC_ORIGIN = 'https://waniconnect.com';
 const BRAND_ICON_PATH = '/app_logo.png';
 /** Android badge must be white-on-transparent (opaque color assets become blank squares). */
 const BRAND_BADGE_PATH = '/icons/notification-badge-96.png';
+/** Web Push providers (notably Apple) reject payloads above ~4KB. */
+const WEB_PUSH_MAX_BYTES = 3800;
+const WEB_PUSH_RETRY_DELAY_MS = 2000;
+
+type PushPayloadObject = {
+  title: string;
+  body: string;
+  type: NotificationType | string;
+  url: string;
+  icon: string;
+  brandIcon: string;
+  badge: string;
+  playSound: boolean;
+  timestamp: number;
+  conversationId: string | null;
+  senderProfileId: string | null;
+  messages?: Array<{ id?: string; text: string; timestamp: number }> | null;
+};
+
+function truncateText(value: string, max: number): string {
+  const normalized = String(value || '').trim();
+  if (normalized.length <= max) return normalized;
+  return `${normalized.slice(0, Math.max(0, max - 1))}…`;
+}
+
+function payloadByteLength(payloadObject: PushPayloadObject): number {
+  return Buffer.byteLength(JSON.stringify(payloadObject), 'utf8');
+}
+
+/** Keep Web Push JSON under provider limits; SW can stack from `body` when `messages` is omitted. */
+export function compactPushPayloadObject(input: PushPayloadObject): PushPayloadObject {
+  const next: PushPayloadObject = {
+    ...input,
+    title: truncateText(input.title, 120),
+    body: truncateText(input.body, 900),
+  };
+
+  if (Array.isArray(input.messages) && input.messages.length > 0) {
+    next.messages = input.messages
+      .slice(-3)
+      .map((row) => ({
+        ...row,
+        text: truncateText(row.text, 200),
+      }));
+  } else {
+    next.messages = null;
+  }
+
+  if (payloadByteLength(next) <= WEB_PUSH_MAX_BYTES) {
+    return next;
+  }
+
+  const bodyLines = String(next.body || '')
+    .split('\n')
+    .map((line) => truncateText(line, 180))
+    .filter(Boolean)
+    .slice(-3);
+  next.messages = null;
+  next.body = bodyLines.join('\n') || truncateText(input.body, 180);
+
+  if (payloadByteLength(next) <= WEB_PUSH_MAX_BYTES) {
+    return next;
+  }
+
+  return {
+    title: truncateText(next.title, 80),
+    body: bodyLines[bodyLines.length - 1] || truncateText(input.body, 180) || 'New notification',
+    type: next.type,
+    url: next.url || '/notifications',
+    icon: next.brandIcon || next.icon,
+    brandIcon: next.brandIcon,
+    badge: next.badge,
+    playSound: next.playSound,
+    timestamp: next.timestamp,
+    conversationId: next.conversationId,
+    senderProfileId: next.senderProfileId,
+    messages: null,
+  };
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function formatPushError(error: unknown): string {
+  const err = error as {
+    message?: string;
+    statusCode?: number;
+    body?: string;
+    code?: string;
+    errors?: Array<{ code?: string; message?: string }>;
+  };
+  if (err?.code === 'ETIMEDOUT' || err?.code === 'ENETUNREACH') {
+    return `${err.code} reaching push provider`;
+  }
+  if (Array.isArray(err?.errors) && err.errors.length > 0) {
+    const nested = err.errors.find((entry) => entry?.code || entry?.message);
+    if (nested?.code === 'ETIMEDOUT' || nested?.code === 'ENETUNREACH') {
+      return `${nested.code} reaching push provider`;
+    }
+    if (nested?.message) {
+      return nested.message;
+    }
+  }
+  const statusCode = Number(err?.statusCode || 0);
+  const message = String(err?.message || '').trim();
+  const body = String(err?.body || '').trim();
+  const parts = [
+    statusCode ? `HTTP ${statusCode}` : '',
+    message,
+    body,
+  ].filter(Boolean);
+  return parts.join(' — ') || 'unknown error';
+}
 
 function resolveVapidEnv() {
   const publicKey =
@@ -179,7 +293,7 @@ export class PushNotificationsService {
       ? `${origin}/api/notifications/push-avatar/${encodeURIComponent(input.iconProfileId)}`
       : null;
     const profileIcon = resizedAvatar || toAbsolutePublicUrl(input.icon);
-    const payloadObject = {
+    const payloadObject = compactPushPayloadObject({
       title: input.title,
       body: input.body,
       type: input.type,
@@ -192,7 +306,7 @@ export class PushNotificationsService {
       conversationId: input.conversationId || null,
       senderProfileId: input.senderProfileId || null,
       messages: Array.isArray(input.messages) ? input.messages : null,
-    };
+    });
     const payload = JSON.stringify(payloadObject);
 
     const webConfigured = this.isConfigured();
@@ -205,32 +319,7 @@ export class PushNotificationsService {
 
     if (webConfigured && subscriptions.length > 0) {
       await Promise.all(
-        subscriptions.map(async (subscription) => {
-          try {
-            await webpush.sendNotification(
-              {
-                endpoint: subscription.endpoint,
-                keys: {
-                  p256dh: subscription.p256dh,
-                  auth: subscription.auth,
-                },
-              },
-              payload,
-            );
-          } catch (error: any) {
-            const statusCode = Number(error?.statusCode || 0);
-            if (statusCode === 404 || statusCode === 410) {
-              await this.prisma.pushSubscription.deleteMany({
-                where: { endpoint: subscription.endpoint },
-              });
-              return;
-            }
-
-            this.logger.warn(
-              `Failed to send push notification to ${subscription.endpoint}: ${error?.message || 'unknown error'}`,
-            );
-          }
-        }),
+        subscriptions.map((subscription) => this.deliverWebPush(subscription, payload)),
       );
     }
 
@@ -245,6 +334,77 @@ export class PushNotificationsService {
         conversationId: payloadObject.conversationId,
         senderProfileId: payloadObject.senderProfileId,
       });
+    }
+  }
+
+  private async deliverWebPush(
+    subscription: {
+      endpoint: string;
+      p256dh: string;
+      auth: string;
+    },
+    payload: string,
+  ) {
+    const pushSubscription = {
+      endpoint: subscription.endpoint,
+      keys: {
+        p256dh: subscription.p256dh,
+        auth: subscription.auth,
+      },
+    };
+
+    try {
+      await webpush.sendNotification(pushSubscription, payload);
+      return;
+    } catch (error: unknown) {
+      const statusCode = Number((error as { statusCode?: number })?.statusCode || 0);
+      if (statusCode === 404 || statusCode === 410) {
+        await this.prisma.pushSubscription.deleteMany({
+          where: { endpoint: subscription.endpoint },
+        });
+        return;
+      }
+
+      const shouldRetry = statusCode === 413 || !statusCode || statusCode >= 500;
+      if (!shouldRetry) {
+        this.logger.warn(
+          `Failed to send push notification to ${subscription.endpoint}: ${formatPushError(error)}`,
+        );
+        return;
+      }
+
+      if (statusCode === 413) {
+        try {
+          const parsed = JSON.parse(payload) as PushPayloadObject;
+          const compact = JSON.stringify(compactPushPayloadObject({
+            ...parsed,
+            messages: null,
+            body: truncateText(parsed.body, 240),
+          }));
+          await webpush.sendNotification(pushSubscription, compact);
+          this.logger.warn(
+            `Push payload trimmed for ${subscription.endpoint} after HTTP 413.`,
+          );
+          return;
+        } catch (retryError: unknown) {
+          this.logger.warn(
+            `Failed to send trimmed push notification to ${subscription.endpoint}: ${formatPushError(retryError)}`,
+          );
+          return;
+        }
+      }
+
+      await sleep(WEB_PUSH_RETRY_DELAY_MS);
+      try {
+        await webpush.sendNotification(pushSubscription, payload);
+        this.logger.warn(
+          `Push delivery recovered for ${subscription.endpoint} after retry.`,
+        );
+      } catch (retryError: unknown) {
+        this.logger.warn(
+          `Failed to send push notification to ${subscription.endpoint}: ${formatPushError(retryError)}`,
+        );
+      }
     }
   }
 }

@@ -5,6 +5,8 @@ import android.webkit.CookieManager;
 
 import androidx.annotation.Nullable;
 
+import org.json.JSONObject;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -16,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * Minimal authenticated API client for FCM token registration.
  * Uses WebView cookies (wani_at + wani_csrf) — same session as the loaded site.
+ * Prefer {@link WebViewMainActivity#registerFcmTokenViaJs} so axios handles CSRF.
  */
 final class WaniPushApiClient {
 
@@ -34,8 +37,12 @@ final class WaniPushApiClient {
     @Nullable
     static String readCookieHeader() {
         try {
-            CookieManager.getInstance().flush();
-            String cookies = CookieManager.getInstance().getCookie(SITE_ORIGIN);
+            CookieManager cookieManager = CookieManager.getInstance();
+            cookieManager.flush();
+            String cookies = cookieManager.getCookie(SITE_ORIGIN);
+            if (cookies == null || cookies.isEmpty()) {
+                cookies = cookieManager.getCookie(SITE_ORIGIN + "/");
+            }
             return cookies != null ? cookies : "";
         } catch (Exception ex) {
             Log.w(TAG, "Failed to read WebView cookies", ex);
@@ -53,6 +60,50 @@ final class WaniPushApiClient {
             String trimmed = part.trim();
             if (trimmed.startsWith("wani_csrf=")) {
                 return trimmed.substring("wani_csrf=".length());
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static String ensureCsrfToken() {
+        String csrf = readCsrfToken();
+        if (csrf != null && !csrf.isEmpty()) {
+            return csrf;
+        }
+        return fetchCsrfFromApi();
+    }
+
+    @Nullable
+    private static String fetchCsrfFromApi() {
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL(API_BASE + "/auth/csrf");
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
+            connection.setRequestMethod("GET");
+            connection.setDoInput(true);
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Cookie", readCookieHeader());
+
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) {
+                Log.w(TAG, "GET /auth/csrf failed with HTTP " + code);
+                return null;
+            }
+
+            String body = readStream(connection.getInputStream());
+            JSONObject json = new JSONObject(body);
+            String token = json.optString("csrf", null);
+            if (token != null && !token.isEmpty()) {
+                return token;
+            }
+        } catch (Exception ex) {
+            Log.w(TAG, "GET /auth/csrf failed", ex);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
             }
         }
         return null;
@@ -88,9 +139,11 @@ final class WaniPushApiClient {
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Cookie", readCookieHeader());
 
-            String csrf = readCsrfToken();
+            String csrf = ensureCsrfToken();
             if (csrf != null && !csrf.isEmpty()) {
                 connection.setRequestProperty("X-CSRF-Token", csrf);
+            } else {
+                Log.w(TAG, method + " " + path + " — missing CSRF token");
             }
 
             if (jsonBody != null) {

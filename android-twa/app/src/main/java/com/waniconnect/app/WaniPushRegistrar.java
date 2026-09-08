@@ -37,10 +37,6 @@ public final class WaniPushRegistrar {
             Log.d(TAG, "Notifications not allowed — skip FCM registration");
             return;
         }
-        if (!WaniPushApiClient.hasAuthSession()) {
-            Log.d(TAG, "No auth session — skip FCM registration");
-            return;
-        }
 
         new Thread(() -> {
             try {
@@ -88,18 +84,50 @@ public final class WaniPushRegistrar {
     }
 
     static void registerIfNeeded(Context context, String token) {
-        if (!notificationsAllowed(context) || !WaniPushApiClient.hasAuthSession()) {
+        if (!notificationsAllowed(context)) {
             return;
         }
         String lastRegistered = getRegisteredToken(context);
         if (token.equals(lastRegistered)) {
             return;
         }
+
+        // Prefer WebView JS (axios + cookies + CSRF) over native HttpURLConnection.
+        if (relayTokenToWebView(context, token)) {
+            Log.d(TAG, "FCM token relayed to WebView for backend registration");
+            return;
+        }
+
+        if (!WaniPushApiClient.hasAuthSession()) {
+            Log.d(TAG, "No auth session — skip FCM registration");
+            return;
+        }
+
         String userAgent = "WaniConnect-Android/" + Build.VERSION.RELEASE;
         if (WaniPushApiClient.registerFcmToken(token, userAgent)) {
             setRegisteredToken(context, token);
-            Log.i(TAG, "FCM token registered with backend");
+            Log.i(TAG, "FCM token registered with backend (native fallback)");
+        } else {
+            Log.w(TAG, "FCM token native fallback registration failed");
         }
+    }
+
+    /** JS confirms api.post(/push/fcm/register) succeeded. */
+    static void markRegisteredFromJs(Context context) {
+        String token = getCachedToken(context);
+        if (token != null && !token.isEmpty()) {
+            setRegisteredToken(context, token);
+            Log.i(TAG, "FCM token registered with backend (WebView JS)");
+        }
+    }
+
+    private static boolean relayTokenToWebView(Context context, String token) {
+        WebViewMainActivity activity = WebViewMainActivity.currentActivity();
+        if (activity == null) {
+            return false;
+        }
+        activity.registerFcmTokenViaJs(token);
+        return true;
     }
 
     @Nullable

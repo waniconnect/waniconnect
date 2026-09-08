@@ -1,6 +1,8 @@
 import { NotificationType } from '../src/prisma/client';
-import { PushNotificationsService } from '../src/notifications/push-notifications.service';
-
+import {
+  PushNotificationsService,
+  compactPushPayloadObject,
+} from '../src/notifications/push-notifications.service';
 jest.mock('web-push', () => ({
 	setVapidDetails: jest.fn(),
 	sendNotification: jest.fn().mockResolvedValue(undefined),
@@ -147,5 +149,52 @@ describe('PushNotificationsService', () => {
 		});
 
 		expect(webpush.sendNotification).not.toHaveBeenCalled();
+	});
+});
+
+describe('compactPushPayloadObject', () => {
+	it('keeps small chat payloads unchanged', () => {
+		const input = {
+			title: 'Priya',
+			body: 'Hello',
+			type: NotificationType.CHAT_MESSAGE,
+			url: '/chat/abc',
+			icon: 'https://waniconnect.com/app_logo.png',
+			brandIcon: 'https://waniconnect.com/app_logo.png',
+			badge: 'https://waniconnect.com/icons/notification-badge-96.png',
+			playSound: true,
+			timestamp: Date.now(),
+			conversationId: 'abc',
+			senderProfileId: 'p1',
+			messages: [{ text: 'Hello', timestamp: Date.now() }],
+		};
+
+		const compact = compactPushPayloadObject(input);
+		expect(compact.body).toBe('Hello');
+		expect(compact.messages).toHaveLength(1);
+	});
+
+	it('drops stacked messages when payload exceeds provider limits', () => {
+		const input = {
+			title: 'Priya',
+			body: Array.from({ length: 5 }, (_, i) => `Line ${i + 1}: ${'x'.repeat(400)}`).join('\n'),
+			type: NotificationType.CHAT_MESSAGE,
+			url: '/chat/abc',
+			icon: 'https://waniconnect.com/app_logo.png',
+			brandIcon: 'https://waniconnect.com/app_logo.png',
+			badge: 'https://waniconnect.com/icons/notification-badge-96.png',
+			playSound: true,
+			timestamp: Date.now(),
+			conversationId: 'abc',
+			senderProfileId: 'p1',
+			messages: Array.from({ length: 5 }, (_, i) => ({
+				text: `Line ${i + 1}: ${'x'.repeat(400)}`,
+				timestamp: Date.now() - i,
+			})),
+		};
+
+		const compact = compactPushPayloadObject(input);
+		expect(Buffer.byteLength(JSON.stringify(compact), 'utf8')).toBeLessThanOrEqual(3800);
+		expect(compact.messages?.length || 0).toBeLessThanOrEqual(3);
 	});
 });

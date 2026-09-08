@@ -65,6 +65,17 @@ export async function getPushConfig() {
   return res.data;
 }
 
+async function waitForNativePushRegistration(maxAttempts = 8, delayMs = 750) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const serverStatus = await getServerPushStatus();
+    if (Number(serverStatus?.nativeTokenCount || 0) > 0) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  return false;
+}
+
 async function getServerPushStatus() {
   try {
     const res = await api.get('/notifications/push/status');
@@ -78,6 +89,49 @@ async function getServerPushStatus() {
     };
   } catch {
     return null;
+  }
+}
+
+/** Register Play Store / WebView FCM token using the WebView cookie session + CSRF. */
+export async function registerNativeFcmToken(token) {
+  const trimmed = String(token || '').trim();
+  if (!trimmed) {
+    return { ok: false };
+  }
+
+  await api.post('/notifications/push/fcm/register', {
+    token: trimmed,
+    platform: 'android',
+    userAgent: navigator.userAgent,
+  });
+
+  const bridge = getNativeBridge();
+  if (bridge && typeof bridge.onNativePushRegistered === 'function') {
+    try {
+      bridge.onNativePushRegistered(true);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  return { ok: true };
+}
+
+/** Pull cached native token (if any) and register with the backend. */
+export async function syncNativeFcmTokenFromBridge() {
+  const bridge = getNativeBridge();
+  if (!bridge || typeof bridge.getCachedFcmToken !== 'function') {
+    return { ok: false, reason: 'no_bridge' };
+  }
+  try {
+    const token = bridge.getCachedFcmToken();
+    if (!token) {
+      return { ok: false, reason: 'no_token' };
+    }
+    await registerNativeFcmToken(token);
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: 'error' };
   }
 }
 
@@ -251,7 +305,17 @@ export async function subscribeToPush() {
       nativeBridge.requestNativePush();
     }
 
-    // Registration completes asynchronously on the native side.
+    await syncNativeFcmTokenFromBridge();
+
+    const registered = await waitForNativePushRegistration();
+    if (!registered) {
+      const error = new Error(
+        'Native push registration did not complete. Open Settings → Notifications and try again.',
+      );
+      error.code = 'PUSH_NATIVE_REGISTER_TIMEOUT';
+      throw error;
+    }
+
     return { subscribed: true, permission: getNativePushPermission() };
   }
 
@@ -331,6 +395,7 @@ export async function ensurePushSubscriptionIfGranted() {
       } else if (typeof nativeBridge.requestNativePush === 'function') {
         nativeBridge.requestNativePush();
       }
+      await syncNativeFcmTokenFromBridge();
       return { ok: true, reason: 'subscribed' };
     } catch {
       return { ok: false, reason: 'error' };
@@ -425,4 +490,16 @@ export function pushStatusLabel(status, t) {
     'settings.pushStatus.default': 'Not enabled yet — get alerts when the app is closed',
   };
   return fallback[key];
+}
+
+/** Android WebView shell: native code relays FCM tokens into axios-registered hooks. */
+if (typeof window !== 'undefined') {
+  window.__waniNativePush = {
+    registerToken(token) {
+      void registerNativeFcmToken(String(token || '')).catch(() => {});
+    },
+    syncFromNative() {
+      void syncNativeFcmTokenFromBridge();
+    },
+  };
 }
