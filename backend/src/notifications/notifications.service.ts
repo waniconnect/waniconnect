@@ -1259,7 +1259,18 @@ export class NotificationsService {
 				},
 			});
 			const phone = String(user?.phone || '').replace(/\D/g, '');
-			if (!user || !phone || !user.phoneVerified) return;
+			if (!user || !phone) {
+				this.logger.warn(
+					`WhatsApp interest received skipped user=${input.recipientUserId}: missing phone`,
+				);
+				return;
+			}
+			if (!user.phoneVerified) {
+				this.logger.warn(
+					`WhatsApp interest received skipped user=${input.recipientUserId}: phone not verified`,
+				);
+				return;
+			}
 
 			const toE164 = this.whatsAppService.buildE164(
 				user.phoneCountryCode || '91',
@@ -1295,7 +1306,18 @@ export class NotificationsService {
 				},
 			});
 			const phone = String(user?.phone || '').replace(/\D/g, '');
-			if (!user || !phone || !user.phoneVerified) return;
+			if (!user || !phone) {
+				this.logger.warn(
+					`WhatsApp mutual match skipped user=${input.recipientUserId}: missing phone`,
+				);
+				return;
+			}
+			if (!user.phoneVerified) {
+				this.logger.warn(
+					`WhatsApp mutual match skipped user=${input.recipientUserId}: phone not verified`,
+				);
+				return;
+			}
 
 			const toE164 = this.whatsAppService.buildE164(
 				user.phoneCountryCode || '91',

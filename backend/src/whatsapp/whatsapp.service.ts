@@ -216,7 +216,7 @@ export class WhatsAppService {
 				|| 'en'
 			).trim(),
 			headerImageUrl: process.env.WHATSAPP_INVITE_HEADER_IMAGE_URL?.trim(),
-			invitePath,
+			urlButtonSuffix: invitePath,
 			bodyParameters: [
 				{ parameter_name: 'candidate_name', text: candidateName },
 				{ parameter_name: 'creator_name', text: creatorName },
@@ -266,7 +266,7 @@ export class WhatsAppService {
 				process.env.WHATSAPP_CREATOR_INVITE_HEADER_IMAGE_URL
 				|| process.env.WHATSAPP_INVITE_HEADER_IMAGE_URL
 			)?.trim(),
-			invitePath,
+			urlButtonSuffix: invitePath,
 			bodyParameters: [
 				{ parameter_name: 'candidate_name', text: candidateName },
 				{ parameter_name: 'relation', text: relation },
@@ -278,7 +278,7 @@ export class WhatsAppService {
 	/**
 	 * Post-join welcome for candidates — Utility template
 	 * `WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME`
-	 * (named body var: first_name + URL button; IMAGE header).
+	 * (named body var: first_name; IMAGE header; static URL button — no button params).
 	 */
 	async sendCandidateWelcome(
 		options: SendCandidateWelcomeOptions,
@@ -317,7 +317,7 @@ export class WhatsAppService {
 				|| 'en'
 			).trim(),
 			headerImageUrl,
-			invitePath: appPath,
+			// Meta template uses a static URL button (#132018 if params are sent).
 			bodyParameters: [
 				{ parameter_name: 'first_name', text: firstName },
 			],
@@ -328,7 +328,7 @@ export class WhatsAppService {
 	/**
 	 * Post-join welcome for creators/parents — Utility template
 	 * `WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME`
-	 * (named body vars: first_name, candidate_name + URL button; IMAGE header).
+	 * (named body vars: first_name, candidate_name; IMAGE header; static URL button).
 	 */
 	async sendCreatorWelcome(
 		options: SendCreatorWelcomeOptions,
@@ -368,7 +368,7 @@ export class WhatsAppService {
 				|| 'en'
 			).trim(),
 			headerImageUrl,
-			invitePath: appPath,
+			// Meta template uses a static URL button (#132018 if params are sent).
 			bodyParameters: [
 				{ parameter_name: 'first_name', text: firstName },
 				{ parameter_name: 'candidate_name', text: candidateName },
@@ -379,7 +379,7 @@ export class WhatsAppService {
 
 	/**
 	 * Interest received — Utility template `WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME`
-	 * (named body vars: first_name, sender_name + URL button; IMAGE header).
+	 * (named body vars: first_name, sender_name; IMAGE header; static URL button).
 	 */
 	async sendInterestReceived(
 		options: SendInterestReceivedOptions,
@@ -419,7 +419,7 @@ export class WhatsAppService {
 				|| 'en'
 			).trim(),
 			headerImageUrl,
-			invitePath: appPath,
+			// Meta template uses a static URL button (#132018 if params are sent).
 			bodyParameters: [
 				{ parameter_name: 'first_name', text: firstName },
 				{ parameter_name: 'sender_name', text: senderName },
@@ -430,7 +430,7 @@ export class WhatsAppService {
 
 	/**
 	 * Mutual match — Utility template `WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME`
-	 * (named body vars: first_name, match_name, match_name_again + URL button; IMAGE header).
+	 * (named body vars: first_name, match_name, match_name_again; IMAGE header; static URL button).
 	 */
 	async sendMutualMatch(
 		options: SendMutualMatchOptions,
@@ -469,7 +469,7 @@ export class WhatsAppService {
 				|| 'en'
 			).trim(),
 			headerImageUrl,
-			invitePath: appPath,
+			// Meta template uses a static URL button (#132018 if params are sent).
 			bodyParameters: [
 				{ parameter_name: 'first_name', text: firstName },
 				{ parameter_name: 'match_name', text: matchName },
@@ -530,7 +530,12 @@ export class WhatsAppService {
 		templateName: string;
 		language: string;
 		headerImageUrl?: string;
-		invitePath: string;
+		/**
+		 * Dynamic URL button suffix (e.g. invite path or `home`).
+		 * Omit / leave empty when the Meta template uses a static URL button
+		 * (error #132018 if parameters are sent for a static button).
+		 */
+		urlButtonSuffix?: string | null;
 		bodyParameters: Array<{ parameter_name: string; text: string }>;
 		kindLabel: string;
 	}): Promise<SendInviteResult> {
@@ -546,22 +551,24 @@ export class WhatsAppService {
 				],
 			});
 		}
-		components.push(
-			{
-				type: 'body',
-				parameters: args.bodyParameters.map((param) => ({
-					type: 'text',
-					parameter_name: param.parameter_name,
-					text: param.text,
-				})),
-			},
-			{
+		components.push({
+			type: 'body',
+			parameters: args.bodyParameters.map((param) => ({
+				type: 'text',
+				parameter_name: param.parameter_name,
+				text: param.text,
+			})),
+		});
+
+		const urlSuffix = String(args.urlButtonSuffix || '').trim().replace(/^\//, '');
+		if (urlSuffix) {
+			components.push({
 				type: 'button',
 				sub_type: 'url',
 				index: '0',
-				parameters: [{ type: 'text', text: args.invitePath }],
-			},
-		);
+				parameters: [{ type: 'text', text: urlSuffix }],
+			});
+		}
 
 		await this.postMessage({
 			messaging_product: 'whatsapp',
@@ -575,7 +582,7 @@ export class WhatsAppService {
 		});
 
 		this.logger.log(
-			`WhatsApp ${args.kindLabel} invite sent to +${args.toE164} via template=${args.templateName}`,
+			`WhatsApp ${args.kindLabel} sent to +${args.toE164} via template=${args.templateName}`,
 		);
 		return { usedDevBypass: false };
 	}
@@ -655,6 +662,12 @@ export class WhatsAppService {
 			const details = String(parsed?.error?.error_data?.details || '');
 			const metaMessage = String(parsed?.error?.message || '');
 
+			if (code === 132018 || /does not require parameters/i.test(details + metaMessage)) {
+				return (
+					'WhatsApp template button mismatch: this template uses a static URL button. '
+					+ 'Do not send URL button parameters (or recreate the template with a dynamic URL ending in {{1}}).'
+				);
+			}
 			if (code === 132012 || /format mismatch|expected IMAGE/i.test(details + metaMessage)) {
 				return (
 					'WhatsApp template mismatch: Meta expects an IMAGE header. '

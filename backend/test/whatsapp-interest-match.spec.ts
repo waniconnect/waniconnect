@@ -27,7 +27,7 @@ describe('WhatsAppService interest + mutual match templates', () => {
 		global.fetch = originalFetch;
 	});
 
-	it('sends interest_received with IMAGE header and named body vars', async () => {
+	it('sends interest_received with IMAGE header and named body vars (no URL button params)', async () => {
 		const service = new WhatsAppService();
 		await service.sendInterestReceived({
 			toE164: '919999900001',
@@ -38,34 +38,27 @@ describe('WhatsAppService interest + mutual match templates', () => {
 		const [, init] = (global.fetch as jest.Mock).mock.calls[0];
 		const body = JSON.parse(init.body);
 		expect(body.template.name).toBe('interest_received');
-		expect(body.template.components).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					type: 'header',
-					parameters: [
-						{
-							type: 'image',
-							image: { link: 'https://waniconnect.com/interest_received.png' },
-						},
-					],
-				}),
-				expect.objectContaining({
-					type: 'body',
-					parameters: [
-						{ type: 'text', parameter_name: 'first_name', text: 'Priya' },
-						{ type: 'text', parameter_name: 'sender_name', text: 'Rohan' },
-					],
-				}),
-				expect.objectContaining({
-					type: 'button',
-					sub_type: 'url',
-					parameters: [{ type: 'text', text: 'notifications' }],
-				}),
-			]),
-		);
+		expect(body.template.components).toEqual([
+			{
+				type: 'header',
+				parameters: [
+					{
+						type: 'image',
+						image: { link: 'https://waniconnect.com/interest_received.png' },
+					},
+				],
+			},
+			{
+				type: 'body',
+				parameters: [
+					{ type: 'text', parameter_name: 'first_name', text: 'Priya' },
+					{ type: 'text', parameter_name: 'sender_name', text: 'Rohan' },
+				],
+			},
+		]);
 	});
 
-	it('sends mutual_match with match_name and match_name_again', async () => {
+	it('sends mutual_match with match_name vars and no URL button params', async () => {
 		const service = new WhatsAppService();
 		await service.sendMutualMatch({
 			toE164: '919999900002',
@@ -87,6 +80,6 @@ describe('WhatsAppService interest + mutual match templates', () => {
 		const button = body.template.components.find(
 			(c: { type: string }) => c.type === 'button',
 		);
-		expect(button.parameters[0].text).toBe('matches');
+		expect(button).toBeUndefined();
 	});
 });
