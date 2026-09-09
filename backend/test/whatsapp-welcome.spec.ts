@@ -33,7 +33,7 @@ describe('WhatsAppService welcome templates', () => {
 		);
 	});
 
-	it('sends candidate welcome with IMAGE header and first_name (no URL button params)', async () => {
+	it('sends candidate welcome with IMAGE header, first_name, and home button', async () => {
 		const service = new WhatsAppService();
 		await service.sendCandidateWelcome({
 			toE164: '919999900001',
@@ -64,10 +64,16 @@ describe('WhatsAppService welcome templates', () => {
 					},
 				],
 			},
+			{
+				type: 'button',
+				sub_type: 'url',
+				index: '0',
+				parameters: [{ type: 'text', text: 'home' }],
+			},
 		]);
 	});
 
-	it('sends creator welcome with first_name and candidate_name', async () => {
+	it('sends creator welcome with first_name, candidate_name, and home button', async () => {
 		const service = new WhatsAppService();
 		await service.sendCreatorWelcome({
 			toE164: '919999900002',
@@ -78,10 +84,29 @@ describe('WhatsAppService welcome templates', () => {
 		const [, init] = (global.fetch as jest.Mock).mock.calls[0];
 		const body = JSON.parse(init.body);
 		expect(body.template.name).toBe('welcome_creator');
-		const bodyComponent = body.template.components.find((c: { type: string }) => c.type === 'body');
-		expect(bodyComponent.parameters).toEqual([
-			{ type: 'text', parameter_name: 'first_name', text: 'Suresh' },
-			{ type: 'text', parameter_name: 'candidate_name', text: 'Priya' },
+		expect(body.template.components).toEqual([
+			{
+				type: 'header',
+				parameters: [
+					{
+						type: 'image',
+						image: { link: 'https://waniconnect.com/welcome_image.png' },
+					},
+				],
+			},
+			{
+				type: 'body',
+				parameters: [
+					{ type: 'text', parameter_name: 'first_name', text: 'Suresh' },
+					{ type: 'text', parameter_name: 'candidate_name', text: 'Priya' },
+				],
+			},
+			{
+				type: 'button',
+				sub_type: 'url',
+				index: '0',
+				parameters: [{ type: 'text', text: 'home' }],
+			},
 		]);
 	});
 

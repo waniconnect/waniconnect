@@ -27,7 +27,7 @@ describe('WhatsAppService interest + mutual match templates', () => {
 		global.fetch = originalFetch;
 	});
 
-	it('sends interest_received with IMAGE header and named body vars (no URL button params)', async () => {
+	it('sends interest_received with IMAGE header, body vars, and notifications button', async () => {
 		const service = new WhatsAppService();
 		await service.sendInterestReceived({
 			toE164: '919999900001',
@@ -55,10 +55,16 @@ describe('WhatsAppService interest + mutual match templates', () => {
 					{ type: 'text', parameter_name: 'sender_name', text: 'Rohan' },
 				],
 			},
+			{
+				type: 'button',
+				sub_type: 'url',
+				index: '0',
+				parameters: [{ type: 'text', text: 'notifications' }],
+			},
 		]);
 	});
 
-	it('sends mutual_match with match_name vars and no URL button params', async () => {
+	it('sends mutual_match with match_name vars and matches button', async () => {
 		const service = new WhatsAppService();
 		await service.sendMutualMatch({
 			toE164: '919999900002',
@@ -69,17 +75,30 @@ describe('WhatsAppService interest + mutual match templates', () => {
 		const [, init] = (global.fetch as jest.Mock).mock.calls[0];
 		const body = JSON.parse(init.body);
 		expect(body.template.name).toBe('mutual_match');
-		const bodyComponent = body.template.components.find(
-			(c: { type: string }) => c.type === 'body',
-		);
-		expect(bodyComponent.parameters).toEqual([
-			{ type: 'text', parameter_name: 'first_name', text: 'Priya' },
-			{ type: 'text', parameter_name: 'match_name', text: 'Rohan' },
-			{ type: 'text', parameter_name: 'match_name_again', text: 'Rohan' },
+		expect(body.template.components).toEqual([
+			{
+				type: 'header',
+				parameters: [
+					{
+						type: 'image',
+						image: { link: 'https://waniconnect.com/mutual_match.png' },
+					},
+				],
+			},
+			{
+				type: 'body',
+				parameters: [
+					{ type: 'text', parameter_name: 'first_name', text: 'Priya' },
+					{ type: 'text', parameter_name: 'match_name', text: 'Rohan' },
+					{ type: 'text', parameter_name: 'match_name_again', text: 'Rohan' },
+				],
+			},
+			{
+				type: 'button',
+				sub_type: 'url',
+				index: '0',
+				parameters: [{ type: 'text', text: 'matches' }],
+			},
 		]);
-		const button = body.template.components.find(
-			(c: { type: string }) => c.type === 'button',
-		);
-		expect(button).toBeUndefined();
 	});
 });

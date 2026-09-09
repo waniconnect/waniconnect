@@ -76,7 +76,12 @@ async function main() {
 				{ type: 'text', parameter_name: 'sender_name', text: 'Rohan' },
 			],
 		},
-		// No URL button params — Meta templates use a static URL button (#132018 if sent).
+		{
+			type: 'button',
+			sub_type: 'url',
+			index: '0',
+			parameters: [{ type: 'text', text: 'notifications' }],
+		},
 	]);
 
 	const matchOk = await sendTemplate(matchName, matchLang, [
@@ -91,6 +96,12 @@ async function main() {
 				{ type: 'text', parameter_name: 'match_name', text: 'Rohan' },
 				{ type: 'text', parameter_name: 'match_name_again', text: 'Rohan' },
 			],
+		},
+		{
+			type: 'button',
+			sub_type: 'url',
+			index: '0',
+			parameters: [{ type: 'text', text: 'matches' }],
 		},
 	]);
 
