@@ -65,6 +65,42 @@ ensure_selfie_verification_env() {
 ensure_selfie_verification_env infra/.env.staging
 ensure_selfie_verification_env infra/.env.prod
 
+# WhatsApp utility templates (welcome / interest / match) — required in production
+# validation; additive only, never overwrite existing values.
+ensure_whatsapp_utility_templates() {
+  local envf="$1"
+  local site_base="$2"
+  local changed=0
+  ensure_kv() {
+    local key="$1"
+    local val="$2"
+    if grep -qE "^[[:space:]]*${key}=" "$envf" 2>/dev/null; then
+      return 0
+    fi
+    printf '%s=%s\n' "$key" "$val" >> "$envf"
+    changed=1
+  }
+  if ! grep -qE '^[[:space:]]*WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME=' "$envf" 2>/dev/null; then
+    printf '\n# Added by safe-deploy — WhatsApp utility templates (welcome / interest / match)\n' >> "$envf"
+  fi
+  ensure_kv WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME welcome_candidate
+  ensure_kv WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_LANGUAGE en
+  ensure_kv WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME welcome_creator
+  ensure_kv WHATSAPP_WELCOME_CREATOR_TEMPLATE_LANGUAGE en
+  ensure_kv WHATSAPP_WELCOME_HEADER_IMAGE_URL "${site_base}/welcome_image.png"
+  ensure_kv WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME interest_received
+  ensure_kv WHATSAPP_INTEREST_RECEIVED_TEMPLATE_LANGUAGE en
+  ensure_kv WHATSAPP_INTEREST_RECEIVED_HEADER_IMAGE_URL "${site_base}/interest_received.png"
+  ensure_kv WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME mutual_match
+  ensure_kv WHATSAPP_MUTUAL_MATCH_TEMPLATE_LANGUAGE en
+  ensure_kv WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL "${site_base}/mutual_match.png"
+  if [ "$changed" -eq 1 ]; then
+    echo "Ensured WhatsApp utility template env keys on $envf (base=$site_base)"
+  fi
+}
+ensure_whatsapp_utility_templates infra/.env.staging 'https://staging.waniconnect.com'
+ensure_whatsapp_utility_templates infra/.env.prod 'https://waniconnect.com'
+
 # Use repo edge nginx (HSTS/CSP). Cert paths on this host are stable.
 sed -i 's/\r$//' infra/_ensure-locations.sh infra/edge/nginx.conf 2>/dev/null || true
 

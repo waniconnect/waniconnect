@@ -165,11 +165,15 @@ export function validateEnv(): void {
 			'WHATSAPP_OTP_TEMPLATE_NAME',
 			'WHATSAPP_INVITE_TEMPLATE_NAME',
 			'WHATSAPP_CREATOR_INVITE_TEMPLATE_NAME',
+			'WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME',
+			'WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME',
+			'WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME',
+			'WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME',
 		];
 		const missingWa = whatsappRequired.filter((key) => !process.env[key]?.trim());
 		if (missingWa.length > 0) {
 			process.stderr.write(
-				'\nSTARTUP FAILED: WhatsApp OTP, candidate invite, and family-manager invite templates are required in production.\n' +
+				'\nSTARTUP FAILED: WhatsApp OTP, invite, welcome, interest, and match templates are required in production.\n' +
 				`Missing: ${missingWa.join(', ')}\n\n`,
 			);
 			process.exit(1);

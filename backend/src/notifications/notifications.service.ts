@@ -11,6 +11,7 @@ import { UnregisterNativePushDto } from './dto/unregister-native-push.dto';
 import { NotificationsGateway } from './notifications.gateway';
 import { PushNotificationsService } from './push-notifications.service';
 import { FcmPushService } from './fcm-push.service';
+import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import {
 	interestSenderKindFromRole,
 	type InterestSenderKind,
@@ -57,6 +58,7 @@ export class NotificationsService {
 		private readonly fcmPushService: FcmPushService,
 		private readonly notificationsGateway: NotificationsGateway,
 		private readonly chatCryptoService: ChatCryptoService,
+		private readonly whatsAppService: WhatsAppService,
 	) {}
 
 	/**
@@ -306,6 +308,13 @@ export class NotificationsService {
 			iconProfileId: actorProfile.id,
 		});
 
+		if (notificationType === NotificationType.INTEREST_RECEIVED) {
+			await this.sendInterestReceivedWhatsAppSafe({
+				recipientUserId: input.recipientUserId,
+				senderName: actorName,
+			});
+		}
+
 		this.notificationsGateway.server
 			?.to(`user:${input.recipientUserId}`)
 			.emit('notification:new', { type: notificationType });
@@ -543,6 +552,11 @@ export class NotificationsService {
 				preferenceKey: 'notifMatches',
 				icon: this.actorPhotoUrl(delivery.counterpart),
 				iconProfileId: delivery.counterpart.id,
+			});
+
+			await this.sendMutualMatchWhatsAppSafe({
+				recipientUserId: delivery.recipientUserId,
+				matchName: actorName,
 			});
 
 			this.notificationsGateway.server
@@ -1222,5 +1236,81 @@ export class NotificationsService {
 				: null,
 			action,
 		};
+	}
+
+	private welcomeFirstName(fullName?: string | null): string {
+		return String(fullName || '').trim().split(/\s+/)[0] || 'there';
+	}
+
+	/** Fire-and-forget WhatsApp for interest received. Never block inbox/push. */
+	private async sendInterestReceivedWhatsAppSafe(input: {
+		recipientUserId: string;
+		senderName: string;
+	}) {
+		try {
+			const user = await this.prisma.user.findUnique({
+				where: { id: input.recipientUserId },
+				select: {
+					phone: true,
+					phoneCountryCode: true,
+					phoneVerified: true,
+					firstName: true,
+					fullName: true,
+				},
+			});
+			const phone = String(user?.phone || '').replace(/\D/g, '');
+			if (!user || !phone || !user.phoneVerified) return;
+
+			const toE164 = this.whatsAppService.buildE164(
+				user.phoneCountryCode || '91',
+				phone,
+			);
+			await this.whatsAppService.sendInterestReceived({
+				toE164,
+				firstName: this.welcomeFirstName(user.firstName || user.fullName),
+				senderName: this.welcomeFirstName(input.senderName),
+				appPath: 'notifications',
+			});
+		} catch (err) {
+			this.logger.warn(
+				`WhatsApp interest received failed for user=${input.recipientUserId}: ${(err as Error)?.message || err}`,
+			);
+		}
+	}
+
+	/** Fire-and-forget WhatsApp for mutual match. Never block inbox/push. */
+	private async sendMutualMatchWhatsAppSafe(input: {
+		recipientUserId: string;
+		matchName: string;
+	}) {
+		try {
+			const user = await this.prisma.user.findUnique({
+				where: { id: input.recipientUserId },
+				select: {
+					phone: true,
+					phoneCountryCode: true,
+					phoneVerified: true,
+					firstName: true,
+					fullName: true,
+				},
+			});
+			const phone = String(user?.phone || '').replace(/\D/g, '');
+			if (!user || !phone || !user.phoneVerified) return;
+
+			const toE164 = this.whatsAppService.buildE164(
+				user.phoneCountryCode || '91',
+				phone,
+			);
+			await this.whatsAppService.sendMutualMatch({
+				toE164,
+				firstName: this.welcomeFirstName(user.firstName || user.fullName),
+				matchName: this.welcomeFirstName(input.matchName),
+				appPath: 'matches',
+			});
+		} catch (err) {
+			this.logger.warn(
+				`WhatsApp mutual match failed for user=${input.recipientUserId}: ${(err as Error)?.message || err}`,
+			);
+		}
 	}
 }

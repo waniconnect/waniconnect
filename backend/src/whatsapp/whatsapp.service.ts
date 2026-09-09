@@ -38,6 +38,37 @@ type SendCreatorFamilyInviteOptions = {
 	invitePath: string;
 };
 
+type SendCandidateWelcomeOptions = {
+	toE164: string;
+	firstName: string;
+	/** Dynamic URL suffix after site origin — e.g. `home`. */
+	appPath?: string;
+};
+
+type SendCreatorWelcomeOptions = {
+	toE164: string;
+	firstName: string;
+	candidateName: string;
+	/** Dynamic URL suffix after site origin — e.g. `home`. */
+	appPath?: string;
+};
+
+type SendInterestReceivedOptions = {
+	toE164: string;
+	firstName: string;
+	senderName: string;
+	/** Dynamic URL suffix — e.g. `notifications`. */
+	appPath?: string;
+};
+
+type SendMutualMatchOptions = {
+	toE164: string;
+	firstName: string;
+	matchName: string;
+	/** Dynamic URL suffix — e.g. `matches`. */
+	appPath?: string;
+};
+
 @Injectable()
 export class WhatsAppService {
 	private readonly logger = new Logger(WhatsAppService.name);
@@ -71,6 +102,38 @@ export class WhatsAppService {
 		return Boolean(
 			this.hasCredentials()
 				&& process.env.WHATSAPP_CREATOR_INVITE_TEMPLATE_NAME?.trim(),
+		);
+	}
+
+	/** Credentials + approved Utility candidate welcome template. */
+	isCandidateWelcomeConfigured(): boolean {
+		return Boolean(
+			this.hasCredentials()
+				&& process.env.WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME?.trim(),
+		);
+	}
+
+	/** Credentials + approved Utility creator/parent welcome template. */
+	isCreatorWelcomeConfigured(): boolean {
+		return Boolean(
+			this.hasCredentials()
+				&& process.env.WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME?.trim(),
+		);
+	}
+
+	/** Credentials + approved Utility interest-received template. */
+	isInterestReceivedConfigured(): boolean {
+		return Boolean(
+			this.hasCredentials()
+				&& process.env.WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME?.trim(),
+		);
+	}
+
+	/** Credentials + approved Utility mutual-match template. */
+	isMutualMatchConfigured(): boolean {
+		return Boolean(
+			this.hasCredentials()
+				&& process.env.WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME?.trim(),
 		);
 	}
 
@@ -212,6 +275,256 @@ export class WhatsAppService {
 		});
 	}
 
+	/**
+	 * Post-join welcome for candidates — Utility template
+	 * `WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME`
+	 * (named body var: first_name + URL button; IMAGE header).
+	 */
+	async sendCandidateWelcome(
+		options: SendCandidateWelcomeOptions,
+	): Promise<SendInviteResult> {
+		const firstName = this.sanitizeTemplateText(options.firstName, 'there');
+		const appPath = String(options.appPath || 'home').trim().replace(/^\//, '') || 'home';
+
+		if (!this.isCandidateWelcomeConfigured()) {
+			if (this.isProduction()) {
+				throw new InternalServerErrorException(
+					'WhatsApp candidate welcome is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME.',
+				);
+			}
+
+			this.logger.warn(
+				`[DEV] WhatsApp candidate welcome unavailable — to=+${options.toE164} path=${appPath} firstName=${firstName}`,
+			);
+			return { usedDevBypass: true };
+		}
+
+		const headerImageUrl = this.resolveWelcomeHeaderImageUrl();
+		if (!headerImageUrl) {
+			throw new InternalServerErrorException(
+				'WhatsApp welcome IMAGE header URL is missing. Set WHATSAPP_WELCOME_HEADER_IMAGE_URL '
+				+ 'or FRONTEND_BASE_URL (serves /welcome_image.png).',
+			);
+		}
+
+		return this.sendNamedInviteTemplate({
+			toE164: options.toE164,
+			templateName: process.env.WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME!.trim(),
+			language: (
+				process.env.WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_WELCOME_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+				|| 'en'
+			).trim(),
+			headerImageUrl,
+			invitePath: appPath,
+			bodyParameters: [
+				{ parameter_name: 'first_name', text: firstName },
+			],
+			kindLabel: 'candidate welcome',
+		});
+	}
+
+	/**
+	 * Post-join welcome for creators/parents — Utility template
+	 * `WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME`
+	 * (named body vars: first_name, candidate_name + URL button; IMAGE header).
+	 */
+	async sendCreatorWelcome(
+		options: SendCreatorWelcomeOptions,
+	): Promise<SendInviteResult> {
+		const firstName = this.sanitizeTemplateText(options.firstName, 'there');
+		const candidateName = this.sanitizeTemplateText(options.candidateName, 'your family');
+		const appPath = String(options.appPath || 'home').trim().replace(/^\//, '') || 'home';
+
+		if (!this.isCreatorWelcomeConfigured()) {
+			if (this.isProduction()) {
+				throw new InternalServerErrorException(
+					'WhatsApp creator welcome is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME.',
+				);
+			}
+
+			this.logger.warn(
+				`[DEV] WhatsApp creator welcome unavailable — to=+${options.toE164} path=${appPath} firstName=${firstName} candidate=${candidateName}`,
+			);
+			return { usedDevBypass: true };
+		}
+
+		const headerImageUrl = this.resolveWelcomeHeaderImageUrl();
+		if (!headerImageUrl) {
+			throw new InternalServerErrorException(
+				'WhatsApp welcome IMAGE header URL is missing. Set WHATSAPP_WELCOME_HEADER_IMAGE_URL '
+				+ 'or FRONTEND_BASE_URL (serves /welcome_image.png).',
+			);
+		}
+
+		return this.sendNamedInviteTemplate({
+			toE164: options.toE164,
+			templateName: process.env.WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME!.trim(),
+			language: (
+				process.env.WHATSAPP_WELCOME_CREATOR_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_WELCOME_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+				|| 'en'
+			).trim(),
+			headerImageUrl,
+			invitePath: appPath,
+			bodyParameters: [
+				{ parameter_name: 'first_name', text: firstName },
+				{ parameter_name: 'candidate_name', text: candidateName },
+			],
+			kindLabel: 'creator welcome',
+		});
+	}
+
+	/**
+	 * Interest received — Utility template `WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME`
+	 * (named body vars: first_name, sender_name + URL button; IMAGE header).
+	 */
+	async sendInterestReceived(
+		options: SendInterestReceivedOptions,
+	): Promise<SendInviteResult> {
+		const firstName = this.sanitizeTemplateText(options.firstName, 'there');
+		const senderName = this.sanitizeTemplateText(options.senderName, 'Someone');
+		const appPath = String(options.appPath || 'notifications').trim().replace(/^\//, '')
+			|| 'notifications';
+
+		if (!this.isInterestReceivedConfigured()) {
+			if (this.isProduction()) {
+				throw new InternalServerErrorException(
+					'WhatsApp interest received is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME.',
+				);
+			}
+
+			this.logger.warn(
+				`[DEV] WhatsApp interest received unavailable — to=+${options.toE164} path=${appPath} firstName=${firstName} sender=${senderName}`,
+			);
+			return { usedDevBypass: true };
+		}
+
+		const headerImageUrl = this.resolveInterestReceivedHeaderImageUrl();
+		if (!headerImageUrl) {
+			throw new InternalServerErrorException(
+				'WhatsApp interest-received IMAGE header URL is missing. Set WHATSAPP_INTEREST_RECEIVED_HEADER_IMAGE_URL '
+				+ 'or FRONTEND_BASE_URL (serves /interest_received.png).',
+			);
+		}
+
+		return this.sendNamedInviteTemplate({
+			toE164: options.toE164,
+			templateName: process.env.WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME!.trim(),
+			language: (
+				process.env.WHATSAPP_INTEREST_RECEIVED_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+				|| 'en'
+			).trim(),
+			headerImageUrl,
+			invitePath: appPath,
+			bodyParameters: [
+				{ parameter_name: 'first_name', text: firstName },
+				{ parameter_name: 'sender_name', text: senderName },
+			],
+			kindLabel: 'interest received',
+		});
+	}
+
+	/**
+	 * Mutual match — Utility template `WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME`
+	 * (named body vars: first_name, match_name, match_name_again + URL button; IMAGE header).
+	 */
+	async sendMutualMatch(
+		options: SendMutualMatchOptions,
+	): Promise<SendInviteResult> {
+		const firstName = this.sanitizeTemplateText(options.firstName, 'there');
+		const matchName = this.sanitizeTemplateText(options.matchName, 'Someone');
+		const appPath = String(options.appPath || 'matches').trim().replace(/^\//, '') || 'matches';
+
+		if (!this.isMutualMatchConfigured()) {
+			if (this.isProduction()) {
+				throw new InternalServerErrorException(
+					'WhatsApp mutual match is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME.',
+				);
+			}
+
+			this.logger.warn(
+				`[DEV] WhatsApp mutual match unavailable — to=+${options.toE164} path=${appPath} firstName=${firstName} match=${matchName}`,
+			);
+			return { usedDevBypass: true };
+		}
+
+		const headerImageUrl = this.resolveMutualMatchHeaderImageUrl();
+		if (!headerImageUrl) {
+			throw new InternalServerErrorException(
+				'WhatsApp mutual-match IMAGE header URL is missing. Set WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL '
+				+ 'or FRONTEND_BASE_URL (serves /mutual_match.png).',
+			);
+		}
+
+		return this.sendNamedInviteTemplate({
+			toE164: options.toE164,
+			templateName: process.env.WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME!.trim(),
+			language: (
+				process.env.WHATSAPP_MUTUAL_MATCH_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+				|| 'en'
+			).trim(),
+			headerImageUrl,
+			invitePath: appPath,
+			bodyParameters: [
+				{ parameter_name: 'first_name', text: firstName },
+				{ parameter_name: 'match_name', text: matchName },
+				{ parameter_name: 'match_name_again', text: matchName },
+			],
+			kindLabel: 'mutual match',
+		});
+	}
+
+	/**
+	 * Public HTTPS image for welcome IMAGE headers (`public/welcome_image.png`).
+	 * Prefer WHATSAPP_WELCOME_HEADER_IMAGE_URL; else FRONTEND_BASE_URL/welcome_image.png.
+	 */
+	resolveWelcomeHeaderImageUrl(): string | undefined {
+		return this.resolvePublicAssetImageUrl(
+			'WHATSAPP_WELCOME_HEADER_IMAGE_URL',
+			'welcome_image.png',
+		);
+	}
+
+	/** `public/interest_received.png` */
+	resolveInterestReceivedHeaderImageUrl(): string | undefined {
+		return this.resolvePublicAssetImageUrl(
+			'WHATSAPP_INTEREST_RECEIVED_HEADER_IMAGE_URL',
+			'interest_received.png',
+		);
+	}
+
+	/** `public/mutual_match.png` */
+	resolveMutualMatchHeaderImageUrl(): string | undefined {
+		return this.resolvePublicAssetImageUrl(
+			'WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL',
+			'mutual_match.png',
+		);
+	}
+
+	private resolvePublicAssetImageUrl(
+		envKey: string,
+		fileName: string,
+	): string | undefined {
+		const explicit = process.env[envKey]?.trim();
+		if (explicit) return explicit;
+
+		const base = (
+			process.env.FRONTEND_BASE_URL
+			|| process.env.FRONTEND_URL
+			|| process.env.CLIENT_URL
+			|| ''
+		)
+			.trim()
+			.replace(/\/$/, '');
+		if (!base) return undefined;
+		return `${base}/${fileName}`;
+	}
+
 	private async sendNamedInviteTemplate(args: {
 		toE164: string;
 		templateName: string;
@@ -344,9 +657,11 @@ export class WhatsAppService {
 
 			if (code === 132012 || /format mismatch|expected IMAGE/i.test(details + metaMessage)) {
 				return (
-					'WhatsApp invite template mismatch: Meta expects an IMAGE header. '
-					+ 'Set WHATSAPP_INVITE_HEADER_IMAGE_URL or WHATSAPP_CREATOR_INVITE_HEADER_IMAGE_URL '
-					+ 'to a public HTTPS image, or recreate the template without a media header.'
+					'WhatsApp template mismatch: Meta expects an IMAGE header. '
+					+ 'Set WHATSAPP_INVITE_HEADER_IMAGE_URL, WHATSAPP_CREATOR_INVITE_HEADER_IMAGE_URL, '
+					+ 'WHATSAPP_WELCOME_HEADER_IMAGE_URL, WHATSAPP_INTEREST_RECEIVED_HEADER_IMAGE_URL, '
+					+ 'or WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL to a public HTTPS image, '
+					+ 'or recreate the template without a media header.'
 				);
 			}
 			if (code === 131026 || /not a valid whatsapp user|undeliverable/i.test(details + metaMessage)) {

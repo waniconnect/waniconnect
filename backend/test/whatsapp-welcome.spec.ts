@@ -1,0 +1,106 @@
+import { WhatsAppService } from '../src/whatsapp/whatsapp.service';
+
+describe('WhatsAppService welcome templates', () => {
+	const originalEnv = { ...process.env };
+	const originalFetch = global.fetch;
+
+	beforeEach(() => {
+		process.env = { ...originalEnv };
+		process.env.NODE_ENV = 'test';
+		process.env.WHATSAPP_ACCESS_TOKEN = 'token';
+		process.env.WHATSAPP_PHONE_NUMBER_ID = 'phone-id';
+		process.env.WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME = 'welcome_candidate';
+		process.env.WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME = 'welcome_creator';
+		process.env.WHATSAPP_WELCOME_HEADER_IMAGE_URL = 'https://waniconnect.com/welcome_image.png';
+		process.env.WHATSAPP_API_VERSION = 'v21.0';
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			text: async () => '',
+		}) as unknown as typeof fetch;
+	});
+
+	afterEach(() => {
+		process.env = { ...originalEnv };
+		global.fetch = originalFetch;
+	});
+
+	it('resolves welcome header image from FRONTEND_BASE_URL when env unset', () => {
+		delete process.env.WHATSAPP_WELCOME_HEADER_IMAGE_URL;
+		process.env.FRONTEND_BASE_URL = 'https://waniconnect.com';
+		const service = new WhatsAppService();
+		expect(service.resolveWelcomeHeaderImageUrl()).toBe(
+			'https://waniconnect.com/welcome_image.png',
+		);
+	});
+
+	it('sends candidate welcome with IMAGE header, first_name, and home button', async () => {
+		const service = new WhatsAppService();
+		await service.sendCandidateWelcome({
+			toE164: '919999900001',
+			firstName: 'Priya',
+		});
+
+		expect(global.fetch).toHaveBeenCalledTimes(1);
+		const [, init] = (global.fetch as jest.Mock).mock.calls[0];
+		const body = JSON.parse(init.body);
+		expect(body.template.name).toBe('welcome_candidate');
+		expect(body.template.components).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					type: 'header',
+					parameters: [
+						{
+							type: 'image',
+							image: { link: 'https://waniconnect.com/welcome_image.png' },
+						},
+					],
+				}),
+				expect.objectContaining({
+					type: 'body',
+					parameters: [
+						{
+							type: 'text',
+							parameter_name: 'first_name',
+							text: 'Priya',
+						},
+					],
+				}),
+				expect.objectContaining({
+					type: 'button',
+					sub_type: 'url',
+					index: '0',
+					parameters: [{ type: 'text', text: 'home' }],
+				}),
+			]),
+		);
+	});
+
+	it('sends creator welcome with first_name and candidate_name', async () => {
+		const service = new WhatsAppService();
+		await service.sendCreatorWelcome({
+			toE164: '919999900002',
+			firstName: 'Suresh',
+			candidateName: 'Priya',
+		});
+
+		const [, init] = (global.fetch as jest.Mock).mock.calls[0];
+		const body = JSON.parse(init.body);
+		expect(body.template.name).toBe('welcome_creator');
+		const bodyComponent = body.template.components.find((c: { type: string }) => c.type === 'body');
+		expect(bodyComponent.parameters).toEqual([
+			{ type: 'text', parameter_name: 'first_name', text: 'Suresh' },
+			{ type: 'text', parameter_name: 'candidate_name', text: 'Priya' },
+		]);
+	});
+
+	it('uses local bypass when welcome template is not configured outside production', async () => {
+		delete process.env.WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME;
+		const service = new WhatsAppService();
+		const result = await service.sendCandidateWelcome({
+			toE164: '919999900001',
+			firstName: 'Priya',
+		});
+		expect(result.usedDevBypass).toBe(true);
+		expect(global.fetch).not.toHaveBeenCalled();
+	});
+});

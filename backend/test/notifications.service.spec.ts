@@ -24,6 +24,8 @@ function createService() {
 		sendToUser: jest.fn().mockResolvedValue(undefined),
 	};
 
+	const fcmPushService = {};
+
 	const notificationsGateway = {
 		server: {
 			to: jest.fn().mockReturnValue({
@@ -32,13 +34,30 @@ function createService() {
 		},
 	};
 
+	const chatCryptoService = {};
+
+	const whatsAppService = {
+		buildE164: jest.fn((cc: string, phone: string) => `${cc}${phone}`.replace(/\D/g, '')),
+		sendInterestReceived: jest.fn().mockResolvedValue({ usedDevBypass: false }),
+		sendMutualMatch: jest.fn().mockResolvedValue({ usedDevBypass: false }),
+	};
+
 	const service = new NotificationsService(
 		prisma as any,
 		pushNotificationsService as any,
+		fcmPushService as any,
 		notificationsGateway as any,
+		chatCryptoService as any,
+		whatsAppService as any,
 	);
 
-	return { service, prisma, pushNotificationsService, notificationsGateway };
+	return {
+		service,
+		prisma,
+		pushNotificationsService,
+		notificationsGateway,
+		whatsAppService,
+	};
 }
 
 describe('NotificationsService catalog producers', () => {
@@ -237,7 +256,7 @@ describe('NotificationsService catalog producers', () => {
 	});
 
 	it('skips mutual match recipients with notifMatches off', async () => {
-		const { service, prisma, pushNotificationsService } = createService();
+		const { service, prisma, pushNotificationsService, whatsAppService } = createService();
 		prisma.profile.findMany.mockResolvedValue([
 			{
 				id: 'ap1',
@@ -262,5 +281,82 @@ describe('NotificationsService catalog producers', () => {
 
 		expect(prisma.notification.upsert).not.toHaveBeenCalled();
 		expect(pushNotificationsService.sendToUser).not.toHaveBeenCalled();
+		expect(whatsAppService.sendMutualMatch).not.toHaveBeenCalled();
+	});
+
+	it('sends interest_received WhatsApp after INTEREST inbox/push', async () => {
+		const { service, prisma, pushNotificationsService, whatsAppService } = createService();
+		prisma.userSettings.findUnique.mockResolvedValue({ notifInterests: true });
+		prisma.profile.findFirst.mockResolvedValue({
+			id: 'ap1',
+			candidateFullName: 'Rohan Sharma',
+			photos: [],
+		});
+		prisma.user.findUnique.mockResolvedValue({
+			phone: '9999900001',
+			phoneCountryCode: '91',
+			phoneVerified: true,
+			firstName: 'Priya',
+			fullName: 'Priya Wani',
+		});
+
+		await service.syncInteractionNotification({
+			actor: { userId: 'actor-1', role: Role.CANDIDATE } as any,
+			recipientUserId: 'recv-1',
+			targetProfileId: 'tp1',
+			type: 'INTEREST' as any,
+		});
+
+		expect(pushNotificationsService.sendToUser).toHaveBeenCalled();
+		expect(whatsAppService.sendInterestReceived).toHaveBeenCalledWith(
+			expect.objectContaining({
+				toE164: '919999900001',
+				firstName: 'Priya',
+				senderName: 'Rohan',
+				appPath: 'notifications',
+			}),
+		);
+	});
+
+	it('sends mutual_match WhatsApp to recipients with verified phone', async () => {
+		const { service, prisma, whatsAppService } = createService();
+		prisma.profile.findMany.mockResolvedValue([
+			{
+				id: 'ap1',
+				candidateUserId: 'cand-a',
+				createdByUserId: 'cand-a',
+				candidateFullName: 'Asha Patil',
+				photos: [],
+			},
+			{
+				id: 'bp1',
+				candidateUserId: 'cand-b',
+				createdByUserId: 'cand-b',
+				candidateFullName: 'Bala Deshmukh',
+				photos: [],
+			},
+		]);
+		prisma.userSettings.findUnique.mockResolvedValue({ notifMatches: true });
+		prisma.user.findUnique.mockResolvedValue({
+			phone: '9999900002',
+			phoneCountryCode: '91',
+			phoneVerified: true,
+			firstName: 'Bala',
+			fullName: 'Bala Deshmukh',
+		});
+
+		await service.notifyMutualMatch({
+			actorUserId: 'cand-a',
+			actorProfileId: 'ap1',
+			otherProfileId: 'bp1',
+		});
+
+		expect(whatsAppService.sendMutualMatch).toHaveBeenCalled();
+		expect(whatsAppService.sendMutualMatch).toHaveBeenCalledWith(
+			expect.objectContaining({
+				appPath: 'matches',
+				matchName: expect.any(String),
+			}),
+		);
 	});
 });

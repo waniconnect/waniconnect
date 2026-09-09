@@ -818,6 +818,12 @@ export class InviteService {
 			profileId: result.profile.id,
 		});
 
+		await this.sendCandidateWelcomeSafe({
+			phone: result.candidate.phone,
+			phoneCountryCode: result.candidate.phoneCountryCode,
+			fullName: result.candidate.fullName || result.profile.candidateFullName,
+		});
+
 		return {
 			success: true,
 			kind: 'candidate' as const,
@@ -986,6 +992,13 @@ export class InviteService {
 			await recordAffirmativeConsents(tx, creator.id, 'creator-invite-accept');
 
 			return { creator, profile: updatedProfile };
+		});
+
+		await this.sendCreatorWelcomeSafe({
+			phone: result.creator.phone,
+			phoneCountryCode: result.creator.phoneCountryCode,
+			fullName: result.creator.fullName,
+			candidateFullName: invite.profile.candidateFullName,
 		});
 
 		return {
@@ -1427,6 +1440,58 @@ export class InviteService {
 	private normalizeCountryCode(value?: string | null): string {
 		const digits = String(value || '91').replace(/\D/g, '');
 		return digits || '91';
+	}
+
+	private welcomeFirstName(fullName?: string | null): string {
+		return String(fullName || '').trim().split(/\s+/)[0] || 'there';
+	}
+
+	/** Fire-and-forget: never block invite accept if WhatsApp welcome fails. */
+	private async sendCandidateWelcomeSafe(input: {
+		phone?: string | null;
+		phoneCountryCode?: string | null;
+		fullName?: string | null;
+	}) {
+		const phone = String(input.phone || '').replace(/\D/g, '');
+		if (!phone) return;
+		try {
+			const toE164 = this.whatsAppService.buildE164(
+				input.phoneCountryCode || '91',
+				phone,
+			);
+			await this.whatsAppService.sendCandidateWelcome({
+				toE164,
+				firstName: this.welcomeFirstName(input.fullName),
+				appPath: 'home',
+			});
+		} catch (err) {
+			console.error('WhatsApp candidate welcome send failed after invite accept', err);
+		}
+	}
+
+	/** Fire-and-forget: never block creator invite accept if WhatsApp welcome fails. */
+	private async sendCreatorWelcomeSafe(input: {
+		phone?: string | null;
+		phoneCountryCode?: string | null;
+		fullName?: string | null;
+		candidateFullName?: string | null;
+	}) {
+		const phone = String(input.phone || '').replace(/\D/g, '');
+		if (!phone) return;
+		try {
+			const toE164 = this.whatsAppService.buildE164(
+				input.phoneCountryCode || '91',
+				phone,
+			);
+			await this.whatsAppService.sendCreatorWelcome({
+				toE164,
+				firstName: this.welcomeFirstName(input.fullName),
+				candidateName: this.welcomeFirstName(input.candidateFullName),
+				appPath: 'home',
+			});
+		} catch (err) {
+			console.error('WhatsApp creator welcome send failed after invite accept', err);
+		}
 	}
 
 	private generateOtpCode(): string {

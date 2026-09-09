@@ -261,6 +261,14 @@ export class AuthService {
 			await this.issueAndSendEmailVerification(result.user.id).catch(() => undefined);
 		}
 
+		if (!attestedByStaff) {
+			await this.sendCandidateWelcomeSafe({
+				phone: result.user.phone,
+				phoneCountryCode: result.user.phoneCountryCode,
+				fullName: result.user.fullName || candidateName.fullName,
+			});
+		}
+
 		return {
 			user: this.safeUser(result.user),
 			profileId: result.profile.id,
@@ -1479,6 +1487,15 @@ export class AuthService {
 			await this.issueAndSendEmailVerification(result.creator.id).catch(() => undefined);
 		}
 
+		if (!attestedByStaff) {
+			await this.sendCreatorWelcomeSafe({
+				phone: result.creator.phone,
+				phoneCountryCode: result.creator.phoneCountryCode,
+				fullName: result.creator.fullName,
+				candidateFullName: result.profile.candidateFullName,
+			});
+		}
+
 		return result;
 	}
 
@@ -1810,6 +1827,58 @@ export class AuthService {
 		const candidate = this.slugifyNamePart(candidateName);
 		const creator = this.slugifyNamePart(creatorName);
 		return `${candidate}-by-${creator}`;
+	}
+
+	private welcomeFirstName(fullName?: string | null): string {
+		return String(fullName || '').trim().split(/\s+/)[0] || 'there';
+	}
+
+	/** Fire-and-forget: never block signup if WhatsApp welcome fails. */
+	private async sendCandidateWelcomeSafe(input: {
+		phone?: string | null;
+		phoneCountryCode?: string | null;
+		fullName?: string | null;
+	}) {
+		const phone = String(input.phone || '').replace(/\D/g, '');
+		if (!phone) return;
+		try {
+			const toE164 = this.whatsAppService.buildE164(
+				input.phoneCountryCode || '91',
+				phone,
+			);
+			await this.whatsAppService.sendCandidateWelcome({
+				toE164,
+				firstName: this.welcomeFirstName(input.fullName),
+				appPath: 'home',
+			});
+		} catch (err) {
+			console.error('WhatsApp candidate welcome send failed after signup', err);
+		}
+	}
+
+	/** Fire-and-forget: never block creator signup if WhatsApp welcome fails. */
+	private async sendCreatorWelcomeSafe(input: {
+		phone?: string | null;
+		phoneCountryCode?: string | null;
+		fullName?: string | null;
+		candidateFullName?: string | null;
+	}) {
+		const phone = String(input.phone || '').replace(/\D/g, '');
+		if (!phone) return;
+		try {
+			const toE164 = this.whatsAppService.buildE164(
+				input.phoneCountryCode || '91',
+				phone,
+			);
+			await this.whatsAppService.sendCreatorWelcome({
+				toE164,
+				firstName: this.welcomeFirstName(input.fullName),
+				candidateName: this.welcomeFirstName(input.candidateFullName),
+				appPath: 'home',
+			});
+		} catch (err) {
+			console.error('WhatsApp creator welcome send failed after signup', err);
+		}
 	}
 
 	private normalizeOptionalPhone(value?: string | null): string | null {
