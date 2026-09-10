@@ -13,9 +13,12 @@ describe('WhatsAppService welcome templates', () => {
 		process.env.WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME = 'welcome_creator';
 		process.env.WHATSAPP_WELCOME_HEADER_IMAGE_URL = 'https://waniconnect.com/welcome_image.png';
 		process.env.WHATSAPP_API_VERSION = 'v21.0';
+		process.env.WHATSAPP_HEADER_IMAGE_MODE = 'link';
 		global.fetch = jest.fn().mockResolvedValue({
 			ok: true,
-			text: async () => '',
+			text: async () => JSON.stringify({
+				messages: [{ id: 'wamid.test', message_status: 'accepted' }],
+			}),
 		}) as unknown as typeof fetch;
 	});
 
@@ -24,12 +27,12 @@ describe('WhatsAppService welcome templates', () => {
 		global.fetch = originalFetch;
 	});
 
-	it('resolves welcome header image from FRONTEND_BASE_URL when env unset', () => {
+	it('resolves welcome header image from S3/CloudFront when env unset', () => {
 		delete process.env.WHATSAPP_WELCOME_HEADER_IMAGE_URL;
-		process.env.FRONTEND_BASE_URL = 'https://waniconnect.com';
+		process.env.S3_PUBLIC_BASE_URL = 'https://dhnvn4fx8e5iv.cloudfront.net';
 		const service = new WhatsAppService();
 		expect(service.resolveWelcomeHeaderImageUrl()).toBe(
-			'https://waniconnect.com/welcome_image.png',
+			'https://dhnvn4fx8e5iv.cloudfront.net/profile-photos/system/whatsapp-welcome_image.png',
 		);
 	});
 

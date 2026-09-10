@@ -16,9 +16,12 @@ describe('WhatsAppService interest + mutual match templates', () => {
 		process.env.WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL =
 			'https://waniconnect.com/mutual_match.png';
 		process.env.WHATSAPP_API_VERSION = 'v21.0';
+		process.env.WHATSAPP_HEADER_IMAGE_MODE = 'link';
 		global.fetch = jest.fn().mockResolvedValue({
 			ok: true,
-			text: async () => '',
+			text: async () => JSON.stringify({
+				messages: [{ id: 'wamid.test', message_status: 'accepted' }],
+			}),
 		}) as unknown as typeof fetch;
 	});
 
@@ -100,5 +103,21 @@ describe('WhatsAppService interest + mutual match templates', () => {
 				parameters: [{ type: 'text', text: 'matches' }],
 			},
 		]);
+	});
+
+	it('rewrites multi-MB site header PNGs to CloudFront when S3_PUBLIC_BASE_URL is set', async () => {
+		process.env.S3_PUBLIC_BASE_URL = 'https://dhnvn4fx8e5iv.cloudfront.net';
+		const service = new WhatsAppService();
+		await service.sendInterestReceived({
+			toE164: '919999900001',
+			firstName: 'Priya',
+			senderName: 'Rohan',
+		});
+
+		const [, init] = (global.fetch as jest.Mock).mock.calls[0];
+		const body = JSON.parse(init.body);
+		expect(body.template.components[0].parameters[0].image).toEqual({
+			link: 'https://dhnvn4fx8e5iv.cloudfront.net/profile-photos/system/whatsapp-interest_received.png',
+		});
 	});
 });

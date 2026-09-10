@@ -72,6 +72,8 @@ type SendMutualMatchOptions = {
 @Injectable()
 export class WhatsAppService {
 	private readonly logger = new Logger(WhatsAppService.name);
+	/** Meta media ids for template IMAGE headers (expire ~30d; refresh sooner). */
+	private readonly headerMediaIdCache = new Map<string, { id: string; expiresAt: number }>();
 
 	/** Token + Phone Number ID — enough for Graph API calls (incl. test text). */
 	hasCredentials(): boolean {
@@ -276,9 +278,8 @@ export class WhatsAppService {
 	}
 
 	/**
-	 * Post-join welcome for candidates — Utility template
-	 * `WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME`
-	 * (named body var: first_name + IMAGE header + dynamic URL button).
+	 * Post-join welcome for candidates — MARKETING template
+	 * `welcome_candidate` (named body var: first_name + IMAGE header + dynamic URL button).
 	 */
 	async sendCandidateWelcome(
 		options: SendCandidateWelcomeOptions,
@@ -326,9 +327,8 @@ export class WhatsAppService {
 	}
 
 	/**
-	 * Post-join welcome for creators/parents — Utility template
-	 * `WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME`
-	 * (named body vars: first_name, candidate_name + IMAGE header + dynamic URL button).
+	 * Post-join welcome for creators/parents — MARKETING template
+	 * `welcome_creator` (named body vars: first_name, candidate_name + IMAGE header + dynamic URL button).
 	 */
 	async sendCreatorWelcome(
 		options: SendCreatorWelcomeOptions,
@@ -378,8 +378,8 @@ export class WhatsAppService {
 	}
 
 	/**
-	 * Interest received — Utility/Marketing template `WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME`
-	 * (named body vars: first_name, sender_name + IMAGE header + dynamic URL button).
+	 * Interest received — MARKETING template `interest_received`
+	 * (IMAGE header + named body vars + dynamic URL button).
 	 */
 	async sendInterestReceived(
 		options: SendInterestReceivedOptions,
@@ -388,6 +388,9 @@ export class WhatsAppService {
 		const senderName = this.sanitizeTemplateText(options.senderName, 'Someone');
 		const appPath = String(options.appPath || 'notifications').trim().replace(/^\//, '')
 			|| 'notifications';
+		const templateName = (
+			process.env.WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME || ''
+		).trim();
 
 		if (!this.isInterestReceivedConfigured()) {
 			if (this.isProduction()) {
@@ -402,6 +405,27 @@ export class WhatsAppService {
 			return { usedDevBypass: true };
 		}
 
+		const language = (
+			process.env.WHATSAPP_INTEREST_RECEIVED_TEMPLATE_LANGUAGE
+			|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+			|| 'en'
+		).trim();
+
+		if (this.usesPositionalBodyStyle(templateName, 'WHATSAPP_INTEREST_RECEIVED_BODY_STYLE')) {
+			// account_interest_update: {{1}} = actor name
+			// interest_alert: {{1}} = recipient, {{2}} = actor
+			const bodyTexts = /account_interest/i.test(templateName)
+				? [senderName]
+				: [firstName, senderName];
+			return this.sendPositionalBodyTemplate({
+				toE164: options.toE164,
+				templateName,
+				language,
+				bodyTexts,
+				kindLabel: 'interest received',
+			});
+		}
+
 		const headerImageUrl = this.resolveInterestReceivedHeaderImageUrl();
 		if (!headerImageUrl) {
 			throw new InternalServerErrorException(
@@ -412,12 +436,8 @@ export class WhatsAppService {
 
 		return this.sendNamedInviteTemplate({
 			toE164: options.toE164,
-			templateName: process.env.WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME!.trim(),
-			language: (
-				process.env.WHATSAPP_INTEREST_RECEIVED_TEMPLATE_LANGUAGE
-				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
-				|| 'en'
-			).trim(),
+			templateName,
+			language,
 			headerImageUrl,
 			urlButtonSuffix: appPath,
 			bodyParameters: [
@@ -429,8 +449,8 @@ export class WhatsAppService {
 	}
 
 	/**
-	 * Mutual match — Utility/Marketing template `WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME`
-	 * (named body vars: first_name, match_name, match_name_again + IMAGE header + dynamic URL button).
+	 * Mutual match — MARKETING template `mutual_match`
+	 * (IMAGE header + named body vars + dynamic URL button).
 	 */
 	async sendMutualMatch(
 		options: SendMutualMatchOptions,
@@ -438,6 +458,7 @@ export class WhatsAppService {
 		const firstName = this.sanitizeTemplateText(options.firstName, 'there');
 		const matchName = this.sanitizeTemplateText(options.matchName, 'Someone');
 		const appPath = String(options.appPath || 'matches').trim().replace(/^\//, '') || 'matches';
+		const templateName = (process.env.WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME || '').trim();
 
 		if (!this.isMutualMatchConfigured()) {
 			if (this.isProduction()) {
@@ -452,6 +473,27 @@ export class WhatsAppService {
 			return { usedDevBypass: true };
 		}
 
+		const language = (
+			process.env.WHATSAPP_MUTUAL_MATCH_TEMPLATE_LANGUAGE
+			|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+			|| 'en'
+		).trim();
+
+		if (this.usesPositionalBodyStyle(templateName, 'WHATSAPP_MUTUAL_MATCH_BODY_STYLE')) {
+			// account_match_update: {{1}} = counterpart name
+			// match_alert: {{1}} = recipient, {{2}} = counterpart
+			const bodyTexts = /account_match|account_mutual/i.test(templateName)
+				? [matchName]
+				: [firstName, matchName];
+			return this.sendPositionalBodyTemplate({
+				toE164: options.toE164,
+				templateName,
+				language,
+				bodyTexts,
+				kindLabel: 'mutual match',
+			});
+		}
+
 		const headerImageUrl = this.resolveMutualMatchHeaderImageUrl();
 		if (!headerImageUrl) {
 			throw new InternalServerErrorException(
@@ -462,12 +504,8 @@ export class WhatsAppService {
 
 		return this.sendNamedInviteTemplate({
 			toE164: options.toE164,
-			templateName: process.env.WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME!.trim(),
-			language: (
-				process.env.WHATSAPP_MUTUAL_MATCH_TEMPLATE_LANGUAGE
-				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
-				|| 'en'
-			).trim(),
+			templateName,
+			language,
 			headerImageUrl,
 			urlButtonSuffix: appPath,
 			bodyParameters: [
@@ -510,8 +548,22 @@ export class WhatsAppService {
 		envKey: string,
 		fileName: string,
 	): string | undefined {
+		const cdn = (process.env.S3_PUBLIC_BASE_URL || '').trim().replace(/\/$/, '');
+		const cdnUrl = cdn
+			? `${cdn}/profile-photos/system/whatsapp-${fileName}`
+			: undefined;
+
 		const explicit = process.env[envKey]?.trim();
-		if (explicit) return explicit;
+		if (explicit) {
+			// Prod historically pointed at multi-MB site PNGs; Meta accepts then never delivers.
+			// Prefer the small CloudFront system assets used by working invite templates.
+			if (cdnUrl && this.isFragileSiteHeaderImageUrl(explicit, fileName)) {
+				return cdnUrl;
+			}
+			return explicit;
+		}
+
+		if (cdnUrl) return cdnUrl;
 
 		const base = (
 			process.env.FRONTEND_BASE_URL
@@ -523,6 +575,58 @@ export class WhatsAppService {
 			.replace(/\/$/, '');
 		if (!base) return undefined;
 		return `${base}/${fileName}`;
+	}
+
+	/** Large/public site PNGs under waniconnect.com — unreliable as WhatsApp IMAGE header links. */
+	private isFragileSiteHeaderImageUrl(imageUrl: string, fileName: string): boolean {
+		try {
+			const parsed = new URL(imageUrl);
+			const host = parsed.hostname.toLowerCase();
+			const path = parsed.pathname.toLowerCase();
+			const isSite = host === 'waniconnect.com'
+				|| host.endsWith('.waniconnect.com');
+			return isSite && path.endsWith(`/${fileName.toLowerCase()}`);
+		} catch {
+			return false;
+		}
+	}
+
+	/** Named-param IMAGE templates vs positional UTILITY text templates. */
+	private usesPositionalBodyStyle(templateName: string, envKey: string): boolean {
+		const explicit = String(process.env[envKey] || '').trim().toLowerCase();
+		if (explicit === 'positional' || explicit === 'named') {
+			return explicit === 'positional';
+		}
+		return /(_alert|account_interest_update|account_match_update|account_mutual_update)$/i.test(templateName)
+			|| /^account_(interest|match|mutual)_update$/i.test(templateName);
+	}
+
+	private async sendPositionalBodyTemplate(args: {
+		toE164: string;
+		templateName: string;
+		language: string;
+		bodyTexts: string[];
+		kindLabel: string;
+	}): Promise<SendInviteResult> {
+		await this.postMessage({
+			messaging_product: 'whatsapp',
+			to: args.toE164,
+			type: 'template',
+			template: {
+				name: args.templateName,
+				language: { code: args.language },
+				components: [
+					{
+						type: 'body',
+						parameters: args.bodyTexts.map((text) => ({ type: 'text', text })),
+					},
+				],
+			},
+		});
+		this.logger.log(
+			`WhatsApp ${args.kindLabel} sent to +${args.toE164} via template=${args.templateName}`,
+		);
+		return { usedDevBypass: false };
 	}
 
 	private async sendNamedInviteTemplate(args: {
@@ -541,12 +645,13 @@ export class WhatsAppService {
 	}): Promise<SendInviteResult> {
 		const components: Record<string, unknown>[] = [];
 		if (args.headerImageUrl) {
+			const image = await this.resolveHeaderImageParam(args.headerImageUrl);
 			components.push({
 				type: 'header',
 				parameters: [
 					{
 						type: 'image',
-						image: { link: args.headerImageUrl },
+						image,
 					},
 				],
 			});
@@ -585,6 +690,82 @@ export class WhatsAppService {
 			`WhatsApp ${args.kindLabel} sent to +${args.toE164} via template=${args.templateName}`,
 		);
 		return { usedDevBypass: false };
+	}
+
+	/**
+	 * Prefer Meta media id for IMAGE headers (link URLs are often accepted then never delivered).
+	 * Falls back to public HTTPS link if upload fails.
+	 */
+	private async resolveHeaderImageParam(
+		imageUrl: string,
+	): Promise<{ id: string } | { link: string }> {
+		const preferLink = String(process.env.WHATSAPP_HEADER_IMAGE_MODE || '')
+			.trim()
+			.toLowerCase() === 'link';
+		if (preferLink) {
+			return { link: imageUrl };
+		}
+
+		try {
+			const cached = this.headerMediaIdCache.get(imageUrl);
+			if (cached && cached.expiresAt > Date.now()) {
+				return { id: cached.id };
+			}
+			const id = await this.uploadMediaFromUrl(imageUrl);
+			this.headerMediaIdCache.set(imageUrl, {
+				id,
+				expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+			});
+			return { id };
+		} catch (err) {
+			this.logger.warn(
+				`WhatsApp header media upload failed; using link. ${(err as Error)?.message || err}`,
+			);
+			return { link: imageUrl };
+		}
+	}
+
+	private async uploadMediaFromUrl(imageUrl: string): Promise<string> {
+		const accessToken = process.env.WHATSAPP_ACCESS_TOKEN!.trim();
+		const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID!.trim();
+		const apiVersion = (process.env.WHATSAPP_API_VERSION || 'v21.0').trim();
+
+		const imgRes = await fetch(imageUrl);
+		if (!imgRes.ok) {
+			throw new Error(`Failed to download header image (${imgRes.status})`);
+		}
+		const contentType = imgRes.headers.get('content-type') || 'image/png';
+		const buf = Buffer.from(await imgRes.arrayBuffer());
+		if (!buf.length) {
+			throw new Error('Header image download returned empty body');
+		}
+
+		const form = new FormData();
+		form.append('messaging_product', 'whatsapp');
+		form.append('type', contentType.split(';')[0].trim() || 'image/png');
+		form.append(
+			'file',
+			new Blob([new Uint8Array(buf)], { type: contentType }),
+			'header.png',
+		);
+
+		const uploadRes = await fetch(
+			`https://graph.facebook.com/${apiVersion}/${phoneNumberId}/media`,
+			{
+				method: 'POST',
+				headers: { Authorization: `Bearer ${accessToken}` },
+				body: form,
+			},
+		);
+		const uploadText = await uploadRes.text();
+		if (!uploadRes.ok) {
+			throw new Error(`Media upload ${uploadRes.status}: ${uploadText}`);
+		}
+		const parsed = JSON.parse(uploadText || '{}') as { id?: string };
+		if (!parsed.id) {
+			throw new Error(`Media upload missing id: ${uploadText}`);
+		}
+		return parsed.id;
 	}
 
 	private sanitizeTemplateText(value: string | undefined, fallback: string): string {
@@ -641,10 +822,25 @@ export class WhatsAppService {
 			body: JSON.stringify(body),
 		});
 
+		const responseText = await response.text();
 		if (!response.ok) {
-			const errorText = await response.text();
-			this.logger.error(`WhatsApp API error (${response.status}): ${errorText}`);
-			throw new InternalServerErrorException(this.mapWhatsAppApiError(errorText));
+			this.logger.error(`WhatsApp API error (${response.status}): ${responseText}`);
+			throw new InternalServerErrorException(this.mapWhatsAppApiError(responseText));
+		}
+
+		try {
+			const parsed = JSON.parse(responseText || '{}') as {
+				messages?: Array<{ id?: string; message_status?: string }>;
+			};
+			const status = parsed?.messages?.[0]?.message_status;
+			const id = parsed?.messages?.[0]?.id;
+			if (status || id) {
+				this.logger.log(
+					`WhatsApp API accepted message_status=${status || 'n/a'} id=${id || 'n/a'}`,
+				);
+			}
+		} catch {
+			/* response body optional */
 		}
 	}
 

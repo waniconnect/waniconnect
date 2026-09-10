@@ -67,9 +67,10 @@ ensure_selfie_verification_env infra/.env.prod
 
 # WhatsApp utility templates (welcome / interest / match) — required in production
 # validation; additive only, never overwrite existing values.
-ensure_whatsapp_utility_templates() {
+ensure_whatsapp_marketing_templates() {
   local envf="$1"
-  local site_base="$2"
+  # Small CloudFront assets — NOT multi-MB site PNGs (Meta accepts then drops IMAGE headers).
+  local cdn_base='https://dhnvn4fx8e5iv.cloudfront.net/profile-photos/system'
   local changed=0
   ensure_kv() {
     local key="$1"
@@ -80,26 +81,44 @@ ensure_whatsapp_utility_templates() {
     printf '%s=%s\n' "$key" "$val" >> "$envf"
     changed=1
   }
+  # Always point header images at CDN (rewrite legacy waniconnect.com/*.png values).
+  set_header_cdn() {
+    local key="$1"
+    local file="$2"
+    local val="${cdn_base}/${file}"
+    if grep -qE "^[[:space:]]*${key}=" "$envf" 2>/dev/null; then
+      local cur
+      cur=$(grep -E "^[[:space:]]*${key}=" "$envf" | head -1 | cut -d= -f2-)
+      if [ "$cur" = "$val" ]; then
+        return 0
+      fi
+      sed -i "s|^[[:space:]]*${key}=.*|${key}=${val}|" "$envf"
+      changed=1
+      return 0
+    fi
+    printf '%s=%s\n' "$key" "$val" >> "$envf"
+    changed=1
+  }
   if ! grep -qE '^[[:space:]]*WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME=' "$envf" 2>/dev/null; then
-    printf '\n# Added by safe-deploy — WhatsApp utility templates (welcome / interest / match)\n' >> "$envf"
+    printf '\n# Added by safe-deploy — WhatsApp MARKETING templates (welcome / interest / match)\n' >> "$envf"
   fi
   ensure_kv WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_NAME welcome_candidate
   ensure_kv WHATSAPP_WELCOME_CANDIDATE_TEMPLATE_LANGUAGE en
   ensure_kv WHATSAPP_WELCOME_CREATOR_TEMPLATE_NAME welcome_creator
   ensure_kv WHATSAPP_WELCOME_CREATOR_TEMPLATE_LANGUAGE en
-  ensure_kv WHATSAPP_WELCOME_HEADER_IMAGE_URL "${site_base}/welcome_image.png"
+  set_header_cdn WHATSAPP_WELCOME_HEADER_IMAGE_URL whatsapp-welcome_image.png
   ensure_kv WHATSAPP_INTEREST_RECEIVED_TEMPLATE_NAME interest_received
   ensure_kv WHATSAPP_INTEREST_RECEIVED_TEMPLATE_LANGUAGE en
-  ensure_kv WHATSAPP_INTEREST_RECEIVED_HEADER_IMAGE_URL "${site_base}/interest_received.png"
+  set_header_cdn WHATSAPP_INTEREST_RECEIVED_HEADER_IMAGE_URL whatsapp-interest_received.png
   ensure_kv WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME mutual_match
   ensure_kv WHATSAPP_MUTUAL_MATCH_TEMPLATE_LANGUAGE en
-  ensure_kv WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL "${site_base}/mutual_match.png"
+  set_header_cdn WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL whatsapp-mutual_match.png
   if [ "$changed" -eq 1 ]; then
-    echo "Ensured WhatsApp utility template env keys on $envf (base=$site_base)"
+    echo "Ensured WhatsApp MARKETING template env keys on $envf (CDN headers)"
   fi
 }
-ensure_whatsapp_utility_templates infra/.env.staging 'https://staging.waniconnect.com'
-ensure_whatsapp_utility_templates infra/.env.prod 'https://waniconnect.com'
+ensure_whatsapp_marketing_templates infra/.env.staging
+ensure_whatsapp_marketing_templates infra/.env.prod
 
 # Use repo edge nginx (HSTS/CSP). Cert paths on this host are stable.
 sed -i 's/\r$//' infra/_ensure-locations.sh infra/edge/nginx.conf 2>/dev/null || true
