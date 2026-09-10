@@ -693,16 +693,17 @@ export class WhatsAppService {
 	}
 
 	/**
-	 * Prefer Meta media id for IMAGE headers (link URLs are often accepted then never delivered).
-	 * Falls back to public HTTPS link if upload fails.
+	 * IMAGE headers — same path for `candidate_profile_invite` and the four MARKETING templates.
+	 * Default `link` (CloudFront HTTPS) matches the proven invite behavior.
+	 * Set WHATSAPP_HEADER_IMAGE_MODE=media_id to upload to Meta first.
 	 */
 	private async resolveHeaderImageParam(
 		imageUrl: string,
 	): Promise<{ id: string } | { link: string }> {
-		const preferLink = String(process.env.WHATSAPP_HEADER_IMAGE_MODE || '')
+		const mode = String(process.env.WHATSAPP_HEADER_IMAGE_MODE || 'link')
 			.trim()
-			.toLowerCase() === 'link';
-		if (preferLink) {
+			.toLowerCase();
+		if (mode !== 'media_id') {
 			return { link: imageUrl };
 		}
 

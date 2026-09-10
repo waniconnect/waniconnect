@@ -113,6 +113,13 @@ ensure_whatsapp_marketing_templates() {
   ensure_kv WHATSAPP_MUTUAL_MATCH_TEMPLATE_NAME mutual_match
   ensure_kv WHATSAPP_MUTUAL_MATCH_TEMPLATE_LANGUAGE en
   set_header_cdn WHATSAPP_MUTUAL_MATCH_HEADER_IMAGE_URL whatsapp-mutual_match.png
+  # Match proven invite path: CloudFront HTTPS link (not media_id).
+  if grep -qE '^[[:space:]]*WHATSAPP_HEADER_IMAGE_MODE=' "$envf" 2>/dev/null; then
+    sed -i 's|^[[:space:]]*WHATSAPP_HEADER_IMAGE_MODE=.*|WHATSAPP_HEADER_IMAGE_MODE=link|' "$envf"
+  else
+    printf 'WHATSAPP_HEADER_IMAGE_MODE=link\n' >> "$envf"
+    changed=1
+  fi
   if [ "$changed" -eq 1 ]; then
     echo "Ensured WhatsApp MARKETING template env keys on $envf (CDN headers)"
   fi
