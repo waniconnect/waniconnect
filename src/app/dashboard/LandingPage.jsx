@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
@@ -22,10 +22,10 @@ import {
   Facebook,
   Youtube,
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { getLegalPublicUrl } from '../settings/legalShared';
 import { useDismissBootSplash } from '../utils/dismissBootSplash';
-import { requestPlayEarlyAccess } from '../../services/playEarlyAccessService';
+import { GooglePlayIcon } from '../components/GooglePlayIcon';
+import { DOWNLOAD_APP_PATH } from '../../config/playStore';
 
 const brandFavicon = `${process.env.PUBLIC_URL || ''}/brand-favicon.png`;
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
@@ -633,30 +633,13 @@ function InviteFlourish({ mirror = false, large = false }) {
   );
 }
 
-/** Official-style Google Play triangle mark (multicolor). */
-function GooglePlayIcon({ className = 'h-5 w-5' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path fill="#EA4335" d="M3.6 2.2 13.2 12 3.6 21.8c-.4-.2-.6-.6-.6-1V3.2c0-.4.2-.8.6-1z" />
-      <path fill="#FBBC04" d="M16.5 8.7 13.2 12l3.3 3.3 3.7-2.1c.9-.5.9-1.9 0-2.4l-3.7-2.1z" />
-      <path fill="#4285F4" d="M3.6 21.8 13.2 12l3.3 3.3-11.4 6.5c-.6.3-1.3-.1-1.5-.7z" />
-      <path fill="#34A853" d="M3.6 2.2c.2-.6.9-1 1.5-.7L16.5 8.7 13.2 12 3.6 2.2z" />
-    </svg>
-  );
-}
-
 /**
  * Flippable invitation card — front: You’re invited;
- * back: Sign up + Google Play early-access invite.
+ * back: Sign up + Download App (Google Play).
  */
 function InviteCard({ onGetStarted }) {
   const { t } = useTranslation();
   const [flipped, setFlipped] = useState(false);
-  const [playModalOpen, setPlayModalOpen] = useState(false);
-  const [email, setEmail] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const emailFieldId = useId();
-  const titleId = useId();
 
   const faceClass =
     'absolute inset-0 flex flex-col items-center justify-center px-5 py-8 text-center sm:px-7 sm:py-10';
@@ -667,29 +650,8 @@ function InviteCard({ onGetStarted }) {
     boxShadow: '0 28px 64px rgba(61,15,26,0.2), 0 0 0 1px rgba(107,20,40,0.08)',
   };
 
-  const submitPlayInvite = async (e) => {
-    e.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      toast.error(t('welcome.invite.play.invalidEmail'));
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await requestPlayEarlyAccess(trimmed, 'welcome_hero');
-      toast.success(t('welcome.invite.play.success'));
-      setEmail('');
-      setPlayModalOpen(false);
-    } catch (err) {
-      toast.error(err?.response?.data?.message || t('welcome.invite.play.error'));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
-    <>
-      <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[360px]" style={{ perspective: 1200 }}>
+    <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[360px]" style={{ perspective: 1200 }}>
         <motion.div
           role="button"
           tabIndex={0}
@@ -792,101 +754,21 @@ function InviteCard({ onGetStarted }) {
                   {t('welcome.invite.signUp')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPlayModalOpen(true);
-                  }}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-white/45 bg-white/10 px-3.5 text-left text-[12.5px] font-semibold leading-snug text-white transition-colors hover:bg-white/15 sm:text-[13px]"
+                <a
+                  href={DOWNLOAD_APP_PATH}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-white/45 bg-white/10 px-3.5 text-[13px] font-semibold leading-snug text-white transition-colors hover:bg-white/15"
                 >
                   <GooglePlayIcon className="h-5 w-5 shrink-0" />
                   <span>{t('welcome.invite.play.cta')}</span>
-                </button>
+                </a>
               </div>
             </div>
           </motion.div>
         </motion.div>
       </div>
-
-      <AnimatePresence>
-        {playModalOpen ? (
-          <motion.div
-            className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <button
-              type="button"
-              className="absolute inset-0 bg-black/55"
-              aria-label={t('common.close')}
-              onClick={() => !submitting && setPlayModalOpen(false)}
-            />
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 16 }}
-              className="relative z-10 w-full max-w-md rounded-t-[1.5rem] border border-[#E8DDD4] bg-[#FDF8F3] p-5 shadow-2xl sm:rounded-[1.5rem] sm:p-6"
-              style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.25rem)' }}
-            >
-              <div className="mb-4 flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-black/5">
-                    <GooglePlayIcon className="h-6 w-6" />
-                  </span>
-                  <div>
-                    <h2 id={titleId} className="text-lg font-bold text-[#4A0D1C]" style={{ fontFamily: fontDisplay }}>
-                      {t('welcome.invite.play.modalTitle')}
-                    </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-[#5C4033]">
-                      {t('welcome.invite.play.modalBody')}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#4A0D1C] hover:bg-black/5"
-                  aria-label={t('common.close')}
-                  disabled={submitting}
-                  onClick={() => setPlayModalOpen(false)}
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <form onSubmit={submitPlayInvite} className="space-y-3">
-                <label htmlFor={emailFieldId} className="block text-sm font-semibold text-[#4A0D1C]">
-                  {t('welcome.invite.play.emailLabel')}
-                </label>
-                <input
-                  id={emailFieldId}
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t('welcome.invite.play.emailPlaceholder')}
-                  className="w-full min-h-[48px] rounded-xl border border-[#E8DDD4] bg-white px-3.5 text-[15px] text-[#1A0A0A] outline-none focus:ring-2 focus:ring-[#6B1428]/35"
-                  disabled={submitting}
-                />
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex w-full min-h-[48px] items-center justify-center rounded-xl text-[15px] font-bold text-white disabled:opacity-60"
-                  style={{ background: primaryBtnGradient }}
-                >
-                  {submitting ? t('welcome.invite.play.submitting') : t('welcome.invite.play.submit')}
-                </button>
-              </form>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </>
   );
 }
 
@@ -1637,6 +1519,7 @@ export function SplashScreen() {
                   { labelKey: 'privacyPolicy', href: 'privacy' },
                   { labelKey: 'consumerTerms', href: 'terms' },
                   { labelKey: 'usagePolicy', href: 'usage' },
+                  { labelKey: 'childSafety', href: 'childSafety' },
                 ].map((l) => (
                   <a
                     key={l.href}
@@ -1670,22 +1553,33 @@ export function SplashScreen() {
                 </a>
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              {[
-                { icon: Instagram, label: 'Instagram' },
-                { icon: Twitter, label: 'Twitter' },
-                { icon: Facebook, label: 'Facebook' },
-                { icon: Youtube, label: 'YouTube' },
-              ].map(({ icon: Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#C4A052]"
-                >
-                  <Icon className="h-4 w-4 text-white" />
-                </a>
-              ))}
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
+              <a
+                href={DOWNLOAD_APP_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+              >
+                <GooglePlayIcon className="h-5 w-5 shrink-0" />
+                <span>{t('welcome.footer.downloadApp')}</span>
+              </a>
+              <div className="flex items-center gap-3">
+                {[
+                  { icon: Instagram, label: 'Instagram' },
+                  { icon: Twitter, label: 'Twitter' },
+                  { icon: Facebook, label: 'Facebook' },
+                  { icon: Youtube, label: 'YouTube' },
+                ].map(({ icon: Icon, label }) => (
+                  <a
+                    key={label}
+                    href="#"
+                    aria-label={label}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#C4A052]"
+                  >
+                    <Icon className="h-4 w-4 text-white" />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>

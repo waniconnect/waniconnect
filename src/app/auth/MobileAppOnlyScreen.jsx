@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router';
 import { Smartphone, Share, MoreVertical, Home, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { useDismissBootSplash } from '../utils/dismissBootSplash';
+import { GooglePlayIcon } from '../components/GooglePlayIcon';
+import { DOWNLOAD_APP_PATH } from '../../config/playStore';
 
 const brandMaroon = '#6B1428';
 const brandMaroonDeep = '#3D0F1A';
@@ -87,8 +89,21 @@ export function MobileAppOnlyScreen({ variant = 'app' }) {
 
           <div>
             <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#9A7B6A] mb-3">
-              Android (Chrome)
+              Android
             </h2>
+            <a
+              href={DOWNLOAD_APP_PATH}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ background: `linear-gradient(135deg, ${brandMaroonDeep}, ${brandMaroon})` }}
+            >
+              <GooglePlayIcon className="h-5 w-5 shrink-0" />
+              Download App
+            </a>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#9A7B6A]">
+              Or install from Chrome
+            </p>
             <ol className="space-y-3">
               <Step number={1}>
                 On your Android phone, open <strong>waniconnect.com</strong> in Chrome.

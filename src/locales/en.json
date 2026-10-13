@@ -1451,12 +1451,12 @@
       "tapToOpen": "Tap to open",
       "comingSoon": "Something special is coming",
       "beginTitle": "Begin here",
-      "beginBody": "Create your profile on the web — or request exclusive Play Store early access.",
+      "beginBody": "Create your profile on the web — or download the app on Google Play.",
       "getStarted": "Get started",
       "signUp": "Sign up",
       "ariaFront": "You're invited — flip card",
       "ariaCountdown": "Launch countdown — flip back",
-      "ariaOpen": "Invitation open — sign up, request Play invite, or flip back",
+      "ariaOpen": "Invitation open — sign up, download the app, or flip back",
       "units": {
         "days": "Days",
         "hrs": "Hrs",
@@ -1464,16 +1464,7 @@
         "sec": "Sec"
       },
       "play": {
-        "cta": "Get invite — exclusive early access on Google Play",
-        "modalTitle": "Google Play early access",
-        "modalBody": "Share your email and we will send you a closed-testing invite when a slot is available.",
-        "emailLabel": "Email",
-        "emailPlaceholder": "you@example.com",
-        "submit": "Request invite",
-        "submitting": "Sending…",
-        "invalidEmail": "Please enter a valid email address.",
-        "success": "Thanks — we received your request. Watch your inbox for a Play invite.",
-        "error": "Could not save your request. Please try again."
+        "cta": "Download App"
       }
     },
     "values": {
@@ -1696,6 +1687,8 @@
       "privacyPolicy": "Privacy Policy",
       "consumerTerms": "Consumer Terms",
       "usagePolicy": "Usage Policy",
+      "childSafety": "Child Safety Standards",
+      "downloadApp": "Download App",
       "matrimonialOnly": "This website is strictly for matrimonial purpose only and not a dating website.",
       "copyright": "Copyright © 2026 Wani Connect. All rights reserved.",
       "logoCredit": "Company logos provided by",
@@ -2334,8 +2327,8 @@
       "supportSub": "Contact support, privacy policy, and legal",
       "manage": "Manage Account",
       "manageSub": "Pause or delete your account",
-      "feedback": "Feedback",
-      "feedbackSub": "Share ratings, ideas, and what we should build next",
+      "feedback": "Feedback / Report a concern",
+      "feedbackSub": "Share feedback or report a safety / user / content concern",
       "about": "About Us",
       "aboutSub": "Our story, vision, and community promise",
       "report": "Report a problem"
@@ -2463,12 +2456,16 @@
       "contactSupportSub": "Reach our support team by email",
       "reportProblem": "Report a problem",
       "reportProblemSub": "Tell us about a bug or issue with the app",
+      "reportSafety": "Report safety concern",
+      "reportSafetySub": "Opens Feedback — pick Safety / Report a user or content",
       "privacyPolicy": "Privacy policy",
       "privacyPolicySub": "Opens in browser · how your data is handled",
       "consumerTerms": "Consumer Terms",
       "consumerTermsSub": "Opens in browser · terms of service",
       "usagePolicy": "Usage Policy",
-      "usagePolicySub": "Opens in browser · community rules"
+      "usagePolicySub": "Opens in browser · community rules",
+      "childSafety": "Child Safety Standards",
+      "childSafetySub": "Opens in browser · CSAE / CSAM prohibition"
     },
     "manage": {
       "profileHidden": "Profile hidden",
@@ -2730,8 +2727,8 @@
       "autoInclude": "Your account details are included automatically so we can follow up if needed."
     },
     "feedback": {
-      "title": "Share feedback",
-      "subtitle": "Ratings and ideas help us decide what to improve next. Thank you for taking a minute.",
+      "title": "Share feedback or a safety concern",
+      "subtitle": "Ratings, ideas, and safety reports help us keep Wani Connect safe and improve what we build next. Thank you for taking a minute.",
       "ratingLabel": "Overall experience",
       "ratingHelp": "Tap a star to rate Wani Connect",
       "ratingStar": "{{count}} star{{count, plural, one {} other {s}}}",
@@ -2746,7 +2743,7 @@
       "categoryPlaceholder": "Choose a topic",
       "categories": {
         "FEATURE_REQUEST": "Feature request",
-        "UX_CONFUSING": "Something felt confusing",
+        "UX_CONFUSING": "Safety / Report a user or content",
         "MATCHING_QUALITY": "Matching / Discover quality",
         "KUNDALI": "Kundali / compatibility",
         "CHAT_EXPERIENCE": "Chat experience",
@@ -2762,6 +2759,7 @@
       "optional": "Optional",
       "suggestionsLabel": "What should we improve?",
       "suggestionsPlaceholder": "Be specific if you can — screens, steps, or moments that felt off",
+      "suggestionsPlaceholderSafety": "Please describe the safety concern, user, profile, message, or content you want us to review.",
       "charCount": "{{count}}/2000",
       "featureLabel": "One feature you wish we had",
       "featurePlaceholder": "Optional — your top wish for the product",
