@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
   { path: '/guides/privacy-and-verification', lazy: lazyScreen(() => import('./seo/GuidePage'), 'PrivacyGuidePage') },
   { path: '/plans', lazy: lazyScreen(() => import('./plans/PlansPage'), 'PlansPage') },
   { path: '/download_app', lazy: lazyScreen(() => import('./auth/DownloadAppRedirect'), 'DownloadAppRedirect') },
+  { path: '/join_group', lazy: lazyScreen(() => import('./auth/JoinGroupRedirect'), 'JoinGroupRedirect') },
   { path: '/login', lazy: lazyScreen(() => import('./auth/LoginScreen'), 'LoginScreen') },
   { path: '/admin/login', lazy: lazyScreen(() => import('./auth/AdminLoginScreen'), 'AdminLoginScreen') },
   { path: '/staff/login', lazy: lazyScreen(() => import('./auth/StaffLoginScreen'), 'StaffLoginScreen') },
