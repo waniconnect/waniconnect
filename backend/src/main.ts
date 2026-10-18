@@ -80,7 +80,18 @@ async function bootstrap() {
 	);
 
 	app.use(cookieParser());
-	app.use(json({ limit: '5mb' }));
+	// Capture raw body for WhatsApp webhook HMAC (X-Hub-Signature-256) when configured.
+	app.use(
+		json({
+			limit: '5mb',
+			verify: (req: { originalUrl?: string; url?: string; rawBody?: Buffer }, _res, buf) => {
+				const url = `${req.originalUrl || ''} ${req.url || ''}`;
+				if (url.includes('/whatsapp/webhook')) {
+					req.rawBody = Buffer.from(buf);
+				}
+			},
+		}),
+	);
 	app.use(urlencoded({ extended: true, limit: '5mb' }));
 	const configuredOrigins = parseConfiguredOrigins(
 		process.env.ALLOWED_ORIGINS,

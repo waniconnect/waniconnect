@@ -1,9 +1,12 @@
 import { Global, Module } from '@nestjs/common';
 import { WhatsAppService } from './whatsapp.service';
+import { WhatsAppWebhookController } from './whatsapp-webhook.controller';
+import { WhatsAppWebhookService } from './whatsapp-webhook.service';
 
 @Global()
 @Module({
-	providers: [WhatsAppService],
-	exports: [WhatsAppService],
+	controllers: [WhatsAppWebhookController],
+	providers: [WhatsAppService, WhatsAppWebhookService],
+	exports: [WhatsAppService, WhatsAppWebhookService],
 })
 export class WhatsAppModule {}

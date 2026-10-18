@@ -127,6 +127,18 @@ ensure_whatsapp_marketing_templates() {
 ensure_whatsapp_marketing_templates infra/.env.staging
 ensure_whatsapp_marketing_templates infra/.env.prod
 
+# WhatsApp status webhook verify token (file-log delivery/read/failed; no DB).
+ensure_whatsapp_webhook_verify_token() {
+  local envf="$1"
+  if grep -qE '^[[:space:]]*WHATSAPP_WEBHOOK_VERIFY_TOKEN=' "$envf" 2>/dev/null; then
+    return 0
+  fi
+  printf '\n# Added by safe-deploy — Meta WhatsApp webhook verify token\nWHATSAPP_WEBHOOK_VERIFY_TOKEN=wani_wa_verify_2026\n' >> "$envf"
+  echo "Added WHATSAPP_WEBHOOK_VERIFY_TOKEN to $envf"
+}
+ensure_whatsapp_webhook_verify_token infra/.env.staging
+ensure_whatsapp_webhook_verify_token infra/.env.prod
+
 # Use repo edge nginx (HSTS/CSP). Cert paths on this host are stable.
 sed -i 's/\r$//' infra/_ensure-locations.sh infra/edge/nginx.conf 2>/dev/null || true
 

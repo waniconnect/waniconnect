@@ -10,6 +10,11 @@ backend/dist/
 backend/backups/
 backend/storage/
 backend/data/geonames/
+backend/data/whatsapp-webhooks/
+backend/scripts/wa-marathi-launch/webhook-data/
+backend/scripts/wa-marathi-launch/webhook-events.jsonl
+backend/scripts/wa-marathi-launch/status-summary.json
+backend/scripts/wa-marathi-launch/api-accepted-1555.csv
 
 # Biodata QA local drop folders (may contain personal biodatas)
 backend/biodata-qa/inbox/**
