@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { SendMailClient } from 'zeptomail';
 
 @Injectable()
@@ -92,30 +87,8 @@ export class EmailService {
       });
     } catch (err) {
       this.logger.error(errorMessage, err);
-      const detail = this.describeZeptoFailure(err);
-      if (detail.creditsExhausted) {
-        throw new ServiceUnavailableException(
-          'Email delivery is temporarily unavailable (mail provider credits exhausted). Please try again later or contact support.',
-        );
-      }
       throw new InternalServerErrorException(errorMessage);
     }
-  }
-
-  /** Best-effort parse of ZeptoMail / SendMailClient error payloads. */
-  private describeZeptoFailure(err: unknown): { creditsExhausted: boolean } {
-    const text = (() => {
-      try {
-        return JSON.stringify(err);
-      } catch {
-        return String(err ?? '');
-      }
-    })().toLowerCase();
-    const creditsExhausted =
-      text.includes('credit exhausted')
-      || text.includes('"le_102"')
-      || text.includes('le_102');
-    return { creditsExhausted };
   }
 
   async sendOtpEmail(to: string, code: string): Promise<void> {

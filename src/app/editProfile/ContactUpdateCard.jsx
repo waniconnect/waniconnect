@@ -52,24 +52,14 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
 
   if (!open) return null;
 
-  const addingEmail = channel === 'email' && !String(initialEmail || '').trim();
-  const addingPhone = channel === 'phone' && !String(initialPhone || '').trim();
   const title =
     channel === 'email'
-      ? (addingEmail
-        ? t('settings.contactUpdate.change.addEmailTitle')
-        : t('settings.contactUpdate.change.updateEmailTitle'))
-      : (addingPhone
-        ? t('settings.contactUpdate.change.addPhoneTitle')
-        : t('settings.contactUpdate.change.updatePhoneTitle'));
+      ? t('settings.contactUpdate.change.updateEmailTitle')
+      : t('settings.contactUpdate.change.updatePhoneTitle');
   const subtitle =
     channel === 'email'
-      ? (addingEmail
-        ? t('settings.contactUpdate.change.addEmailSubtitle')
-        : t('settings.contactUpdate.change.updateEmailSubtitle'))
-      : (addingPhone
-        ? t('settings.contactUpdate.change.addPhoneSubtitle')
-        : t('settings.contactUpdate.change.updatePhoneSubtitle'));
+      ? t('settings.contactUpdate.change.updateEmailSubtitle')
+      : t('settings.contactUpdate.change.updatePhoneSubtitle');
 
   const handleSendEmailLink = async () => {
     setLoading(true);
@@ -160,9 +150,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
             <>
               <div>
                 <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">
-                  {addingEmail
-                    ? t('settings.contactUpdate.emailLabel')
-                    : t('settings.contactUpdate.change.newEmailLabel')}
+                  {t('settings.contactUpdate.change.newEmailLabel')}
                 </label>
                 <input
                   type="email"
@@ -523,10 +511,8 @@ export function ContactUpdateCard({
     return formatPhoneDisplay(cc, national);
   }, [phone, phoneCountryCode]);
 
-  const hasEmail = Boolean(String(email || '').trim());
-  const hasPhone = Boolean(normalizePhoneDigits(phone));
-  const canVerifyEmail = hasEmail && !emailVerified;
-  const canVerifyPhone = hasPhone && !phoneVerified;
+  const canVerifyEmail = Boolean(email) && !emailVerified;
+  const canVerifyPhone = Boolean(normalizePhoneDigits(phone)) && !phoneVerified;
 
   return (
     <>
@@ -549,17 +535,15 @@ export function ContactUpdateCard({
               <div className="min-w-0">
                 <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">{t('settings.contactUpdate.emailLabel')}</p>
                 <p className="text-sm font-medium text-foreground break-all">
-                  {hasEmail ? email : t('settings.contactUpdate.notSet')}
+                  {email || t('settings.contactUpdate.notSet')}
                 </p>
-                {hasEmail ? (
-                  emailVerified ? (
-                    <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-[#16A34A]">
-                      <CheckCircle className="w-3 h-3" /> {t('settings.contactUpdate.verified')}
-                    </span>
-                  ) : (
-                    <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">{t('settings.contactUpdate.notVerified')}</span>
-                  )
-                ) : null}
+                {emailVerified ? (
+                  <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-[#16A34A]">
+                    <CheckCircle className="w-3 h-3" /> {t('settings.contactUpdate.verified')}
+                  </span>
+                ) : (
+                  <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">{t('settings.contactUpdate.notVerified')}</span>
+                )}
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 shrink-0">
@@ -569,9 +553,7 @@ export function ContactUpdateCard({
                 </button>
               ) : null}
               <button type="button" onClick={() => setChangeModal('email')} className={btnGhost}>
-                {hasEmail
-                  ? t('settings.contactUpdate.changeEmail')
-                  : t('settings.contactUpdate.addEmail')}
+                {t('settings.contactUpdate.changeEmail')}
               </button>
             </div>
           </div>
@@ -584,15 +566,13 @@ export function ContactUpdateCard({
                 <p className="text-sm font-medium text-foreground">
                   {displayPhone || t('settings.contactUpdate.notSet')}
                 </p>
-                {hasPhone ? (
-                  phoneVerified ? (
-                    <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-[#16A34A]">
-                      <CheckCircle className="w-3 h-3" /> {t('settings.contactUpdate.whatsappVerified')}
-                    </span>
-                  ) : (
-                    <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">{t('settings.contactUpdate.notVerified')}</span>
-                  )
-                ) : null}
+                {phoneVerified ? (
+                  <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-[#16A34A]">
+                    <CheckCircle className="w-3 h-3" /> {t('settings.contactUpdate.whatsappVerified')}
+                  </span>
+                ) : (
+                  <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">{t('settings.contactUpdate.notVerified')}</span>
+                )}
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 shrink-0">
@@ -602,9 +582,7 @@ export function ContactUpdateCard({
                 </button>
               ) : null}
               <button type="button" onClick={() => setChangeModal('phone')} className={btnGhost}>
-                {hasPhone
-                  ? t('settings.contactUpdate.changePhone')
-                  : t('settings.contactUpdate.addPhone')}
+                {t('settings.contactUpdate.changePhone')}
               </button>
             </div>
           </div>
