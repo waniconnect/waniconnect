@@ -5,7 +5,6 @@ import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
@@ -71,8 +70,13 @@ public class WebViewMainActivity extends AppCompatActivity {
                 this,
                 getPackageName() + ".fileprovider");
 
+        // Android 15+ enforces edge-to-edge when targeting SDK 35+.
+        // Use our helper (not androidx EdgeToEdge) to avoid deprecated bar-color APIs.
         setContentView(R.layout.activity_webview_main);
-        applySystemBarColors();
+        View root = findViewById(R.id.webview_root);
+        if (root != null) {
+            WaniEdgeToEdge.enable(this, root);
+        }
 
         webView = findViewById(R.id.webview);
         progressBar = findViewById(R.id.webview_progress);
@@ -227,14 +231,6 @@ public class WebViewMainActivity extends AppCompatActivity {
         super.onDestroy();
     }
 
-    private void applySystemBarColors() {
-        getWindow().setStatusBarColor(Color.parseColor("#FBF7F2"));
-        getWindow().setNavigationBarColor(Color.parseColor("#000000"));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        }
-    }
-
     @SuppressLint("SetJavaScriptEnabled")
     private void configureWebView(WebView view) {
         WebSettings settings = view.getSettings();
@@ -242,8 +238,10 @@ public class WebViewMainActivity extends AppCompatActivity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        // file:// stays blocked; content:// must be allowed so <input type=file> gallery
+        // picks (profile photos / selfie) can be read by WebView without crashing.
         settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
+        settings.setAllowContentAccess(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
             settings.setAllowFileAccessFromFileURLs(false);
             settings.setAllowUniversalAccessFromFileURLs(false);
@@ -270,7 +268,19 @@ public class WebViewMainActivity extends AppCompatActivity {
                 WebView view,
                 ValueCallback<Uri[]> filePathCallback,
                 FileChooserParams fileChooserParams) {
-            return fileChooserHelper.onShowFileChooser(view, filePathCallback, fileChooserParams);
+            try {
+                return fileChooserHelper.onShowFileChooser(view, filePathCallback, fileChooserParams);
+            } catch (RuntimeException ex) {
+                Log.e(TAG, "onShowFileChooser failed", ex);
+                if (filePathCallback != null) {
+                    try {
+                        filePathCallback.onReceiveValue(null);
+                    } catch (RuntimeException ignored) {
+                        // no-op
+                    }
+                }
+                return false;
+            }
         }
 
         @Override

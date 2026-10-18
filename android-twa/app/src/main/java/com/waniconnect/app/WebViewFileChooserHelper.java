@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.util.Log;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -23,8 +22,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Handles WebView {@link WebChromeClient#onShowFileChooser} via the system document picker.
- * No CAMERA permission — users pick photos/PDFs from gallery/files (same as Play v2 footprint).
+ * Handles WebView {@link WebChromeClient#onShowFileChooser} for profile photos / selfie uploads.
+ *
+ * Uses {@link Intent#ACTION_GET_CONTENT} (one-shot read) — not persistable document grants —
+ * so gallery/Photos URIs work reliably inside WebView without CAMERA permission.
  */
 public class WebViewFileChooserHelper {
 
@@ -32,6 +33,7 @@ public class WebViewFileChooserHelper {
 
     private final AppCompatActivity activity;
 
+    @Nullable
     private ValueCallback<Uri[]> filePathCallback;
 
     private final ActivityResultLauncher<Intent> chooserLauncher;
@@ -48,9 +50,8 @@ public class WebViewFileChooserHelper {
             @NonNull WebView webView,
             @NonNull ValueCallback<Uri[]> callback,
             @NonNull WebChromeClient.FileChooserParams params) {
-        if (filePathCallback != null) {
-            filePathCallback.onReceiveValue(null);
-        }
+        // Cancel any previous pending callback before replacing it.
+        cancelCallback();
         filePathCallback = callback;
 
         try {
@@ -58,6 +59,11 @@ public class WebViewFileChooserHelper {
             return true;
         } catch (ActivityNotFoundException ex) {
             Log.e(TAG, "No activity found to handle file chooser", ex);
+            cancelCallback();
+            return false;
+        } catch (RuntimeException ex) {
+            // OEM / intent resolution failures must never crash the activity.
+            Log.e(TAG, "Failed to launch file chooser", ex);
             cancelCallback();
             return false;
         }
@@ -70,57 +76,47 @@ public class WebViewFileChooserHelper {
     private Intent buildChooserIntent(WebChromeClient.FileChooserParams params) {
         boolean allowMultiple = params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
         String[] acceptTypes = params.getAcceptTypes();
+        String primaryType = resolvePrimaryMimeType(acceptTypes);
+        String[] extraTypes = buildExtraMimeTypes(acceptTypes);
 
-        Intent pickIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        Intent pickIntent = new Intent(Intent.ACTION_GET_CONTENT);
         pickIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        pickIntent.setType(resolvePrimaryMimeType(acceptTypes));
+        pickIntent.setType(primaryType);
         if (allowMultiple) {
             pickIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         }
-        pickIntent.putExtra(Intent.EXTRA_MIME_TYPES, buildExtraMimeTypes(acceptTypes));
-        pickIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        if (extraTypes.length > 0 && !(extraTypes.length == 1 && "*/*".equals(extraTypes[0]))) {
+            pickIntent.putExtra(Intent.EXTRA_MIME_TYPES, extraTypes);
+        }
 
         return Intent.createChooser(pickIntent, activity.getString(R.string.webview_file_chooser_title));
     }
 
     private void deliverParsedResult(int resultCode, @Nullable Intent data) {
-        if (filePathCallback == null) {
+        ValueCallback<Uri[]> callback = filePathCallback;
+        filePathCallback = null;
+        if (callback == null) {
             return;
         }
 
-        Uri[] uris = parseResultUris(resultCode, data);
-        if (uris != null) {
-            for (Uri uri : uris) {
-                if (uri == null) {
-                    continue;
-                }
-                try {
-                    activity.grantUriPermission(
-                            activity.getPackageName(),
-                            uri,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                        final int takeFlags = data != null
-                                ? data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-                                : Intent.FLAG_GRANT_READ_URI_PERMISSION;
-                        if (takeFlags != 0) {
-                            activity.getContentResolver().takePersistableUriPermission(uri, takeFlags);
-                        }
-                    }
-                } catch (SecurityException ex) {
-                    Log.w(TAG, "Unable to persist URI permission for " + uri, ex);
-                }
-            }
+        Uri[] uris = null;
+        try {
+            // Official parser when available (API 21+).
+            uris = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "FileChooserParams.parseResult failed; falling back", ex);
+            uris = parseResultUrisFallback(resultCode, data);
         }
 
-        filePathCallback.onReceiveValue(uris);
-        filePathCallback = null;
+        try {
+            callback.onReceiveValue(uris);
+        } catch (RuntimeException ex) {
+            Log.e(TAG, "filePathCallback.onReceiveValue failed", ex);
+        }
     }
 
     @Nullable
-    private Uri[] parseResultUris(int resultCode, @Nullable Intent data) {
+    private Uri[] parseResultUrisFallback(int resultCode, @Nullable Intent data) {
         if (resultCode != Activity.RESULT_OK || data == null) {
             return null;
         }
@@ -143,7 +139,11 @@ public class WebViewFileChooserHelper {
 
     private void cancelCallback() {
         if (filePathCallback != null) {
-            filePathCallback.onReceiveValue(null);
+            try {
+                filePathCallback.onReceiveValue(null);
+            } catch (RuntimeException ex) {
+                Log.w(TAG, "cancelCallback onReceiveValue failed", ex);
+            }
             filePathCallback = null;
         }
     }
