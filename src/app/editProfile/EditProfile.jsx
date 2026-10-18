@@ -45,6 +45,11 @@ import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { getVerificationStatus } from '../../services/verificationService';
 import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
 import {
+  PROFILE_PHOTO_ACCEPT,
+  contentTypeForProfilePhotoUpload,
+  isProfilePhotoCandidate,
+} from '../utils/profilePhotoFile';
+import {
   EMPTY_ADDRESS,
   EMPTY_BUSINESS,
   EMPTY_EDUCATION,
@@ -126,7 +131,6 @@ const inputCls = 'w-full min-h-[48px] box-border py-2.5 px-0 sm:px-4 sm:rounded-
 const PHOTO_MAX = 4;
 const PHOTO_MAX_MB = 5;
 const PHOTO_MIN_DIM = 200;
-const PHOTO_ACCEPTED = ['image/jpeg', 'image/jpg', 'image/png'];
 
 function loadImageDimensions(objectUrl) {
   return new Promise((resolve, reject) => {
@@ -645,7 +649,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain, p
       {photos.length === 0 ? (
         /* ── Empty state: big prominent CTA ── */
         <label className="block w-full cursor-pointer">
-          <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
+          <input type="file" accept={PROFILE_PHOTO_ACCEPT} multiple className="hidden"
             onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
           <div className="rounded-3xl border-2 border-dashed border-[#6B1428]/30 bg-[#FDF8F3] dark:bg-[#2a1f14] hover:border-[#6B1428] hover:bg-[#F5E6D3] dark:hover:bg-[#3a2a1a] active:scale-[0.99] transition-all flex flex-col items-center justify-center gap-4 py-12 px-6 text-center">
             <div className="w-20 h-20 rounded-3xl bg-[#6B142815] dark:bg-[#E8D5A325] flex items-center justify-center">
@@ -715,7 +719,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain, p
             {/* Add more tile — only if slots remain */}
             {remainingSlots > 0 && (
               <label className="rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-border hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-muted active:bg-[#FDF8F3] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5 px-1" style={{ aspectRatio: '1/1' }}>
-                <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
+                <input type="file" accept={PROFILE_PHOTO_ACCEPT} multiple className="hidden"
                   onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
                 <Plus className="w-6 h-6 text-[#9CA3AF]" />
                 <span className="text-[9px] font-semibold text-[#9CA3AF] text-center leading-tight px-1">
@@ -737,7 +741,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain, p
       {/* Add more button when photos exist but slots remain */}
       {photos.length > 0 && remainingSlots > 0 && (
         <label className="mt-3 flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl border border-dashed border-[#6B1428]/40 text-[#6B1428] dark:text-[#E8D5A3] text-sm font-semibold hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors cursor-pointer">
-          <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
+          <input type="file" accept={PROFILE_PHOTO_ACCEPT} multiple className="hidden"
             onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
           <Plus className="w-4 h-4" /> Add more photos ({remainingSlots} left)
         </label>
@@ -1689,6 +1693,11 @@ export function EditProfileScreen() {
   const handlePhotoAdd = async (files) => {
     setPhotoError('');
     const incoming = Array.from(files || []);
+    if (!incoming.length) {
+      // Android Photo Picker + extension-only accept often yields an empty FileList.
+      setPhotoError('Could not read the selected photo. Please try again or pick a JPG/PNG.');
+      return;
+    }
     if (photos.length >= PHOTO_MAX) {
       setPhotoError(`You can upload a maximum of ${PHOTO_MAX} photos.`);
       return;
@@ -1700,7 +1709,7 @@ export function EditProfileScreen() {
     }
 
     for (const file of incoming.slice(0, slots)) {
-      if (!PHOTO_ACCEPTED.includes(file.type)) {
+      if (!isProfilePhotoCandidate(file)) {
         setPhotoError('Only JPG and PNG images are allowed.');
         continue;
       }
@@ -1713,6 +1722,7 @@ export function EditProfileScreen() {
         continue;
       }
 
+      const contentType = contentTypeForProfilePhotoUpload(file);
       const previewUrl = URL.createObjectURL(file);
       try {
         const { width, height } = await loadImageDimensions(previewUrl);
@@ -1725,12 +1735,13 @@ export function EditProfileScreen() {
           ...prev,
           {
             file,
-            name: file.name,
+            name: file.name || `photo.${contentType === 'image/png' ? 'png' : 'jpg'}`,
             size: file.size,
+            contentType,
             url: previewUrl,   // blob URL for local preview; replaced with CF URL after upload
             previewUrl,
             storageKey: null,  // set after S3 upload
-            caption: file.name,
+            caption: file.name || 'photo',
           },
         ]);
       } catch (error) {
@@ -1911,13 +1922,14 @@ export function EditProfileScreen() {
         continue;
       }
       try {
+        const contentType = photo.contentType || contentTypeForProfilePhotoUpload(photo.file);
         const { uploadUrl, storageKey, publicUrl } = await presignProfilePhoto(
-          photo.file.type,
+          contentType,
           photo.file.size,
         );
         const uploadResponse = await fetch(uploadUrl, {
           method: 'PUT',
-          headers: { 'Content-Type': photo.file.type },
+          headers: { 'Content-Type': contentType },
           body: photo.file,
         });
         if (!uploadResponse.ok) {

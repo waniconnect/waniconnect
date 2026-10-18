@@ -16,4 +16,6 @@
 <paths>
     <files-path path="twa_splash/" name="twa_splash" />
     <cache-path path="camera/" name="camera_cache" />
+    <!-- Materialized gallery picks for WebView <input type=file> -->
+    <cache-path path="uploads/" name="upload_cache" />
 </paths>

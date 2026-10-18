@@ -25,6 +25,10 @@ import { isValidNationalPhone } from '../../components/PhoneInput';
 import { coercePhoneParts } from '../../utils/phoneData';
 import { emptyLocationFields } from '../../utils/locationData';
 import {
+  contentTypeForProfilePhotoUpload,
+  isProfilePhotoCandidate,
+} from '../../utils/profilePhotoFile';
+import {
   ProfileForScreen,
   SignupLangScreen,
 } from './SignupMobile';
@@ -799,10 +803,11 @@ export function SignupScreen() {
     const uploaded = await Promise.all(currentPhotos.map(async (photo) => {
       if (photo.storageKey && photo.url) return photo;
       if (!photo.file) throw new Error(`Please reselect ${photo.name || 'the photo'} before continuing.`);
-      const { uploadUrl, storageKey, publicUrl } = await presignProfilePhoto(photo.file.type, photo.file.size);
+      const contentType = photo.contentType || contentTypeForProfilePhotoUpload(photo.file);
+      const { uploadUrl, storageKey, publicUrl } = await presignProfilePhoto(contentType, photo.file.size);
       const uploadResponse = await fetch(uploadUrl, {
         method: 'PUT',
-        headers: { 'Content-Type': photo.file.type },
+        headers: { 'Content-Type': contentType },
         body: photo.file,
       });
       if (!uploadResponse.ok) throw new Error(`Photo upload failed with status ${uploadResponse.status}.`);
@@ -812,7 +817,7 @@ export function SignupScreen() {
         url: publicUrl,
         storageKey,
         caption: photo.name,
-        contentType: photo.file.type,
+        contentType,
       };
     }));
     photosRef.current = uploaded;
@@ -1331,11 +1336,14 @@ export function SignupScreen() {
   const PHOTO_MAX = 4;
   const PHOTO_MAX_MB = 5;
   const PHOTO_MIN_DIM = 200;
-  const PHOTO_ACCEPTED = ['image/jpeg', 'image/jpg', 'image/png'];
 
   const handlePhotoAdd = (files) => {
     setPhotoError('');
     const incoming = Array.from(files || []);
+    if (!incoming.length) {
+      setPhotoError('Could not read the selected photo. Please try again or pick a JPG/PNG.');
+      return;
+    }
     if (photos.length >= PHOTO_MAX) {
       setPhotoError(`You can upload a maximum of ${PHOTO_MAX} photos.`);
       return;
@@ -1345,7 +1353,7 @@ export function SignupScreen() {
       setPhotoError(`Only ${slots} more photo(s) can be added. Extra files were ignored.`);
     }
     incoming.slice(0, slots).forEach((file) => {
-      if (!PHOTO_ACCEPTED.includes(file.type)) {
+      if (!isProfilePhotoCandidate(file)) {
         setPhotoError('Only JPG and PNG images are allowed.');
         return;
       }
@@ -1358,6 +1366,7 @@ export function SignupScreen() {
         return;
       }
 
+      const contentType = contentTypeForProfilePhotoUpload(file);
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
@@ -1366,7 +1375,14 @@ export function SignupScreen() {
           URL.revokeObjectURL(url);
           return;
         }
-        setPhotos((prev) => [...prev, { _key: createUiKey(), file, url, name: file.name, size: file.size, contentType: file.type }]);
+        setPhotos((prev) => [...prev, {
+          _key: createUiKey(),
+          file,
+          url,
+          name: file.name || `photo.${contentType === 'image/png' ? 'png' : 'jpg'}`,
+          size: file.size,
+          contentType,
+        }]);
       };
       img.onerror = () => {
         setPhotoError('Could not read the image. Please try a different file.');
