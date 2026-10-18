@@ -8,7 +8,7 @@
  */
 
 export const PROFILE_PHOTO_ACCEPT =
-  'image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png';
+  'image/*,image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png';
 
 export const PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 

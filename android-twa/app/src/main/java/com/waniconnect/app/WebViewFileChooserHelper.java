@@ -1,10 +1,9 @@
 package com.waniconnect.app;
 
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
-import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
@@ -25,18 +24,20 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 /**
- * Handles WebView {@link WebChromeClient#onShowFileChooser} for profile photos / selfie uploads.
+ * WebView {@link WebChromeClient#onShowFileChooser} for profile photos / selfie uploads.
  *
- * Uses {@link Intent#ACTION_GET_CONTENT} (one-shot read). Selected content:// URIs are copied into
- * app cache with a real filename + extension so Chromium's &lt;input type=file accept&gt; matching
- * and File.type resolution work (Android Photo Picker often returns blank MIME / no extension).
+ * Uses AndroidX {@link ActivityResultContracts.GetContent} / {@link ActivityResultContracts.GetMultipleContents}
+ * (not Intent.createChooser + FileChooserParams.parseResult) — MIUI/Photo Picker often returns
+ * results that parseResult treats as cancel, which yields an empty &lt;input type=file&gt; FileList.
+ *
+ * Selected URIs are copied into app-cache with a real filename/extension and exposed via FileProvider,
+ * with read grants to the current WebView package (separate UID from the host app on many devices).
  */
 public class WebViewFileChooserHelper {
 
@@ -49,35 +50,56 @@ public class WebViewFileChooserHelper {
     @Nullable
     private ValueCallback<Uri[]> filePathCallback;
 
-    private final ActivityResultLauncher<Intent> chooserLauncher;
+    @Nullable
+    private WeakReference<WebView> webViewRef;
+
+    private final ActivityResultLauncher<String> singleContentLauncher;
+    private final ActivityResultLauncher<String> multipleContentLauncher;
 
     public WebViewFileChooserHelper(@NonNull AppCompatActivity activity, @NonNull String fileProviderAuthority) {
         this.activity = activity;
         this.fileProviderAuthority = fileProviderAuthority;
 
-        chooserLauncher = activity.registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> deliverParsedResult(result.getResultCode(), result.getData()));
+        singleContentLauncher = activity.registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> deliverUris(uri != null ? new Uri[]{uri} : null));
+
+        multipleContentLauncher = activity.registerForActivityResult(
+                new ActivityResultContracts.GetMultipleContents(),
+                uris -> {
+                    if (uris == null || uris.isEmpty()) {
+                        deliverUris(null);
+                    } else {
+                        deliverUris(uris.toArray(new Uri[0]));
+                    }
+                });
     }
 
     public boolean onShowFileChooser(
             @NonNull WebView webView,
             @NonNull ValueCallback<Uri[]> callback,
             @NonNull WebChromeClient.FileChooserParams params) {
-        // Cancel any previous pending callback before replacing it.
         cancelCallback();
         filePathCallback = callback;
+        webViewRef = new WeakReference<>(webView);
+
+        boolean allowMultiple = params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
+        String mime = resolveLaunchMime(params.getAcceptTypes());
+        Log.i(TAG, "Launch GetContent mime=" + mime + " multiple=" + allowMultiple);
 
         try {
-            chooserLauncher.launch(buildChooserIntent(params));
+            if (allowMultiple) {
+                multipleContentLauncher.launch(mime);
+            } else {
+                singleContentLauncher.launch(mime);
+            }
             return true;
         } catch (ActivityNotFoundException ex) {
-            Log.e(TAG, "No activity found to handle file chooser", ex);
+            Log.e(TAG, "No activity for GetContent", ex);
             cancelCallback();
             return false;
         } catch (RuntimeException ex) {
-            // OEM / intent resolution failures must never crash the activity.
-            Log.e(TAG, "Failed to launch file chooser", ex);
+            Log.e(TAG, "Failed to launch GetContent", ex);
             cancelCallback();
             return false;
         }
@@ -85,60 +107,64 @@ public class WebViewFileChooserHelper {
 
     public void onDestroy() {
         cancelCallback();
-    }
-
-    private Intent buildChooserIntent(WebChromeClient.FileChooserParams params) {
-        boolean allowMultiple = params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE;
-        String[] acceptTypes = params.getAcceptTypes();
-        // Prefer image/* for gallery picks so Photo Picker is not locked to a single subtype.
-        String primaryType = acceptsImagesOnly(acceptTypes) ? "image/*" : resolvePrimaryMimeType(acceptTypes);
-        String[] extraTypes = buildExtraMimeTypes(acceptTypes);
-
-        Intent pickIntent = new Intent(Intent.ACTION_GET_CONTENT);
-        pickIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        pickIntent.setType(primaryType);
-        pickIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        if (allowMultiple) {
-            pickIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        }
-        if (extraTypes.length > 0
-                && !("image/*".equals(primaryType) && acceptsImagesOnly(acceptTypes))
-                && !(extraTypes.length == 1 && "*/*".equals(extraTypes[0]))) {
-            pickIntent.putExtra(Intent.EXTRA_MIME_TYPES, extraTypes);
-        }
-
-        return Intent.createChooser(pickIntent, activity.getString(R.string.webview_file_chooser_title));
-    }
-
-    private void deliverParsedResult(int resultCode, @Nullable Intent data) {
-        ValueCallback<Uri[]> callback = filePathCallback;
-        filePathCallback = null;
-        if (callback == null) {
-            return;
-        }
-
-        Uri[] uris = null;
-        try {
-            uris = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
-        } catch (RuntimeException ex) {
-            Log.w(TAG, "FileChooserParams.parseResult failed; falling back", ex);
-            uris = parseResultUrisFallback(resultCode, data);
-        }
-
-        if (uris != null && uris.length > 0) {
-            uris = materializeReadableUris(uris);
-        }
-
-        try {
-            callback.onReceiveValue(uris);
-        } catch (RuntimeException ex) {
-            Log.e(TAG, "filePathCallback.onReceiveValue failed", ex);
-        }
+        webViewRef = null;
     }
 
     /**
-     * Copy content:// picks into cache with a proper extension so WebView File.type / accept work.
+     * QA / smoke: deliver a content Uri through the same materialize + callback path used in production.
+     * Returns false if there is no pending WebView file callback.
      */
+    public boolean debugDeliverUri(@NonNull Uri uri) {
+        if (filePathCallback == null) {
+            Log.w(TAG, "debugDeliverUri: no pending callback");
+            return false;
+        }
+        deliverUris(new Uri[]{uri});
+        return true;
+    }
+
+    /**
+     * QA / smoke: materialize a Uri the same way production does (no WebView callback required).
+     */
+    @Nullable
+    public Uri debugMaterialize(@NonNull Uri source) {
+        return copyToUploadCache(source);
+    }
+
+    private void deliverUris(@Nullable Uri[] sourceUris) {
+        ValueCallback<Uri[]> callback = filePathCallback;
+        filePathCallback = null;
+        if (callback == null) {
+            Log.w(TAG, "deliverUris: callback already cleared");
+            return;
+        }
+
+        if (sourceUris == null || sourceUris.length == 0) {
+            Log.i(TAG, "deliverUris: user cancelled / empty");
+            safeReceive(callback, null);
+            return;
+        }
+
+        Log.i(TAG, "deliverUris: incoming count=" + sourceUris.length + " first=" + sourceUris[0]);
+        Uri[] materialized = materializeReadableUris(sourceUris);
+        if (materialized == null || materialized.length == 0) {
+            Log.e(TAG, "deliverUris: materialize produced nothing; cancelling");
+            safeReceive(callback, null);
+            return;
+        }
+
+        Log.i(TAG, "deliverUris: delivering count=" + materialized.length + " first=" + materialized[0]);
+        safeReceive(callback, materialized);
+    }
+
+    private static void safeReceive(@NonNull ValueCallback<Uri[]> callback, @Nullable Uri[] uris) {
+        try {
+            callback.onReceiveValue(uris);
+        } catch (RuntimeException ex) {
+            Log.e(TAG, "onReceiveValue failed", ex);
+        }
+    }
+
     @Nullable
     private Uri[] materializeReadableUris(@NonNull Uri[] sourceUris) {
         List<Uri> out = new ArrayList<>(sourceUris.length);
@@ -148,22 +174,46 @@ public class WebViewFileChooserHelper {
             }
             Uri local = copyToUploadCache(source);
             if (local != null) {
+                grantReadToWebViewAndSelf(local);
                 out.add(local);
             } else {
-                // Fall back to original URI rather than dropping the pick entirely.
-                Log.w(TAG, "Cache copy failed; passing original URI " + source);
-                try {
-                    activity.grantUriPermission(
-                            activity.getPackageName(),
-                            source,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } catch (SecurityException ignored) {
-                    // no-op
-                }
+                Log.w(TAG, "Cache copy failed; granting original URI " + source);
+                grantReadToWebViewAndSelf(source);
                 out.add(source);
             }
         }
         return out.isEmpty() ? null : out.toArray(new Uri[0]);
+    }
+
+    private void grantReadToWebViewAndSelf(@NonNull Uri uri) {
+        int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
+        try {
+            activity.grantUriPermission(activity.getPackageName(), uri, flags);
+        } catch (SecurityException ex) {
+            Log.w(TAG, "grant self failed", ex);
+        }
+        try {
+            PackageInfo webViewPkg = WebView.getCurrentWebViewPackage();
+            if (webViewPkg != null && webViewPkg.packageName != null) {
+                activity.grantUriPermission(webViewPkg.packageName, uri, flags);
+                Log.i(TAG, "Granted read to WebView package " + webViewPkg.packageName);
+            }
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "WebView.getCurrentWebViewPackage grant failed", ex);
+        }
+        // Common WebView package ids across OEMs / updates.
+        for (String pkg : new String[]{
+                "com.google.android.webview",
+                "com.android.webview",
+                "com.google.android.gms.webview",
+                "com.android.chrome"
+        }) {
+            try {
+                activity.grantUriPermission(pkg, uri, flags);
+            } catch (SecurityException ignored) {
+                // Package may be absent.
+            }
+        }
     }
 
     @Nullable
@@ -185,12 +235,9 @@ public class WebViewFileChooserHelper {
             Log.e(TAG, "Unable to create upload cache dir");
             return null;
         }
-
-        // Prune old cached picks so cache does not grow unbounded.
         pruneUploadCache(dir);
 
         File dest = new File(dir, "pick_" + System.currentTimeMillis() + "." + ext);
-
         try (InputStream in = resolver.openInputStream(source);
              OutputStream output = new FileOutputStream(dest)) {
             if (in == null) {
@@ -220,15 +267,12 @@ public class WebViewFileChooserHelper {
 
         try {
             Uri shared = FileProvider.getUriForFile(activity, fileProviderAuthority, dest);
-            activity.grantUriPermission(
-                    activity.getPackageName(),
-                    shared,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            Log.i(TAG, "Materialized pick mime=" + safeMime + " ext=" + ext + " size=" + dest.length());
+            Log.i(TAG, "Materialized pick mime=" + safeMime + " ext=" + ext
+                    + " size=" + dest.length() + " uri=" + shared);
             return shared;
         } catch (RuntimeException ex) {
             Log.e(TAG, "FileProvider URI failed", ex);
-            return Uri.fromFile(dest);
+            return null;
         }
     }
 
@@ -293,28 +337,6 @@ public class WebViewFileChooserHelper {
         return "image/jpeg";
     }
 
-    @Nullable
-    private Uri[] parseResultUrisFallback(int resultCode, @Nullable Intent data) {
-        if (resultCode != Activity.RESULT_OK || data == null) {
-            return null;
-        }
-
-        ClipData clipData = data.getClipData();
-        if (clipData != null && clipData.getItemCount() > 0) {
-            List<Uri> uris = new ArrayList<>();
-            for (int i = 0; i < clipData.getItemCount(); i++) {
-                Uri uri = clipData.getItemAt(i).getUri();
-                if (uri != null) {
-                    uris.add(uri);
-                }
-            }
-            return uris.isEmpty() ? null : uris.toArray(new Uri[0]);
-        }
-
-        Uri single = data.getData();
-        return single != null ? new Uri[]{single} : null;
-    }
-
     private void cancelCallback() {
         if (filePathCallback != null) {
             try {
@@ -326,78 +348,32 @@ public class WebViewFileChooserHelper {
         }
     }
 
-    private boolean acceptsImagesOnly(@Nullable String[] acceptTypes) {
-        if (acceptTypes == null || acceptTypes.length == 0) {
-            return false;
-        }
-        boolean sawImage = false;
-        for (String raw : acceptTypes) {
-            if (raw == null || raw.trim().isEmpty()) {
-                continue;
-            }
-            String type = raw.trim().toLowerCase(Locale.US);
-            if (type.equals("image/*") || type.startsWith("image/") || type.equals(".jpg")
-                    || type.equals(".jpeg") || type.equals(".png") || type.equals(".webp")) {
-                sawImage = true;
-                continue;
-            }
-            if (type.equals("application/pdf") || type.equals(".pdf") || type.contains("pdf")) {
-                return false;
-            }
-        }
-        return sawImage;
-    }
-
-    private String resolvePrimaryMimeType(@Nullable String[] acceptTypes) {
+    @NonNull
+    private String resolveLaunchMime(@Nullable String[] acceptTypes) {
         if (acceptTypes == null || acceptTypes.length == 0) {
             return "*/*";
         }
+        boolean sawImage = false;
+        boolean sawPdf = false;
         for (String raw : acceptTypes) {
             if (raw == null || raw.trim().isEmpty()) {
                 continue;
             }
             String type = raw.trim().toLowerCase(Locale.US);
-            if (type.contains("/")) {
-                return type;
-            }
-            if (type.equals(".jpg") || type.equals(".jpeg")) {
-                return "image/jpeg";
-            }
-            if (type.equals(".png")) {
-                return "image/png";
-            }
-            if (type.equals(".pdf")) {
-                return "application/pdf";
+            if (type.equals("image/*") || type.startsWith("image/")
+                    || type.equals(".jpg") || type.equals(".jpeg")
+                    || type.equals(".png") || type.equals(".webp")) {
+                sawImage = true;
+            } else if (type.contains("pdf") || type.equals(".pdf")) {
+                sawPdf = true;
             }
         }
-        if (acceptsImagesOnly(acceptTypes)) {
+        if (sawImage && !sawPdf) {
             return "image/*";
         }
+        if (sawPdf && !sawImage) {
+            return "application/pdf";
+        }
         return "*/*";
-    }
-
-    private String[] buildExtraMimeTypes(@Nullable String[] acceptTypes) {
-        Set<String> mimeTypes = new LinkedHashSet<>();
-        if (acceptTypes != null) {
-            for (String raw : acceptTypes) {
-                if (raw == null || raw.trim().isEmpty()) {
-                    continue;
-                }
-                String type = raw.trim().toLowerCase(Locale.US);
-                if (type.contains("/")) {
-                    mimeTypes.add(type);
-                } else if (type.equals(".jpg") || type.equals(".jpeg")) {
-                    mimeTypes.add("image/jpeg");
-                } else if (type.equals(".png")) {
-                    mimeTypes.add("image/png");
-                } else if (type.equals(".pdf")) {
-                    mimeTypes.add("application/pdf");
-                }
-            }
-        }
-        if (mimeTypes.isEmpty()) {
-            mimeTypes.add("*/*");
-        }
-        return mimeTypes.toArray(new String[0]);
     }
 }

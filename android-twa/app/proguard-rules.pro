@@ -2,11 +2,14 @@
 -keepclassmembers class com.waniconnect.app.WaniPushBridge {
     @android.webkit.JavascriptInterface <methods>;
 }
+-keepclassmembers class com.waniconnect.app.PhotoUploadSmokeActivity$Bridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
 -keep class com.waniconnect.app.WebViewMainActivity { *; }
 -keep class com.waniconnect.app.WebViewFileChooserHelper { *; }
 -keep class com.waniconnect.app.WaniNotificationHelper { *; }
+-keep class com.waniconnect.app.PhotoUploadSmokeActivity { *; }
 
-# Bubblewrap / TWA rollback classes kept for compile compatibility.
--keep class com.waniconnect.app.LauncherActivity { *; }
--keep class com.waniconnect.app.DelegationService { *; }
+# Prefer shrinking unused AndroidX IconCompat bitmap helpers if nothing keeps them.
+-dontwarn androidx.core.graphics.drawable.IconCompat**

@@ -14,14 +14,13 @@
      limitations under the License.
 -->
 
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.waniconnect.app">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Keep phone portrait UX without excluding tablets/TV/car on Play device catalog. -->
+    <!-- Keep phone UX without excluding tablets/TV/car on Play device catalog. -->
     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -34,19 +33,24 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/appName"
         android:networkSecurityConfig="@xml/network_security_config"
+        android:resizeableActivity="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.WaniConnect.WebView"
         android:usesCleartextTraffic="false">
 
-        <!-- Phase 1: primary WebView launcher -->
+        <!--
+          Primary WebView launcher.
+          No android:screenOrientation — Android 16 ignores portrait locks on large screens
+          and Play Console flags PORTRAIT restrictions.
+        -->
         <activity
             android:name=".WebViewMainActivity"
             android:alwaysRetainTaskState="true"
-            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="true"
             android:label="@string/launcherName"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
+            android:resizeableActivity="true"
             android:theme="@style/Theme.WaniConnect.WebView">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -61,82 +65,14 @@
                     android:host="@string/hostName"
                     android:scheme="https" />
             </intent-filter>
-
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- TWA rollback: preserved but disabled (not launcher) -->
+        <!-- Adb QA only (no launcher icon): photo FileList delivery smoke test -->
         <activity
-            android:name="LauncherActivity"
-            android:alwaysRetainTaskState="true"
-            android:enabled="false"
-            android:exported="false"
-            android:label="@string/launcherName">
-            <meta-data
-                android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="@string/launchUrl" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
-                android:resource="@color/colorPrimary" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK"
-                android:resource="@color/colorPrimaryDark" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
-                android:resource="@color/navigationColor" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK"
-                android:resource="@color/navigationColorDark" />
-            <meta-data
-                android:name="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR"
-                android:resource="@color/navigationDividerColor" />
-            <meta-data
-                android:name="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR_DARK"
-                android:resource="@color/navigationDividerColorDark" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"
-                android:resource="@drawable/splash" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR"
-                android:resource="@color/backgroundColor" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION"
-                android:value="@integer/splashScreenFadeOutDuration" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY"
-                android:value="@string/providerAuthority" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY"
-                android:value="@string/fallbackType" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION"
-                android:value="@string/orientation" />
-            <meta-data
-                android:name="android.support.customtabs.trusted.DISPLAY_OVERRIDE"
-                android:resource="@array/display_override" />
-        </activity>
-
-        <!-- TWA support components: disabled, kept for rollback -->
-        <activity
-            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
-            android:enabled="false"
-            android:excludeFromRecents="true"
-            android:exported="false" />
-        <activity
-            android:name="com.google.androidbrowserhelper.trusted.FocusActivity"
-            android:enabled="false"
-            android:exported="false" />
-        <activity
-            android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"
-            android:configChanges="orientation|screenSize"
-            android:enabled="false"
-            android:exported="false" />
-        <activity
-            android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
-            android:enabled="false"
-            android:exported="false" />
+            android:name=".PhotoUploadSmokeActivity"
+            android:exported="true"
+            android:label="PhotoUploadSmoke"
+            android:theme="@style/Theme.WaniConnect.WebView" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -147,11 +83,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/filepaths" />
         </provider>
-
-        <service
-            android:name=".DelegationService"
-            android:enabled="false"
-            android:exported="false" />
 
     </application>
 </manifest>

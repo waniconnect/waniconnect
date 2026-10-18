@@ -7,6 +7,7 @@ import {
 
 describe('profilePhotoFile', () => {
   it('includes MIME types in accept (not extensions alone)', () => {
+    expect(PROFILE_PHOTO_ACCEPT).toContain('image/*');
     expect(PROFILE_PHOTO_ACCEPT).toContain('image/jpeg');
     expect(PROFILE_PHOTO_ACCEPT).toContain('image/png');
     expect(PROFILE_PHOTO_ACCEPT).toContain('.jpg');
