@@ -2272,12 +2272,26 @@ export class AuthService {
 		});
 
 		const verifyUrl = `${this.frontendBaseUrl()}/verify-email?token=${encodeURIComponent(rawToken)}`;
-		await this.emailService.sendEmailVerificationLink({
-			to: destination,
-			verifyUrl,
-			name: user.fullName || user.firstName,
-			expiresAt,
-		});
+		try {
+			await this.emailService.sendEmailVerificationLink({
+				to: destination,
+				verifyUrl,
+				name: user.fullName || user.firstName,
+				expiresAt,
+			});
+		} catch (err) {
+			// Do not leave a cooldown/token behind when ZeptoMail (or any provider) fails —
+			// otherwise users see a generic failure and then cannot retry for a minute.
+			await this.prisma.user.update({
+				where: { id: user.id },
+				data: {
+					emailVerificationTokenHash: null,
+					emailVerificationExpiresAt: null,
+					emailVerificationSentAt: null,
+				},
+			});
+			throw err;
+		}
 
 		return {
 			success: true,
