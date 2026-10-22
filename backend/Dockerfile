@@ -6,7 +6,8 @@
 # ---------------------------------------------------------------------------
 
 # ── Stage 1: builder ───────────────────────────────────────────────────────
-FROM node:22-alpine AS builder
+# Pinned for Oct 2026 Node security release (CVE-2026-111497 et al.) — do not float to unpatched 22.x.
+FROM node:22.23.4-alpine AS builder
 
 WORKDIR /app
 
@@ -27,7 +28,7 @@ RUN npm prune --omit=dev
 
 
 # ── Stage 2: runner ────────────────────────────────────────────────────────
-FROM node:22-alpine AS runner
+FROM node:22.23.4-alpine AS runner
 
 WORKDIR /app
 

@@ -1,7 +1,8 @@
 # WaniConnect frontend (CRA) — multi-stage build → nginx SPA
 # Build args bake REACT_APP_* into the static bundle (must match backend secrets per env).
 
-FROM node:22-alpine AS builder
+# Pinned for Oct 2026 Node security release (CVE-2026-111497 et al.) — do not float to unpatched 22.x.
+FROM node:22.23.4-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
