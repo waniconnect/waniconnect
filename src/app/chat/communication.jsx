@@ -2017,57 +2017,41 @@ export function ChatScreen() {
   ]);
   const mobileChatShell = isMobileShell;
   // Keep the thread panel fixed on mobile even when closed (off-screen) so open/close is only transform.
-  const {
-    frame: mobileViewportFrame,
-    keyboardOpen,
-    keyboardInset,
-  } = useMobileChatViewport(mobileChatShell);
+  const { frame: mobileViewportFrame, keyboardOpen } = useMobileChatViewport(mobileChatShell);
 
-  const mobileThreadStyle = (() => {
-    if (!mobileChatShell) return undefined;
-    if (!mobileViewportFrame) {
-      return {
-        position: 'fixed',
-        inset: 0,
-        width: '100%',
-        height: 'auto',
-        bottom: keyboardInset > 48 ? keyboardInset : 0,
-        zIndex: 210,
-      };
-    }
-
-    const layoutH = typeof window !== 'undefined' ? window.innerHeight : mobileViewportFrame.height;
-    const vvBottomGap = Math.max(0, layoutH - mobileViewportFrame.top - mobileViewportFrame.height);
-    // VV already shrunk for the keyboard → use frame height.
-    // Overlay keyboard (no VV shrink) → subtract measured inset so composer sits above Gboard.
-    const vvAccountsForKeyboard = keyboardInset > 48 && vvBottomGap >= keyboardInset - 40;
-    const openHeight = vvAccountsForKeyboard
-      ? mobileViewportFrame.height
-      : Math.max(240, layoutH - mobileViewportFrame.top - Math.max(keyboardInset, 0));
-
-    return {
-      position: 'fixed',
-      top: mobileViewportFrame.top,
-      left: mobileViewportFrame.left,
-      width: mobileViewportFrame.width,
-      right: 'auto',
-      zIndex: 210,
-      // Keyboard open: never use bottom:0 — that is what buried the composer under Gboard
-      // when Android WebView failed to shrink visualViewport.
-      // Keyboard closed: stretch to physical bottom so cream covers the home-indicator band.
-      ...(keyboardInset > 48
-        ? {
-            height: openHeight,
-            maxHeight: openHeight,
-            bottom: 'auto',
-          }
-        : {
-            bottom: 0,
-            height: 'auto',
-            maxHeight: 'none',
-          }),
-    };
-  })();
+  // Android Play shell clears IME via native root padding — WebView is already above Gboard.
+  // Browser/iOS: when visualViewport shrinks, lock height to vv so the composer stays visible.
+  // Never invent keyboard height in JS (that caused the floating composer + grey void).
+  const mobileThreadStyle = mobileChatShell
+    ? (mobileViewportFrame
+      ? {
+          position: 'fixed',
+          top: mobileViewportFrame.top,
+          left: mobileViewportFrame.left,
+          width: mobileViewportFrame.width,
+          right: 'auto',
+          zIndex: 210,
+          ...(keyboardOpen
+            ? {
+                height: mobileViewportFrame.height,
+                maxHeight: mobileViewportFrame.height,
+                bottom: 'auto',
+              }
+            : {
+                bottom: 0,
+                height: 'auto',
+                maxHeight: 'none',
+              }),
+        }
+      : {
+          position: 'fixed',
+          inset: 0,
+          width: '100%',
+          height: 'auto',
+          bottom: 0,
+          zIndex: 210,
+        })
+    : undefined;
 
   const focusComposer = () => {
     scrollMessagesToEnd();

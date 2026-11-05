@@ -65,8 +65,8 @@ android {
         applicationId "com.waniconnect.app"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 22
-        versionName "1.0.21"
+        versionCode 23
+        versionName "1.0.22"
         buildConfigField "boolean", "FCM_ENABLED", fcmEnabled.toString()
 
         // The name for the application
