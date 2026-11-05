@@ -168,6 +168,27 @@ html[data-keyboard-open] [data-chat-composer] {
   padding-bottom: 0.5rem;
 }
 
+/*
+ * Belt-and-suspenders for Android WebView / Chrome with VirtualKeyboard overlaysContent:
+ * env(keyboard-inset-height) lifts the immersive chat thread even if JS inset is late.
+ * --wani-keyboard-inset is set by useMobileChatViewport (native bridge + VV + VK API).
+ */
+@media (max-width: 639px) {
+  html[data-chat-immersive] [data-chat-thread] {
+    padding-bottom: max(
+      0px,
+      env(keyboard-inset-height, 0px),
+      var(--wani-keyboard-inset, 0px)
+    );
+    box-sizing: border-box;
+  }
+
+  html[data-chat-immersive][data-keyboard-open] [data-chat-thread] {
+    /* Avoid double-counting when JS already shortened height to clear the keyboard. */
+    padding-bottom: 0;
+  }
+}
+
 @media (min-width: 640px) {
   [data-chat-composer] {
     padding-bottom: 0.75rem;

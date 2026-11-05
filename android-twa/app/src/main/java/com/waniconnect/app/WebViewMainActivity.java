@@ -74,11 +74,11 @@ public class WebViewMainActivity extends AppCompatActivity {
         // Use our helper (not androidx EdgeToEdge) to avoid deprecated bar-color APIs.
         setContentView(R.layout.activity_webview_main);
         View root = findViewById(R.id.webview_root);
-        if (root != null) {
-            WaniEdgeToEdge.enable(this, root);
-        }
-
         webView = findViewById(R.id.webview);
+        if (root != null) {
+            // Pass WebView so IME inset is bridged to JS (__waniImeInsetPx) for chat.
+            WaniEdgeToEdge.enable(this, root, webView);
+        }
         progressBar = findViewById(R.id.webview_progress);
         offlinePanel = findViewById(R.id.offline_panel);
         offlineMessage = findViewById(R.id.offline_message);
