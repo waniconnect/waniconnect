@@ -76,7 +76,7 @@ public class WebViewMainActivity extends AppCompatActivity {
         View root = findViewById(R.id.webview_root);
         webView = findViewById(R.id.webview);
         if (root != null) {
-            // Pass WebView so IME inset is bridged to JS (__waniImeInsetPx) for chat.
+            // IME clearance is native root padding only (do not also subtract inset in JS).
             WaniEdgeToEdge.enable(this, root, webView);
         }
         progressBar = findViewById(R.id.webview_progress);
