@@ -41,6 +41,7 @@ export function getSectionMissingLabels(stepId, ctx) {
     if (!f.maritalStatus) missing.push('Marital status');
     if (!f.community) missing.push('Community');
     if (!f.gotra) missing.push('Gotra');
+    if (!f.candidateDateOfBirth && !f.dob) missing.push('Birth date');
     if (!f.birthPlace && !f.birthTime) missing.push('Birth details');
     if (!f.height) missing.push('Height');
   } else if (stepId === 2) {
@@ -87,6 +88,9 @@ export function buildWhatsLeftItems(ctx) {
   }
   if (!f.community || !f.gotra) {
     items.push({ id: 'community', label: 'Add community & gotra', minutes: 2, action: { view: 'section', step: 1, tab: 'community' } });
+  }
+  if (!f.candidateDateOfBirth && !f.dob) {
+    items.push({ id: 'birth-date', label: 'Add birth date', minutes: 1, action: { view: 'section', step: 1, tab: 'kundali' } });
   }
   if (!f.birthPlace || !f.birthTime) {
     items.push({ id: 'horoscope', label: 'Add birth details', minutes: 2, action: { view: 'section', step: 1, tab: 'kundali' } });

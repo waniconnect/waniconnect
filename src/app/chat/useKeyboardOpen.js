@@ -78,7 +78,9 @@ export function useMobileChatViewport(active) {
 
       const baseline = baselineRef.current ?? vv.height;
       const shrink = baseline - vv.height;
-      const open = shrink > 150;
+      // Android WebView/Gboard often reports a smaller shrink than iOS Safari.
+      // 150px missed real keyboards; 100px still ignores tiny chrome jitter.
+      const open = shrink > 100;
       setKeyboardOpen(open);
       if (open) {
         document.documentElement.setAttribute('data-keyboard-open', 'true');

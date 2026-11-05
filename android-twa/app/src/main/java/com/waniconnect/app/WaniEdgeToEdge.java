@@ -41,11 +41,16 @@ final class WaniEdgeToEdge {
         controller.setAppearanceLightStatusBars(true);
         controller.setAppearanceLightNavigationBars(false);
 
+        // Must include IME. Edge-to-edge (decorFitsSystemWindows=false) disables the
+        // old adjustResize shrink; without Type.ime() padding the soft keyboard overlays
+        // the WebView and chat's "Type a message…" stays hidden under Gboard.
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, windowInsets) -> {
             Insets bars = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
                             | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            int bottom = Math.max(bars.bottom, ime.bottom);
+            v.setPadding(bars.left, bars.top, bars.right, bottom);
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(root);

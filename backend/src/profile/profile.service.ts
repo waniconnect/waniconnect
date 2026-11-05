@@ -521,16 +521,35 @@ export class ProfileService {
 		if (dto.candidateGender !== undefined) {
 			profileData.candidateGender = dto.candidateGender || null;
 		}
+		const clearKundaliDerived =
+			dto.candidateDateOfBirth !== undefined
+			&& (
+				!dto.candidateDateOfBirth
+				|| this.normalizeDateKey(dto.candidateDateOfBirth)
+					!== this.normalizeDateKey(profile.candidateDateOfBirth)
+			);
+
 		if (dto.candidateDateOfBirth !== undefined) {
 			profileData.candidateDateOfBirth = dto.candidateDateOfBirth
 				? this.parseOptionalDate(dto.candidateDateOfBirth)
 				: null;
+			if (profileData.candidateDateOfBirth) {
+				this.assertMinimumAge(
+					profileData.candidateDateOfBirth,
+					dto.candidateGender || profile.candidateGender,
+				);
+			}
 		}
 
 		const updated = await this.prisma.$transaction(async (tx) => {
 			const p = await tx.profile.update({
 				where: { id },
-				data: profileData,
+				data: {
+					...profileData,
+					...(clearKundaliDerived
+						? { rashi: null, nakshatra: null, manglik: null }
+						: {}),
+				},
 			});
 
 			if (p.candidateUserId) {
@@ -585,6 +604,38 @@ export class ProfileService {
 			throw new BadRequestException('Invalid date format');
 		}
 		return parsed;
+	}
+
+	private normalizeDateKey(value: string | Date | null | undefined): string {
+		if (!value) return '';
+		if (value instanceof Date) {
+			if (Number.isNaN(value.getTime())) return '';
+			const y = value.getUTCFullYear();
+			const m = String(value.getUTCMonth() + 1).padStart(2, '0');
+			const d = String(value.getUTCDate()).padStart(2, '0');
+			return `${y}-${m}-${d}`;
+		}
+		const text = String(value).trim();
+		if (/^\d{4}-\d{2}-\d{2}/.test(text)) return text.slice(0, 10);
+		const parsed = new Date(text);
+		if (Number.isNaN(parsed.getTime())) return '';
+		const y = parsed.getUTCFullYear();
+		const m = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+		const d = String(parsed.getUTCDate()).padStart(2, '0');
+		return `${y}-${m}-${d}`;
+	}
+
+	/** Same floor as signup: Female 18+, otherwise 21+. */
+	private assertMinimumAge(dob: Date, gender: string | null | undefined): void {
+		const minAge = String(gender || '').toLowerCase() === 'female' ? 18 : 21;
+		const today = new Date();
+		const cutoff = new Date(
+			Date.UTC(today.getUTCFullYear() - minAge, today.getUTCMonth(), today.getUTCDate()),
+		);
+		const dobUtc = new Date(Date.UTC(dob.getUTCFullYear(), dob.getUTCMonth(), dob.getUTCDate()));
+		if (dobUtc.getTime() > cutoff.getTime()) {
+			throw new BadRequestException(`Minimum age is ${minAge} years`);
+		}
 	}
 
 	// ────────────────────────────── Step 2 ──────────────────────────────
@@ -812,11 +863,15 @@ export class ProfileService {
 
 		const birthPlaceChanged =
 			dto.birthPlace !== undefined && dto.birthPlace.trim() !== (profile.birthPlace || '').trim();
+		const birthTimeChanged =
+			dto.birthTime !== undefined
+			&& String(dto.birthTime || '').trim() !== String(profile.birthTime || '').trim();
 		const birthCoordinatesProvided =
 			dto.birthLatitude !== undefined && dto.birthLongitude !== undefined;
 		const currentCoordinatesProvided =
 			dto.currentLatitude !== undefined && dto.currentLongitude !== undefined;
 		const currentCityTouched = dto.currentCity !== undefined;
+		const clearKundaliDerived = birthPlaceChanged || birthTimeChanged || birthCoordinatesProvided;
 
 		return this.prisma.profile.update({
 			where: { id },
@@ -867,10 +922,16 @@ export class ProfileService {
 				birthTime:          dto.birthTime
 					? this.normalizeBirthTime(dto.birthTime)
 					: dto.birthTime ?? undefined,
-				manglik:            dto.manglik            ?? undefined,
+				manglik:            clearKundaliDerived
+					? null
+					: (dto.manglik ?? undefined),
 				kundaliAvailable:   dto.kundaliAvailable   ?? undefined,
-				rashi:              dto.rashi              ?? undefined,
-				nakshatra:          dto.nakshatra          ?? undefined,
+				rashi:              clearKundaliDerived
+					? null
+					: (dto.rashi ?? undefined),
+				nakshatra:          clearKundaliDerived
+					? null
+					: (dto.nakshatra ?? undefined),
 			},
 		});
 	}

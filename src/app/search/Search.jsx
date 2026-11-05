@@ -1022,8 +1022,12 @@ export function SearchScreen() {
   const selfieGateActive = Boolean(
     browseAccess?.enabled && !browseAccess?.unlocked && browseLockActive,
   );
+  // Prefer API remaining===0 so a refresh still shows the lock (not "No one to discover")
+  // even before a glance error sets photoLockActive in this session.
   const photoGateActive = Boolean(
-    photoAccess?.enabled && !photoAccess?.unlocked && photoLockActive,
+    photoAccess?.enabled
+    && !photoAccess?.unlocked
+    && (photoLockActive || Number(photoAccess?.remaining) === 0),
   );
   const anyBrowseGateActive = selfieGateActive || photoGateActive;
 
@@ -1347,7 +1351,7 @@ export function SearchScreen() {
                 {t('discover.retry')}
               </button>
             </div>
-          ) : displayedMatches.length === 0 && !showBrowseLockPane ? (
+          ) : displayedMatches.length === 0 && !showAnyLockPane ? (
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <div className="w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center mb-4">
                 {feedMode === DISCOVER_FEED.FOR_YOU ? (

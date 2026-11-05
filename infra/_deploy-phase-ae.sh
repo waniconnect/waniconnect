@@ -20,8 +20,16 @@ ensure_photo_browse_env() {
     changed=1
   fi
   if ! grep -qE '^[[:space:]]*PHOTO_BROWSE_LIMIT=' "$envf" 2>/dev/null; then
-    printf 'PHOTO_BROWSE_LIMIT=2\n' >> "$envf"
+    printf 'PHOTO_BROWSE_LIMIT=3\n' >> "$envf"
     changed=1
+  else
+    # Product: 3 free Discover glances without a photo (raise from earlier 2).
+    local photo_lim
+    photo_lim=$(grep -E '^[[:space:]]*PHOTO_BROWSE_LIMIT=' "$envf" | head -1 | cut -d= -f2- | tr -d '[:space:]')
+    if [[ "$photo_lim" == "2" ]]; then
+      sed -i 's/^[[:space:]]*PHOTO_BROWSE_LIMIT=.*/PHOTO_BROWSE_LIMIT=3/' "$envf"
+      changed=1
+    fi
   fi
   if ! grep -qE '^[[:space:]]*AADHAAR_BROWSE_LIMIT=' "$envf" 2>/dev/null; then
     printf 'AADHAAR_BROWSE_LIMIT=4\n' >> "$envf"

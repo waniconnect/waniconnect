@@ -16,12 +16,12 @@ describe('photo browse gate helpers', () => {
     process.env.PHOTO_BROWSE_LIMIT = originalLimit;
   });
 
-  it('defaults on with limit 2', () => {
+  it('defaults on with limit 3', () => {
     delete process.env.PHOTO_BROWSE_GATE_ENABLED;
     delete process.env.PHOTO_BROWSE_LIMIT;
     expect(isPhotoBrowseGateEnabled()).toBe(true);
     expect(getPhotoBrowseLimit()).toBe(DEFAULT_PHOTO_BROWSE_LIMIT);
-    expect(getPhotoBrowseLimit()).toBe(2);
+    expect(getPhotoBrowseLimit()).toBe(3);
   });
 
   it('respects env off / custom limit', () => {
@@ -47,8 +47,8 @@ describe('photo browse gate helpers', () => {
   });
 
   it('builds hard-block copy', () => {
-    const copy = photoBrowseCopy({ limit: 2 });
+    const copy = photoBrowseCopy({ limit: 3 });
     expect(copy.title).toMatch(/photo/i);
-    expect(copy.body).toContain('2');
+    expect(copy.body).toContain('3');
   });
 });

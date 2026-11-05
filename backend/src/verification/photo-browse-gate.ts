@@ -3,7 +3,7 @@ import { PHOTO_INTEREST_REDIRECT_PATH } from '../interactions/photo-interest-quo
 
 /** Structured API code — FE shows hard lock + photos deep-link. */
 export const PHOTO_BROWSE_LIMIT_CODE = 'PHOTO_BROWSE_LIMIT_REACHED';
-export const DEFAULT_PHOTO_BROWSE_LIMIT = 2;
+export const DEFAULT_PHOTO_BROWSE_LIMIT = 3;
 export const PHOTO_BROWSE_REDIRECT_PATH = PHOTO_INTEREST_REDIRECT_PATH;
 
 function browseEnvOn(raw: string | undefined, defaultOn: boolean): boolean {

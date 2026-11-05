@@ -14,7 +14,7 @@ import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import {
-  getMyProfile, updateStep2, updateStep3, updateStep4, updateStep5,
+  getMyProfile, updateStep1, updateStep2, updateStep3, updateStep4, updateStep5,
   presignProfilePhoto, confirmProfilePhoto, deleteProfilePhoto,
 } from '../../services/profileService';
 import { PhotoTipsPanel } from './PhotoTipsPanel';
@@ -32,6 +32,7 @@ import { EditEducationSection } from './EditEducationSection';
 import { GrandparentBlock } from '../components/GrandparentBlock';
 import { LocationSelect } from '../components/LocationSelect';
 import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
+import { BirthDateInput } from '../components/BirthDateInput';
 import { BirthTimeInput } from '../components/BirthTimeInput';
 import { IncomeInput } from '../components/IncomeInput';
 import { StoredPhoneInput } from '../components/PhoneInput';
@@ -391,7 +392,14 @@ function Step1Form({ f, set, pendingTab, onConsumePendingTab, lockTab = false, o
   }, [activeTab, lockTab, onActiveTabChange]);
 
   const personalDone = Boolean(f.maritalStatus) && Boolean(f.community) && Boolean(f.height);
-  const kundaliDone = Boolean(f.birthPlace) && Boolean(f.birthTime);
+  const kundaliDone = Boolean(f.candidateDateOfBirth) && Boolean(f.birthPlace) && Boolean(f.birthTime);
+
+  const dobMinAge = String(f.candidateGender || '').toLowerCase() === 'female' ? 18 : 21;
+  const dobMaxIso = (() => {
+    const now = new Date();
+    const d = new Date(now.getFullYear() - dobMinAge, now.getMonth(), now.getDate());
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
 
   const personalPairTabs = [
     { id: 'community', label: 'Personal', done: personalDone },
@@ -586,6 +594,17 @@ function Step1Form({ f, set, pendingTab, onConsumePendingTab, lockTab = false, o
               <div>
                 <Label>Birth name (as on Kundali)</Label>
                 <input type="text" value={f.birthName} onChange={(e) => set('birthName', e.target.value)} placeholder="Name as written on your kundali" className={inputCls} />
+              </div>
+
+              <div>
+                <Label>Birth date</Label>
+                <BirthDateInput
+                  value={f.candidateDateOfBirth}
+                  max={dobMaxIso}
+                  minAge={dobMinAge}
+                  title="When's the birthday?"
+                  onChange={(value) => set('candidateDateOfBirth', value)}
+                />
               </div>
 
               <div>
@@ -1603,6 +1622,8 @@ export function EditProfileScreen() {
     prefAgeMin: '', prefAgeMax: '', prefHeightMin: '', prefHeightMax: '',
     prefIncomeMinLpa: '', prefMaritalStatuses: [], prefEducationLevels: [],
     prefLocations: [], prefLocationsOther: '',
+    candidateGender: '',
+    candidateDateOfBirth: '',
     birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
     height: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
@@ -1811,6 +1832,19 @@ export function EditProfileScreen() {
           prefEducationLevels: p.prefEducationLevels || [],
           prefLocations:       p.prefLocations       || [],
           prefLocationsOther:  '',
+          candidateGender:     p.candidateGender     || '',
+          candidateDateOfBirth: (() => {
+            const raw = p.candidateDateOfBirth || '';
+            if (!raw) return '';
+            const text = String(raw);
+            if (/^\d{4}-\d{2}-\d{2}/.test(text)) return text.slice(0, 10);
+            const parsed = new Date(text);
+            if (Number.isNaN(parsed.getTime())) return '';
+            const y = parsed.getFullYear();
+            const m = String(parsed.getMonth() + 1).padStart(2, '0');
+            const d = String(parsed.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+          })(),
           birthName:           p.birthName           || '',
           birthPlace:          p.birthPlace          || '',
           birthLatitude:       p.birthLatitude != null ? Number(p.birthLatitude) : null,
@@ -1957,6 +1991,18 @@ export function EditProfileScreen() {
     setSaveError('');
     try {
       if (step === 1) {
+        if (f.candidateDateOfBirth) {
+          const minAge = String(f.candidateGender || '').toLowerCase() === 'female' ? 18 : 21;
+          const now = new Date();
+          const maxDob = new Date(now.getFullYear() - minAge, now.getMonth(), now.getDate());
+          const maxIso = `${maxDob.getFullYear()}-${String(maxDob.getMonth() + 1).padStart(2, '0')}-${String(maxDob.getDate()).padStart(2, '0')}`;
+          if (f.candidateDateOfBirth > maxIso) {
+            throw new Error(`Minimum age is ${minAge} years.`);
+          }
+          await updateStep1(profileId, {
+            candidateDateOfBirth: f.candidateDateOfBirth,
+          });
+        }
         const step2Payload = {
           community:         f.community         || undefined,
           maritalStatus:     f.maritalStatus     || undefined,

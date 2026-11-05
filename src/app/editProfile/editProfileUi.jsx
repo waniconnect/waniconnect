@@ -424,12 +424,35 @@ export function CollapsibleBioField({ value, onChange, expanded, onToggleExpand 
   );
 }
 
+function formatBirthDatePreview(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const iso = /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime()) && !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+  return parsed.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export function HoroscopePreview({ f }) {
-  if (!f.birthPlace && !f.birthTime && !f.birthName) return null;
+  const birthDateLabel = formatBirthDatePreview(f.candidateDateOfBirth || f.dob);
+  if (!f.birthPlace && !f.birthTime && !f.birthName && !birthDateLabel) return null;
   return (
     <div className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-4 py-3 space-y-1">
       <p className="text-xs font-bold uppercase tracking-wide text-[#6B1428] dark:text-[#E8D5A3]">Kundali preview</p>
       {f.birthName ? <p className="text-sm text-[#374151] dark:text-muted-foreground">Birth name: {f.birthName}</p> : null}
+      {birthDateLabel ? <p className="text-sm text-[#374151] dark:text-muted-foreground">Birth date: {birthDateLabel}</p> : null}
       {f.birthPlace ? <p className="text-sm text-[#374151] dark:text-muted-foreground">Birth place: {f.birthPlace}</p> : null}
       {f.birthTime ? <p className="text-sm text-[#374151] dark:text-muted-foreground">Birth time: {f.birthTime}</p> : null}
       <p className="text-[11px] text-[#9CA3AF] dark:text-muted-foreground">Rashi, Nakshatra & Manglik are calculated automatically after save.</p>

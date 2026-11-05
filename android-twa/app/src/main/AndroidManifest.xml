@@ -51,7 +51,8 @@
             android:label="@string/launcherName"
             android:launchMode="singleTask"
             android:resizeableActivity="true"
-            android:theme="@style/Theme.WaniConnect.WebView">
+            android:theme="@style/Theme.WaniConnect.WebView"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
