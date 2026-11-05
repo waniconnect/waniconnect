@@ -589,7 +589,6 @@ export function SearchScreen() {
       cancelled = true;
     };
   // buildSearchParams closes over appliedFilters/feedMode — listed below.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode, t]);
 
   const loadMoreFromServer = async () => {
