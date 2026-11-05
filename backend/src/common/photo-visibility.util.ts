@@ -52,6 +52,14 @@ export function filterPhotosForViewer<T extends PhotoRow>(
   return [list[primaryIdx]];
 }
 
+/** Prefer card variant, then original CDN URL (never relative `/api/...` proxy). */
+function cardOrOriginalUrl(photo: PhotoRow | null | undefined): string {
+  if (!photo) return '';
+  const card = String(photo.cardUrl || '').trim();
+  if (card) return card;
+  return String(photo.url || '').trim();
+}
+
 /** Card / list thumbnail: prefer stored card variant; fall back to original CDN URL.
  * Never return a relative `/api/...` proxy here — Discover/img tags must keep working
  * even when variants are not generated yet or the resize endpoint is cold.
@@ -63,11 +71,20 @@ export function resolveCardPhotoUrl(
   isOwnProfile = false,
 ): string {
   const filtered = filterPhotosForViewer(photos, visibility, viewerRole, isOwnProfile);
-  const photo = filtered[0];
-  if (!photo) return '';
-  const card = String(photo.cardUrl || '').trim();
-  if (card) return card;
-  return String(photo.url || '').trim();
+  return cardOrOriginalUrl(filtered[0]);
+}
+
+/** Ordered card URLs for Discover swipe (visibility-filtered). */
+export function resolveCardPhotoUrls(
+  photos: PhotoRow[] | null | undefined,
+  visibility: string | PhotoVisibility | null | undefined,
+  viewerRole: string | null | undefined,
+  isOwnProfile = false,
+): string[] {
+  const filtered = filterPhotosForViewer(photos, visibility, viewerRole, isOwnProfile);
+  return filtered
+    .map((photo) => cardOrOriginalUrl(photo))
+    .filter(Boolean);
 }
 
 /** Dense-list / avatar size. Prefer thumb variant; otherwise original CDN URL. */

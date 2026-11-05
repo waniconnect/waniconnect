@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   BadgeCheck,
   Ban,
@@ -25,6 +26,7 @@ import {
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
 const FAB_ICON = 'w-8 h-8';
+const SWIPE_THRESHOLD_PX = 48;
 
 const metaRow =
   'mt-1 text-[13px] sm:text-[14px] text-[#7A5C20] dark:text-muted-foreground leading-snug flex items-center gap-1.5 min-w-0';
@@ -61,6 +63,54 @@ export function DiscoverGlanceCard({
     interestSent: match.interestSent,
   });
 
+  const photos = Array.isArray(match.photos) && match.photos.length > 0
+    ? match.photos.map((url) => String(url || '').trim()).filter(Boolean)
+    : (match.photo ? [String(match.photo)] : []);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const touchStartX = useRef(null);
+  const didSwipeRef = useRef(false);
+
+  useEffect(() => {
+    setPhotoIndex(0);
+    didSwipeRef.current = false;
+  }, [match.id]);
+
+  const photoCount = Math.max(
+    Number(match.photoCount) > 0 ? Number(match.photoCount) : 0,
+    photos.length,
+  );
+  const swipeCount = photos.length;
+  const safeIndex = swipeCount > 0 ? ((photoIndex % swipeCount) + swipeCount) % swipeCount : 0;
+  const currentPhoto = photos[safeIndex] || null;
+
+  const goPhoto = (delta) => {
+    if (swipeCount < 2) return;
+    setPhotoIndex((prev) => ((prev + delta) % swipeCount + swipeCount) % swipeCount);
+  };
+
+  const onPhotoTouchStart = (e) => {
+    touchStartX.current = e.changedTouches?.[0]?.clientX ?? null;
+  };
+
+  const onPhotoTouchEnd = (e) => {
+    if (touchStartX.current == null || swipeCount < 2) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (endX == null) return;
+    const dx = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
+    didSwipeRef.current = true;
+    goPhoto(dx < 0 ? 1 : -1);
+  };
+
+  const handlePhotoOpen = () => {
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false;
+      return;
+    }
+    onOpen?.();
+  };
+
   const armed = interestArm?.id === match.id;
   const armAction = armed ? interestArm.action : null;
   const occupation = String(match.occupation || '').trim();
@@ -93,9 +143,6 @@ export function DiscoverGlanceCard({
       }
     }
   }
-  const photoCount = Number(match.photoCount) > 0
-    ? Number(match.photoCount)
-    : (match.photo ? 1 : 0);
   const pendingIncoming =
     Boolean(match.interestReceived) && !Boolean(match.interestSent);
   const interestAccepted = Boolean(match.interestSent) && Boolean(match.interestReceived);
@@ -161,20 +208,23 @@ export function DiscoverGlanceCard({
     >
       <button
         type="button"
-        onClick={onOpen}
+        onClick={handlePhotoOpen}
+        onTouchStart={onPhotoTouchStart}
+        onTouchEnd={onPhotoTouchEnd}
         className={
           isHome
-            ? 'relative w-full aspect-[4/5] max-h-[340px] overflow-hidden rounded-[20px] bg-[#E8DDD4] dark:bg-card shadow-[0_8px_24px_rgba(74,13,28,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-left'
-            : 'relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-card shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left'
+            ? 'relative w-full aspect-[4/5] max-h-[340px] overflow-hidden rounded-[20px] bg-[#E8DDD4] dark:bg-card shadow-[0_8px_24px_rgba(74,13,28,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-left select-none'
+            : 'relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-card shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left select-none'
         }
         aria-label={t('discover.card.openProfileAria', { name: displayName })}
       >
         {canShowPhoto ? (
-          match.photo ? (
+          currentPhoto ? (
             <ImageWithFallback
-              src={match.photo}
+              src={currentPhoto}
               alt=""
               className="absolute inset-0 w-full h-full object-cover"
+              draggable={false}
             />
           ) : (
             <NoPhotoPlaceholder className="absolute inset-0 w-full h-full" />
@@ -196,6 +246,22 @@ export function DiscoverGlanceCard({
           aria-hidden="true"
         />
 
+        {canShowPhoto && swipeCount > 1 ? (
+          <div
+            className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex gap-1"
+            aria-hidden="true"
+          >
+            {photos.map((_, i) => (
+              <span
+                key={`seg-${i}`}
+                className={`h-0.5 flex-1 rounded-full ${
+                  i === safeIndex ? 'bg-white' : 'bg-white/35'
+                }`}
+              />
+            ))}
+          </div>
+        ) : null}
+
         {showPresence && presenceText ? (
           <span
             className={`absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 h-7 max-w-[70%] rounded-full px-2.5 text-xs font-medium whitespace-nowrap backdrop-blur-sm ${
@@ -211,9 +277,11 @@ export function DiscoverGlanceCard({
           </span>
         ) : null}
 
-        {photoCount > 1 ? (
+        {(canShowPhoto ? swipeCount : photoCount) > 1 ? (
           <span className="absolute bottom-3 right-3 z-10 inline-flex items-center h-7 rounded-full px-2.5 text-xs font-semibold bg-black/45 text-white/95 border border-white/10 backdrop-blur-sm tabular-nums">
-            1/{photoCount}
+            {canShowPhoto && swipeCount > 0
+              ? `${safeIndex + 1}/${swipeCount}`
+              : `1/${photoCount}`}
           </span>
         ) : null}
       </button>

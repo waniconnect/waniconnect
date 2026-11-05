@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -32,6 +33,15 @@ import {
   relationPossessiveLabel,
 } from './aadhaar-browse-gate';
 import {
+  PHOTO_BROWSE_LIMIT_CODE,
+  PHOTO_BROWSE_REDIRECT_PATH,
+  getPhotoBrowseLimit,
+  isPhotoBrowseGateEnabled,
+  isPhotoBrowseRole,
+  isPhotoBrowseUnlocked,
+  photoBrowseCopy,
+} from './photo-browse-gate';
+import {
   getMatchingEssentialsGaps,
   isMatchingEssentialsGateEnabled,
   matchingEssentialsCopy,
@@ -50,6 +60,7 @@ const EXTENSIONS: Record<string, string> = {
 
 @Injectable()
 export class VerificationService {
+  private readonly logger = new Logger(VerificationService.name);
   private readonly s3: S3Client;
   private readonly bucket: string;
 
@@ -354,6 +365,8 @@ export class VerificationService {
       verificationStatus,
     });
 
+    const photoAccess = await this.getPhotoBrowseAccess(actor);
+
     return {
       enabled: enabled && actor.role === Role.CANDIDATE,
       unlocked,
@@ -367,6 +380,43 @@ export class VerificationService {
       verificationStatus,
       copy,
       requiresCandidateIdentity: actor.role === Role.CANDIDATE,
+      photoAccess,
+    };
+  }
+
+  /** Hard-block Discover after N unique glances while the managed profile has 0 photos. */
+  async getPhotoBrowseAccess(actor: AuthenticatedUser) {
+    const limit = getPhotoBrowseLimit();
+    const copy = photoBrowseCopy({ limit });
+    const base = {
+      enabled: false,
+      unlocked: true,
+      limit,
+      uniqueViewed: 0,
+      remaining: null as number | null,
+      photoCount: 0,
+      copy,
+      redirectPath: PHOTO_BROWSE_REDIRECT_PATH,
+    };
+
+    if (!isPhotoBrowseGateEnabled() || !isPhotoBrowseRole(actor.role)) {
+      return base;
+    }
+
+    const photoCount = await this.countManagedProfilePhotos(actor);
+    const unlocked = isPhotoBrowseUnlocked(photoCount);
+    const uniqueViewed = unlocked ? 0 : await this.countUniquePhotoBrowseGlances(actor.userId);
+    const remaining = unlocked ? null : Math.max(0, limit - uniqueViewed);
+
+    return {
+      enabled: true,
+      unlocked,
+      limit,
+      uniqueViewed,
+      remaining,
+      photoCount,
+      copy,
+      redirectPath: PHOTO_BROWSE_REDIRECT_PATH,
     };
   }
 
@@ -437,9 +487,9 @@ export class VerificationService {
   }
 
   /**
-   * Soft selfie browse gate: allow up to N unique other-profile views, then
-   * require selfie upload (PENDING_REVIEW / APPROVED unlocks).
-   * When the env flag is off, this is a no-op allow.
+   * Discover browse gates:
+   * 1) Photo hard-block — 0 photos → after N unique glances (candidates + creators)
+   * 2) Selfie soft-block — candidates only; creators exempt
    */
   async assertAndRecordBrowseView(
     actor: AuthenticatedUser,
@@ -449,6 +499,9 @@ export class VerificationService {
     if (options?.isOwnProfile) {
       return this.getBrowseAccess(actor);
     }
+
+    await this.assertPhotoBrowseGate(actor, targetProfileId);
+
     if (!isAadhaarBrowseGateEnabled()) {
       return this.getBrowseAccess(actor);
     }
@@ -492,6 +545,62 @@ export class VerificationService {
     return this.getBrowseAccess(actor);
   }
 
+  private async assertPhotoBrowseGate(
+    actor: AuthenticatedUser,
+    targetProfileId: string,
+  ): Promise<void> {
+    if (!isPhotoBrowseGateEnabled() || !isPhotoBrowseRole(actor.role)) {
+      return;
+    }
+
+    const photoCount = await this.countManagedProfilePhotos(actor);
+    if (isPhotoBrowseUnlocked(photoCount)) {
+      return;
+    }
+
+    // Only Discover glances while photo-less count — not all-time profile_visits.
+    const alreadyViewed = await this.prisma.photoBrowseGlance.findUnique({
+      where: {
+        viewerUserId_targetProfileId: {
+          viewerUserId: actor.userId,
+          targetProfileId,
+        },
+      },
+      select: { id: true },
+    });
+    if (alreadyViewed) {
+      return;
+    }
+
+    const limit = getPhotoBrowseLimit();
+    const uniqueViewed = await this.countUniquePhotoBrowseGlances(actor.userId);
+    if (uniqueViewed >= limit) {
+      const photoAccess = await this.getPhotoBrowseAccess(actor);
+      throw new ForbiddenException({
+        code: PHOTO_BROWSE_LIMIT_CODE,
+        message: photoAccess.copy.body,
+        title: photoAccess.copy.title,
+        photoAccess,
+        redirectPath: photoAccess.redirectPath,
+      });
+    }
+  }
+
+  private async countManagedProfilePhotos(actor: AuthenticatedUser): Promise<number> {
+    const profile =
+      actor.role === Role.CANDIDATE
+        ? await this.prisma.profile.findUnique({
+            where: { candidateUserId: actor.userId },
+            select: { _count: { select: { photos: true } } },
+          })
+        : await this.prisma.profile.findFirst({
+            where: { createdByUserId: actor.userId },
+            orderBy: { createdAt: 'desc' },
+            select: { _count: { select: { photos: true } } },
+          });
+    return profile?._count?.photos ?? 0;
+  }
+
   /**
    * Discover / glance impressions: enforce soft gate and record a unique visit.
    */
@@ -521,9 +630,47 @@ export class VerificationService {
     const access = await this.assertAndRecordBrowseView(actor, target.id, { isOwnProfile });
     if (!isOwnProfile) {
       await this.recordProfileVisit(actor.userId, target.id);
+      await this.recordPhotoBrowseGlanceIfNeeded(actor, target.id);
       return this.getBrowseAccess(actor);
     }
     return access;
+  }
+
+  /**
+   * Persist a unique Discover glance for the photo hard-block while the actor has 0 photos.
+   * Independent of profile_visits so historical visits never lock someone out on cutover.
+   */
+  private async recordPhotoBrowseGlanceIfNeeded(
+    actor: AuthenticatedUser,
+    targetProfileId: string,
+  ): Promise<void> {
+    if (!isPhotoBrowseGateEnabled() || !isPhotoBrowseRole(actor.role)) {
+      return;
+    }
+    const photoCount = await this.countManagedProfilePhotos(actor);
+    if (isPhotoBrowseUnlocked(photoCount)) {
+      return;
+    }
+
+    try {
+      await this.prisma.photoBrowseGlance.upsert({
+        where: {
+          viewerUserId_targetProfileId: {
+            viewerUserId: actor.userId,
+            targetProfileId,
+          },
+        },
+        create: {
+          viewerUserId: actor.userId,
+          targetProfileId,
+        },
+        update: {},
+      });
+    } catch (err) {
+      this.logger.warn(
+        `photo browse glance record skipped: ${String((err as Error)?.message || err)}`,
+      );
+    }
   }
 
   async recordProfileVisit(viewerUserId: string, targetProfileId: string) {
@@ -551,6 +698,12 @@ export class VerificationService {
       WHERE "viewerUserId" = ${viewerUserId}
     `;
     return Number(rows[0]?.count || 0);
+  }
+
+  private async countUniquePhotoBrowseGlances(viewerUserId: string): Promise<number> {
+    return this.prisma.photoBrowseGlance.count({
+      where: { viewerUserId },
+    });
   }
 
   async listPendingForAdmin(params?: {

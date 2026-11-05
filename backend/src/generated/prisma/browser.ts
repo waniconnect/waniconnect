@@ -53,6 +53,11 @@ export type ConsentRecord = Prisma.ConsentRecordModel
  */
 export type Profile = Prisma.ProfileModel
 /**
+ * Model ProfileShareLink
+ * Short expiring public share links (Settings / profile share sheet).
+ */
+export type ProfileShareLink = Prisma.ProfileShareLinkModel
+/**
  * Model UsernameHandle
  * Source of uniqueness across biodata handles (now) and person handles (wedding later).
  */
@@ -77,6 +82,11 @@ export type VerificationDocument = Prisma.VerificationDocumentModel
  * 
  */
 export type ProfileVisit = Prisma.ProfileVisitModel
+/**
+ * Model PhotoBrowseGlance
+ * Unique Discover glances while actor has 0 photos — used only by photo hard-block (not aadhaar).
+ */
+export type PhotoBrowseGlance = Prisma.PhotoBrowseGlanceModel
 /**
  * Model ProfilePhoto
  * 

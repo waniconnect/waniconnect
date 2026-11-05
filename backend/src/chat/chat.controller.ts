@@ -27,7 +27,7 @@ import { SendChatMessageDto } from './dto/send-chat-message.dto';
 import { SendFirstMessageDto } from './dto/send-first-message.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard, ChatAccessGuard)
-@Roles(Role.CANDIDATE)
+@Roles(Role.CANDIDATE, Role.CREATOR)
 @Controller('chat')
 export class ChatController {
   constructor(

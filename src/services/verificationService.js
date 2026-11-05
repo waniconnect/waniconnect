@@ -15,17 +15,32 @@ export async function recordBrowseView(profileId) {
   return response.data;
 }
 
-export function isAadhaarBrowseLimitError(error) {
+function browseLimitCode(error) {
   const payload = error?.response?.data;
   const nested = typeof payload?.message === 'object' ? payload.message : null;
-  const code = payload?.code || nested?.code || null;
-  return error?.response?.status === 403 && code === 'AADHAAR_BROWSE_LIMIT_REACHED';
+  return payload?.code || nested?.code || null;
+}
+
+export function isAadhaarBrowseLimitError(error) {
+  return error?.response?.status === 403 && browseLimitCode(error) === 'AADHAAR_BROWSE_LIMIT_REACHED';
+}
+
+export function isPhotoBrowseLimitError(error) {
+  return error?.response?.status === 403 && browseLimitCode(error) === 'PHOTO_BROWSE_LIMIT_REACHED';
 }
 
 export function getAadhaarBrowseLimitPayload(error) {
   const payload = error?.response?.data || {};
   const nested = typeof payload?.message === 'object' ? payload.message : null;
   return { ...payload, ...(nested || {}) };
+}
+
+export function getPhotoBrowseLimitPayload(error) {
+  const payload = getAadhaarBrowseLimitPayload(error);
+  return {
+    ...payload,
+    photoAccess: payload.photoAccess || payload,
+  };
 }
 
 /** Selfie verification: JPG/PNG only. */

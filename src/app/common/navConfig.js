@@ -8,7 +8,7 @@ import {
 /**
  * Mobile PWA tab bar — Discover centered.
  * Candidates: Home · Matches · Discover · Messages · Candidate (5).
- * Creators: Home · Matches · Discover · Creator (4; no chat).
+ * Creators: Home · Matches · Discover · Messages · Creator (5; Cr↔Cr chat).
  */
 export const MOBILE_TAB_BAR = {
   left: [
@@ -41,7 +41,7 @@ export const MOBILE_TAB_BAR = {
       label: 'Messages',
       path: '/chat',
       badge: null,
-      roles: ['CANDIDATE'],
+      roles: ['CANDIDATE', 'CREATOR'],
     },
     {
       key: 'alerts',

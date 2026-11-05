@@ -391,11 +391,13 @@ export const ModelName = {
   AccountClosureEvent: 'AccountClosureEvent',
   ConsentRecord: 'ConsentRecord',
   Profile: 'Profile',
+  ProfileShareLink: 'ProfileShareLink',
   UsernameHandle: 'UsernameHandle',
   BiodataImport: 'BiodataImport',
   BiodataImportEvent: 'BiodataImportEvent',
   VerificationDocument: 'VerificationDocument',
   ProfileVisit: 'ProfileVisit',
+  PhotoBrowseGlance: 'PhotoBrowseGlance',
   ProfilePhoto: 'ProfilePhoto',
   ProfileEducation: 'ProfileEducation',
   ProfileEmployment: 'ProfileEmployment',
@@ -458,7 +460,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "usernameHandle" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "nativePushToken" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "referralAttributionLog" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
+    modelProps: "user" | "authSession" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "consentRecord" | "profile" | "profileShareLink" | "usernameHandle" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "photoBrowseGlance" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "nativePushToken" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "referralAttributionLog" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity" | "playEarlyAccessRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -980,6 +982,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProfileShareLink: {
+      payload: Prisma.$ProfileShareLinkPayload<ExtArgs>
+      fields: Prisma.ProfileShareLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProfileShareLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProfileShareLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.ProfileShareLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProfileShareLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>
+        }
+        findMany: {
+          args: Prisma.ProfileShareLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>[]
+        }
+        create: {
+          args: Prisma.ProfileShareLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>
+        }
+        createMany: {
+          args: Prisma.ProfileShareLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProfileShareLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.ProfileShareLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>
+        }
+        update: {
+          args: Prisma.ProfileShareLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProfileShareLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProfileShareLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProfileShareLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProfileShareLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileShareLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.ProfileShareLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProfileShareLink>
+        }
+        groupBy: {
+          args: Prisma.ProfileShareLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileShareLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProfileShareLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileShareLinkCountAggregateOutputType> | number
+        }
+      }
+    }
     UsernameHandle: {
       payload: Prisma.$UsernameHandlePayload<ExtArgs>
       fields: Prisma.UsernameHandleFieldRefs
@@ -1347,6 +1423,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProfileVisitCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProfileVisitCountAggregateOutputType> | number
+        }
+      }
+    }
+    PhotoBrowseGlance: {
+      payload: Prisma.$PhotoBrowseGlancePayload<ExtArgs>
+      fields: Prisma.PhotoBrowseGlanceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PhotoBrowseGlanceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PhotoBrowseGlanceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>
+        }
+        findFirst: {
+          args: Prisma.PhotoBrowseGlanceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PhotoBrowseGlanceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>
+        }
+        findMany: {
+          args: Prisma.PhotoBrowseGlanceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>[]
+        }
+        create: {
+          args: Prisma.PhotoBrowseGlanceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>
+        }
+        createMany: {
+          args: Prisma.PhotoBrowseGlanceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PhotoBrowseGlanceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>[]
+        }
+        delete: {
+          args: Prisma.PhotoBrowseGlanceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>
+        }
+        update: {
+          args: Prisma.PhotoBrowseGlanceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>
+        }
+        deleteMany: {
+          args: Prisma.PhotoBrowseGlanceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PhotoBrowseGlanceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PhotoBrowseGlanceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>[]
+        }
+        upsert: {
+          args: Prisma.PhotoBrowseGlanceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoBrowseGlancePayload>
+        }
+        aggregate: {
+          args: Prisma.PhotoBrowseGlanceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePhotoBrowseGlance>
+        }
+        groupBy: {
+          args: Prisma.PhotoBrowseGlanceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhotoBrowseGlanceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PhotoBrowseGlanceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhotoBrowseGlanceCountAggregateOutputType> | number
         }
       }
     }
@@ -5137,6 +5287,17 @@ export const ProfileScalarFieldEnum = {
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
 
 
+export const ProfileShareLinkScalarFieldEnum = {
+  code: 'code',
+  profileId: 'profileId',
+  slug: 'slug',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ProfileShareLinkScalarFieldEnum = (typeof ProfileShareLinkScalarFieldEnum)[keyof typeof ProfileShareLinkScalarFieldEnum]
+
+
 export const UsernameHandleScalarFieldEnum = {
   username: 'username',
   kind: 'kind',
@@ -5223,6 +5384,16 @@ export const ProfileVisitScalarFieldEnum = {
 } as const
 
 export type ProfileVisitScalarFieldEnum = (typeof ProfileVisitScalarFieldEnum)[keyof typeof ProfileVisitScalarFieldEnum]
+
+
+export const PhotoBrowseGlanceScalarFieldEnum = {
+  id: 'id',
+  viewerUserId: 'viewerUserId',
+  targetProfileId: 'targetProfileId',
+  createdAt: 'createdAt'
+} as const
+
+export type PhotoBrowseGlanceScalarFieldEnum = (typeof PhotoBrowseGlanceScalarFieldEnum)[keyof typeof PhotoBrowseGlanceScalarFieldEnum]
 
 
 export const ProfilePhotoScalarFieldEnum = {
@@ -6766,11 +6937,13 @@ export type GlobalOmitConfig = {
   accountClosureEvent?: Prisma.AccountClosureEventOmit
   consentRecord?: Prisma.ConsentRecordOmit
   profile?: Prisma.ProfileOmit
+  profileShareLink?: Prisma.ProfileShareLinkOmit
   usernameHandle?: Prisma.UsernameHandleOmit
   biodataImport?: Prisma.BiodataImportOmit
   biodataImportEvent?: Prisma.BiodataImportEventOmit
   verificationDocument?: Prisma.VerificationDocumentOmit
   profileVisit?: Prisma.ProfileVisitOmit
+  photoBrowseGlance?: Prisma.PhotoBrowseGlanceOmit
   profilePhoto?: Prisma.ProfilePhotoOmit
   profileEducation?: Prisma.ProfileEducationOmit
   profileEmployment?: Prisma.ProfileEmploymentOmit

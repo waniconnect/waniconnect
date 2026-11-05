@@ -141,7 +141,9 @@ describe('getCreatorRelationQuickOptions', () => {
 
   it('returns null for Self and Other so the full picker stays elsewhere', () => {
     expect(getCreatorRelationQuickOptions('Self')).toBeNull();
-    expect(getCreatorRelationQuickOptions('Other')).toBeNull();
+    expect(getCreatorRelationQuickOptions('Other')).toEqual([
+      'Father', 'Mother', 'Brother', 'Sister',
+    ]);
   });
 });
 

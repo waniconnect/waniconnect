@@ -208,13 +208,17 @@ export function getPairedNameLabels(profileFor, profileForOther, creatorRelation
   return { creator, candidate };
 }
 
-/** Quick relation choices shown above the paired name fields. */
+/** Quick relation choices shown above the paired name fields (I am — signup only). */
 export function getCreatorRelationQuickOptions(profileFor) {
   if (profileFor === 'Son' || profileFor === 'Daughter') {
     return ['Father', 'Mother'];
   }
   if (profileFor === 'Brother' || profileFor === 'Sister') {
     return ['Brother', 'Sister'];
+  }
+  // Other family / relative profiles still pick one of the four locked I am values.
+  if (profileFor === 'Other') {
+    return ['Father', 'Mother', 'Brother', 'Sister'];
   }
   return null;
 }

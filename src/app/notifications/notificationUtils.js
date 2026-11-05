@@ -137,9 +137,7 @@ export function resolveNotificationDestination(notification, { isCreator = false
   const category = getNotificationCategory(notification);
 
   if (action?.kind === 'conversation' && action.conversationId) {
-    if (isCreator) {
-      return { path: '/notifications', state: null };
-    }
+    // Creators use Messages for Cr↔Cr threads (same deep-link as candidates).
     return { path: `/chat/${action.conversationId}`, state: null };
   }
 

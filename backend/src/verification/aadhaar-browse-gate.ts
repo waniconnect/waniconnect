@@ -2,7 +2,7 @@ import { ProfileFor, ProfileVerificationStatus } from '../prisma/client';
 import { isSelfieVerificationEnabled } from './aadhaar-feature';
 
 export const AADHAAR_BROWSE_LIMIT_CODE = 'AADHAAR_BROWSE_LIMIT_REACHED';
-export const DEFAULT_AADHAAR_BROWSE_LIMIT = 7;
+export const DEFAULT_AADHAAR_BROWSE_LIMIT = 4;
 
 function browseEnvOn(raw: string | undefined, defaultOn: boolean): boolean {
   const value = String(raw ?? '').trim().toLowerCase();

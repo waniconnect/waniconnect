@@ -137,8 +137,8 @@ function startOfLocalDay(date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-/** Chat day separators: Today → Yesterday → weekday → "29 Jul, Tuesday". */
-function formatChatDayLabel(value) {
+/** Inbox list row: today → clock · yesterday → localized Yesterday · older → D/M/YY */
+function formatConversationListTime(value, t) {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
@@ -147,8 +147,33 @@ function formatChatDayLabel(value) {
   const day = startOfLocalDay(date);
   const diffDays = Math.round((today.getTime() - day.getTime()) / 86400000);
 
-  if (diffDays <= 0) return 'Today';
-  if (diffDays === 1) return 'Yesterday';
+  if (diffDays <= 0) return formatTime(value);
+  if (diffDays === 1) {
+    return typeof t === 'function' ? t('home.activityYesterday') : 'Yesterday';
+  }
+
+  const d = date.getDate();
+  const m = date.getMonth() + 1;
+  const yy = String(date.getFullYear()).slice(-2);
+  return `${d}/${m}/${yy}`;
+}
+
+/** Chat day separators: Today → Yesterday → weekday → "29 Jul, Tuesday". */
+function formatChatDayLabel(value, t) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const today = startOfLocalDay(new Date());
+  const day = startOfLocalDay(date);
+  const diffDays = Math.round((today.getTime() - day.getTime()) / 86400000);
+
+  if (diffDays <= 0) {
+    return typeof t === 'function' ? t('home.activityToday') : 'Today';
+  }
+  if (diffDays === 1) {
+    return typeof t === 'function' ? t('home.activityYesterday') : 'Yesterday';
+  }
   if (diffDays < 7) {
     return date.toLocaleDateString('en-GB', { weekday: 'long' });
   }
@@ -441,8 +466,10 @@ export function ChatScreen() {
     peerReadReceiptsEnabledRef.current = peerReadReceiptsEnabled;
   }, [peerReadReceiptsEnabled]);
 
+  const canUseChat = user?.role === 'CANDIDATE' || user?.role === 'CREATOR';
+
   useEffect(() => {
-    if (!token || user?.role !== 'CANDIDATE') return undefined;
+    if (!token || !canUseChat) return undefined;
     let cancelled = false;
     void getMySettings()
       .then((data) => {
@@ -455,7 +482,7 @@ export function ChatScreen() {
     return () => {
       cancelled = true;
     };
-  }, [token, user?.role, user?.id]);
+  }, [token, canUseChat, user?.id]);
 
   const activeConversation = useMemo(
     () => conversations.find((item) => item.id === activeConversationId) || null,
@@ -567,7 +594,7 @@ export function ChatScreen() {
   }, []);
 
   useEffect(() => {
-    if (!token || user?.role !== 'CANDIDATE') {
+    if (!token || !canUseChat) {
       return undefined;
     }
 
@@ -816,10 +843,10 @@ export function ChatScreen() {
       socketRef.current = null;
       releaseAppSocket(SOCKET_HOLDER_ID);
     };
-  }, [token, user?.role]);
+  }, [token, canUseChat]);
 
   useEffect(() => {
-    if (user?.role !== 'CANDIDATE') {
+    if (!canUseChat) {
       setListLoading(false);
       return;
     }
@@ -830,7 +857,7 @@ export function ChatScreen() {
     } else {
       void refreshConversations();
     }
-  }, [user?.role]);
+  }, [canUseChat]);
 
   // Keep URL and thread panel in sync. `/chat/:id` may be a conversation id
   // or a profile id (from profile / home / discover CTAs).
@@ -2063,14 +2090,14 @@ export function ChatScreen() {
     };
   }, [threadOpen]);
 
-  if (user?.role && user.role !== 'CANDIDATE') {
+  if (user?.role && !canUseChat) {
     return (
       <div className={`flex h-screen flex-col items-center justify-center gap-3 ${pageBg} px-6 text-center`}>
         <div className="w-14 h-14 rounded-full flex items-center justify-center bg-[#6B142812] dark:bg-[#E8D5A325]">
           <MessageCircle className={`w-6 h-6 ${textBrand}`} />
         </div>
-        <p className={`${textHeading} font-medium`}>Messages are for candidates</p>
-        <p className={`text-sm ${textBody}`}>Chat is available only for candidate accounts.</p>
+        <p className={`${textHeading} font-medium`}>Messages unavailable</p>
+        <p className={`text-sm ${textBody}`}>Chat is available for candidate and family-manager accounts.</p>
       </div>
     );
   }
@@ -2442,7 +2469,7 @@ export function ChatScreen() {
                             ) : null}
                           </div>
                           <span className={`text-[12px] flex-shrink-0 ${hasUnread ? textBrand : textMuted}`}>
-                            {formatTime(conversation.lastMessage?.sentAt)}
+                            {formatConversationListTime(conversation.lastMessage?.sentAt, t)}
                           </span>
                         </div>
 
@@ -2755,9 +2782,9 @@ export function ChatScreen() {
                       ) : null}
                       {messages.map((item, index) => {
                         const mine = item.senderUserId === user?.id;
-                        const dayLabel = formatChatDayLabel(item.sentAt);
+                        const dayLabel = formatChatDayLabel(item.sentAt, t);
                         const prevDayLabel = index > 0
-                          ? formatChatDayLabel(messages[index - 1]?.sentAt)
+                          ? formatChatDayLabel(messages[index - 1]?.sentAt, t)
                           : null;
                         const showDaySeparator = Boolean(dayLabel) && dayLabel !== prevDayLabel;
 

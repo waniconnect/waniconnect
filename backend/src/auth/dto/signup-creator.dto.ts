@@ -43,9 +43,9 @@ export class SignupCreatorDto extends LegalConsentFieldsDto {
 	@IsString()
 	creatorGender?: string;
 
-	@IsOptional()
-	@IsString()
-	creatorRelation?: string;
+	/** Signup-only "I am" — Mother / Father / Brother / Sister (no edit later). */
+	@IsIn(['Mother', 'Father', 'Brother', 'Sister'])
+	creatorRelation!: string;
 
 	/** Optional — creators can set a password later from Settings. */
 	@Transform(({ value }) => emptyToUndefined(value))

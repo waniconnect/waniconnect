@@ -380,6 +380,7 @@ model User {
   chatAbuseSignals ChatAbuseSignal[]
   adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
   profileVisitsGiven    ProfileVisit[] @relation("ProfileVisitViewer")
+  photoBrowseGlancesGiven PhotoBrowseGlance[] @relation("PhotoBrowseGlanceViewer")
   uploadedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentUploader")
   reviewedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentReviewer")
   biodataImports BiodataImport[] @relation("BiodataImportUploader")
@@ -710,8 +711,10 @@ model Profile {
   kundaliBoyMatches     KundaliMatch[]       @relation("KundaliBoyProfile")
   kundaliGirlMatches    KundaliMatch[]       @relation("KundaliGirlProfile")
   profileVisitsReceived ProfileVisit[]
+  photoBrowseGlancesReceived PhotoBrowseGlance[]
   verificationDocuments VerificationDocument[]
   biodataImports        BiodataImport[]
+  shareLinks            ProfileShareLink[]
 
   invites               ProfileInvite[]
   editPermissions       ProfileEditPermission[]
@@ -732,6 +735,19 @@ model Profile {
   @@index([familyType])
   @@index([verificationStatus, verificationSubmittedAt])
   @@map("profiles")
+}
+
+/// Short expiring public share links (Settings / profile share sheet).
+model ProfileShareLink {
+  code      String   @id @db.VarChar(10)
+  profileId String   @map("profile_id")
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  slug      String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("profile_share_links")
 }
 
 /// Source of uniqueness across biodata handles (now) and person handles (wedding later).
@@ -839,6 +855,20 @@ model ProfileVisit {
   @@index([viewerUserId, viewedAt])
   @@index([viewerUserId, targetProfileId, viewedAt])
   @@map("profile_visits")
+}
+
+/// Unique Discover glances while actor has 0 photos — used only by photo hard-block (not aadhaar).
+model PhotoBrowseGlance {
+  id              String   @id @default(cuid())
+  viewerUserId    String   @map("viewer_user_id")
+  viewerUser      User     @relation("PhotoBrowseGlanceViewer", fields: [viewerUserId], references: [id], onDelete: Cascade)
+  targetProfileId String   @map("target_profile_id")
+  targetProfile   Profile  @relation(fields: [targetProfileId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@unique([viewerUserId, targetProfileId])
+  @@index([viewerUserId, createdAt])
+  @@map("photo_browse_glances")
 }
 
 model ProfilePhoto {

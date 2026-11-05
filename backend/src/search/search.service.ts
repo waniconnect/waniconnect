@@ -25,7 +25,7 @@ import {
 } from './search.constants';
 import { normalizeCandidateFullName, interestSenderKindFromRole, pickLatestInterestForProfile, type InterestSenderKind } from '../interactions/interaction-identity.util';
 import { discoverableProfileWhere } from './discoverability.util';
-import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
+import { resolveCardPhotoUrl, resolveCardPhotoUrls } from '../common/photo-visibility.util';
 import {
 	estimateProfileCompletionScore,
 	resolveProfileCardVerified,
@@ -142,7 +142,8 @@ export class SearchService {
 		);
 
 		// Cover page offset in the DB fetch; remaining post-filters are income + partner-fit.
-		const fetchCap = Math.min(Math.max(skip + limit * 3, 48), 120);
+		// Quality sort is in-memory — window must cover deep "Show more" pages.
+		const fetchCap = Math.min(Math.max(skip + limit * 6, 120), 2000);
 		const needsIncomePostFilter = Boolean(
 			normalizeAllowedValue(effectiveQuery.income, SEARCH_INCOME_RANGE_VALUES) &&
 				normalizeAllowedValue(effectiveQuery.income, SEARCH_INCOME_RANGE_VALUES) !==
@@ -156,7 +157,7 @@ export class SearchService {
 				take: fetchCap,
 				orderBy: { createdAt: 'desc' },
 				include: {
-					photos: { orderBy: { sortOrder: 'asc' }, take: 5 },
+					photos: { orderBy: { sortOrder: 'asc' }, take: 12 },
 					educations: { orderBy: { sortOrder: 'asc' }, take: 3 },
 					employments: { orderBy: { sortOrder: 'asc' }, take: 2 },
 					businesses: { orderBy: { sortOrder: 'asc' }, take: 2 },
@@ -225,7 +226,8 @@ export class SearchService {
 			const ownerUser =
 				p.candidateUserId && p.candidateUser ? p.candidateUser : p.createdByUser;
 			const photoVisibility = ownerUser?.settings?.photoVisibility || 'CANDIDATES';
-			const photo = resolveCardPhotoUrl(p.photos, photoVisibility, actor.role, false);
+			const photos = resolveCardPhotoUrls(p.photos, photoVisibility, actor.role, false);
+			const photo = photos[0] || resolveCardPhotoUrl(p.photos, photoVisibility, actor.role, false);
 			const lastSeenAt = ownerUser?.lastSeenAt || null;
 			const showLastSeen = ownerUser?.settings?.showOnlineStatus ?? false;
 			const verified = resolveProfileCardVerified(p, ownerUser);
@@ -233,6 +235,7 @@ export class SearchService {
 			const photoCount = Math.max(
 				Number(p._count?.photos) || 0,
 				p.photos.filter((x) => x.url?.trim()).length,
+				photos.length,
 			);
 			const verificationTaskCount = countVerificationTasks(ownerUser, p);
 			return {
@@ -263,6 +266,7 @@ export class SearchService {
 					p.businesses[0]?.businessName ||
 					'',
 				photo,
+				photos,
 				photoCount,
 				profileCompletionScore,
 				verificationTaskCount,
@@ -306,17 +310,22 @@ export class SearchService {
 			mapped.sort((a, b) => this.sortDiscoverQualityRows(a, b));
 		}
 
+		// When the DB window is exhausted, total is the post-sorted mapped size so FE
+		// hasMore stops instead of requesting empty deep pages against totalSql.
+		const dbWindowExhausted = rows.length < fetchCap;
 		const total =
 			!needsIncomePostFilter && !forYou
-				? totalSql
+				? (dbWindowExhausted ? mapped.length : Math.max(totalSql, mapped.length))
 				: mapped.length;
 		const paged = mapped.slice(skip, skip + limit);
+		const hasMore = paged.length === limit && skip + limit < total;
 
 		return {
 			items: paged,
 			total,
 			page,
 			limit,
+			hasMore,
 			mode: forYou ? 'forYou' : 'discover',
 		};
 	}

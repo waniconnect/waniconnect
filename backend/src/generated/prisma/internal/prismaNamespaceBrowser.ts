@@ -58,11 +58,13 @@ export const ModelName = {
   AccountClosureEvent: 'AccountClosureEvent',
   ConsentRecord: 'ConsentRecord',
   Profile: 'Profile',
+  ProfileShareLink: 'ProfileShareLink',
   UsernameHandle: 'UsernameHandle',
   BiodataImport: 'BiodataImport',
   BiodataImportEvent: 'BiodataImportEvent',
   VerificationDocument: 'VerificationDocument',
   ProfileVisit: 'ProfileVisit',
+  PhotoBrowseGlance: 'PhotoBrowseGlance',
   ProfilePhoto: 'ProfilePhoto',
   ProfileEducation: 'ProfileEducation',
   ProfileEmployment: 'ProfileEmployment',
@@ -398,6 +400,17 @@ export const ProfileScalarFieldEnum = {
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
 
 
+export const ProfileShareLinkScalarFieldEnum = {
+  code: 'code',
+  profileId: 'profileId',
+  slug: 'slug',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ProfileShareLinkScalarFieldEnum = (typeof ProfileShareLinkScalarFieldEnum)[keyof typeof ProfileShareLinkScalarFieldEnum]
+
+
 export const UsernameHandleScalarFieldEnum = {
   username: 'username',
   kind: 'kind',
@@ -484,6 +497,16 @@ export const ProfileVisitScalarFieldEnum = {
 } as const
 
 export type ProfileVisitScalarFieldEnum = (typeof ProfileVisitScalarFieldEnum)[keyof typeof ProfileVisitScalarFieldEnum]
+
+
+export const PhotoBrowseGlanceScalarFieldEnum = {
+  id: 'id',
+  viewerUserId: 'viewerUserId',
+  targetProfileId: 'targetProfileId',
+  createdAt: 'createdAt'
+} as const
+
+export type PhotoBrowseGlanceScalarFieldEnum = (typeof PhotoBrowseGlanceScalarFieldEnum)[keyof typeof PhotoBrowseGlanceScalarFieldEnum]
 
 
 export const ProfilePhotoScalarFieldEnum = {

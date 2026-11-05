@@ -459,6 +459,7 @@ export type UserWhereInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalListRelationFilter
   adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
   profileVisitsGiven?: Prisma.ProfileVisitListRelationFilter
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceListRelationFilter
   uploadedVerificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   reviewedVerificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   biodataImports?: Prisma.BiodataImportListRelationFilter
@@ -533,6 +534,7 @@ export type UserOrderByWithRelationInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalOrderByRelationAggregateInput
   adminAuditLogs?: Prisma.AdminAuditLogOrderByRelationAggregateInput
   profileVisitsGiven?: Prisma.ProfileVisitOrderByRelationAggregateInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceOrderByRelationAggregateInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentOrderByRelationAggregateInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentOrderByRelationAggregateInput
   biodataImports?: Prisma.BiodataImportOrderByRelationAggregateInput
@@ -610,6 +612,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   chatAbuseSignals?: Prisma.ChatAbuseSignalListRelationFilter
   adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
   profileVisitsGiven?: Prisma.ProfileVisitListRelationFilter
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceListRelationFilter
   uploadedVerificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   reviewedVerificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   biodataImports?: Prisma.BiodataImportListRelationFilter
@@ -761,6 +764,7 @@ export type UserCreateInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -835,6 +839,7 @@ export type UserUncheckedCreateInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -907,6 +912,7 @@ export type UserUpdateInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -981,6 +987,7 @@ export type UserUncheckedUpdateInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -1443,6 +1450,20 @@ export type UserUpdateOneRequiredWithoutProfileVisitsGivenNestedInput = {
   upsert?: Prisma.UserUpsertWithoutProfileVisitsGivenInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutProfileVisitsGivenInput, Prisma.UserUpdateWithoutProfileVisitsGivenInput>, Prisma.UserUncheckedUpdateWithoutProfileVisitsGivenInput>
+}
+
+export type UserCreateNestedOneWithoutPhotoBrowseGlancesGivenInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPhotoBrowseGlancesGivenInput, Prisma.UserUncheckedCreateWithoutPhotoBrowseGlancesGivenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPhotoBrowseGlancesGivenInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPhotoBrowseGlancesGivenNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPhotoBrowseGlancesGivenInput, Prisma.UserUncheckedCreateWithoutPhotoBrowseGlancesGivenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPhotoBrowseGlancesGivenInput
+  upsert?: Prisma.UserUpsertWithoutPhotoBrowseGlancesGivenInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPhotoBrowseGlancesGivenInput, Prisma.UserUpdateWithoutPhotoBrowseGlancesGivenInput>, Prisma.UserUncheckedUpdateWithoutPhotoBrowseGlancesGivenInput>
 }
 
 export type UserCreateNestedOneWithoutSentInvitesInput = {
@@ -1922,6 +1943,7 @@ export type UserCreateWithoutAuthSessionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -1995,6 +2017,7 @@ export type UserUncheckedCreateWithoutAuthSessionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -2082,6 +2105,7 @@ export type UserUpdateWithoutAuthSessionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -2155,6 +2179,7 @@ export type UserUncheckedUpdateWithoutAuthSessionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -2226,6 +2251,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -2299,6 +2325,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -2386,6 +2413,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -2459,6 +2487,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -2529,6 +2558,7 @@ export type UserCreateWithoutSettingsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -2602,6 +2632,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -2689,6 +2720,7 @@ export type UserUpdateWithoutSettingsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -2762,6 +2794,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -2833,6 +2866,7 @@ export type UserCreateWithoutAccountClosureEventsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -2906,6 +2940,7 @@ export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -2993,6 +3028,7 @@ export type UserUpdateWithoutAccountClosureEventsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -3066,6 +3102,7 @@ export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -3137,6 +3174,7 @@ export type UserCreateWithoutConsentRecordsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -3210,6 +3248,7 @@ export type UserUncheckedCreateWithoutConsentRecordsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -3297,6 +3336,7 @@ export type UserUpdateWithoutConsentRecordsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -3370,6 +3410,7 @@ export type UserUncheckedUpdateWithoutConsentRecordsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -3441,6 +3482,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -3514,6 +3556,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -3590,6 +3633,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -3663,6 +3707,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -3750,6 +3795,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -3823,6 +3869,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -3905,6 +3952,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -3978,6 +4026,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -4050,6 +4099,7 @@ export type UserCreateWithoutUsernameHandleInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -4123,6 +4173,7 @@ export type UserUncheckedCreateWithoutUsernameHandleInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -4210,6 +4261,7 @@ export type UserUpdateWithoutUsernameHandleInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -4283,6 +4335,7 @@ export type UserUncheckedUpdateWithoutUsernameHandleInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -4354,6 +4407,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutUserInput
@@ -4427,6 +4481,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutUserInput
@@ -4514,6 +4569,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutUserNestedInput
@@ -4587,6 +4643,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutUserNestedInput
@@ -4658,6 +4715,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
   usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutUserInput
@@ -4731,6 +4789,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
   usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutUserInput
@@ -4807,6 +4866,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
   usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutUserInput
@@ -4880,6 +4940,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
   usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutUserInput
@@ -4967,6 +5028,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
   usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutUserNestedInput
@@ -5040,6 +5102,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
   usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutUserNestedInput
@@ -5122,6 +5185,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
   usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutUserNestedInput
@@ -5195,6 +5259,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
   usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutUserNestedInput
@@ -5265,6 +5330,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -5338,6 +5404,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -5425,6 +5492,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -5498,6 +5566,315 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedUpdateManyWithoutUserNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPhotoBrowseGlancesGivenInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  adminNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  nativePushTokens?: Prisma.NativePushTokenCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogCreateNestedManyWithoutUserInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPhotoBrowseGlancesGivenInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  adminNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  partnerLifecycleStage?: $Enums.PartnerProfileLifecycle | null
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  consentRecords?: Prisma.ConsentRecordUncheckedCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  nativePushTokens?: Prisma.NativePushTokenUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUncheckedCreateNestedManyWithoutUserInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+  authSessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPhotoBrowseGlancesGivenInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPhotoBrowseGlancesGivenInput, Prisma.UserUncheckedCreateWithoutPhotoBrowseGlancesGivenInput>
+}
+
+export type UserUpsertWithoutPhotoBrowseGlancesGivenInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPhotoBrowseGlancesGivenInput, Prisma.UserUncheckedUpdateWithoutPhotoBrowseGlancesGivenInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPhotoBrowseGlancesGivenInput, Prisma.UserUncheckedCreateWithoutPhotoBrowseGlancesGivenInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPhotoBrowseGlancesGivenInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPhotoBrowseGlancesGivenInput, Prisma.UserUncheckedUpdateWithoutPhotoBrowseGlancesGivenInput>
+}
+
+export type UserUpdateWithoutPhotoBrowseGlancesGivenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  nativePushTokens?: Prisma.NativePushTokenUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  referralAttributionLogs?: Prisma.ReferralAttributionLogUpdateManyWithoutUserNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+  authSessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPhotoBrowseGlancesGivenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  partnerLifecycleStage?: Prisma.NullableEnumPartnerProfileLifecycleFieldUpdateOperationsInput | $Enums.PartnerProfileLifecycle | null
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  consentRecords?: Prisma.ConsentRecordUncheckedUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  productFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProductFeedbacks?: Prisma.ProductFeedbackUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  nativePushTokens?: Prisma.NativePushTokenUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -5569,6 +5946,7 @@ export type UserCreateWithoutSentInvitesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -5642,6 +6020,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -5729,6 +6108,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -5802,6 +6182,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -5873,6 +6254,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -5946,6 +6328,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -6033,6 +6416,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -6106,6 +6490,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -6177,6 +6562,7 @@ export type UserCreateWithoutNotificationsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -6250,6 +6636,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -6337,6 +6724,7 @@ export type UserUpdateWithoutNotificationsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -6410,6 +6798,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -6481,6 +6870,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -6554,6 +6944,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -6641,6 +7032,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -6714,6 +7106,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -6785,6 +7178,7 @@ export type UserCreateWithoutNativePushTokensInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -6858,6 +7252,7 @@ export type UserUncheckedCreateWithoutNativePushTokensInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -6945,6 +7340,7 @@ export type UserUpdateWithoutNativePushTokensInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -7018,6 +7414,7 @@ export type UserUncheckedUpdateWithoutNativePushTokensInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -7089,6 +7486,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -7162,6 +7560,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -7238,6 +7637,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -7311,6 +7711,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -7398,6 +7799,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -7471,6 +7873,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -7553,6 +7956,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -7626,6 +8030,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -7697,6 +8102,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -7770,6 +8176,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -7857,6 +8264,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -7930,6 +8338,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -8001,6 +8410,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -8074,6 +8484,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -8161,6 +8572,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -8234,6 +8646,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -8305,6 +8718,7 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -8378,6 +8792,7 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -8465,6 +8880,7 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -8538,6 +8954,7 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -8609,6 +9026,7 @@ export type UserCreateWithoutChatMessageStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -8682,6 +9100,7 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -8769,6 +9188,7 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -8842,6 +9262,7 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -8913,6 +9334,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -8986,6 +9408,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -9073,6 +9496,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -9146,6 +9570,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -9217,6 +9642,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -9290,6 +9716,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -9377,6 +9804,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -9450,6 +9878,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -9521,6 +9950,7 @@ export type UserCreateWithoutProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -9594,6 +10024,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -9670,6 +10101,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -9743,6 +10175,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -9830,6 +10263,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -9903,6 +10337,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -9985,6 +10420,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -10058,6 +10494,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -10129,6 +10566,7 @@ export type UserCreateWithoutBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -10202,6 +10640,7 @@ export type UserUncheckedCreateWithoutBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -10278,6 +10717,7 @@ export type UserCreateWithoutAssignedBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -10351,6 +10791,7 @@ export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -10438,6 +10879,7 @@ export type UserUpdateWithoutBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -10511,6 +10953,7 @@ export type UserUncheckedUpdateWithoutBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -10593,6 +11036,7 @@ export type UserUpdateWithoutAssignedBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -10666,6 +11110,7 @@ export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -10737,6 +11182,7 @@ export type UserCreateWithoutProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -10810,6 +11256,7 @@ export type UserUncheckedCreateWithoutProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -10886,6 +11333,7 @@ export type UserCreateWithoutAssignedProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -10959,6 +11407,7 @@ export type UserUncheckedCreateWithoutAssignedProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -11046,6 +11495,7 @@ export type UserUpdateWithoutProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -11119,6 +11569,7 @@ export type UserUncheckedUpdateWithoutProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -11201,6 +11652,7 @@ export type UserUpdateWithoutAssignedProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -11274,6 +11726,7 @@ export type UserUncheckedUpdateWithoutAssignedProductFeedbacksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -11345,6 +11798,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -11418,6 +11872,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -11505,6 +11960,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -11578,6 +12034,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -11649,6 +12106,7 @@ export type UserCreateWithoutOtpCodesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -11722,6 +12180,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -11809,6 +12268,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -11882,6 +12342,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -11954,6 +12415,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -12027,6 +12489,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -12103,6 +12566,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -12175,6 +12639,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -12268,6 +12733,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -12341,6 +12807,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -12466,6 +12933,7 @@ export type UserCreateWithoutReferralAttributionLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -12539,6 +13007,7 @@ export type UserUncheckedCreateWithoutReferralAttributionLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -12626,6 +13095,7 @@ export type UserUpdateWithoutReferralAttributionLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -12699,6 +13169,7 @@ export type UserUncheckedUpdateWithoutReferralAttributionLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -12770,6 +13241,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -12843,6 +13315,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -12930,6 +13403,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -13003,6 +13477,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -13074,6 +13549,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -13147,6 +13623,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -13234,6 +13711,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -13307,6 +13785,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -13378,6 +13857,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
@@ -13451,6 +13931,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -13538,6 +14019,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -13611,6 +14093,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -13716,6 +14199,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
@@ -13788,6 +14272,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  photoBrowseGlancesGiven?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
   reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -13866,6 +14351,7 @@ export type UserCountOutputType = {
   chatAbuseSignals: number
   adminAuditLogs: number
   profileVisitsGiven: number
+  photoBrowseGlancesGiven: number
   uploadedVerificationDocuments: number
   reviewedVerificationDocuments: number
   biodataImports: number
@@ -13903,6 +14389,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   chatAbuseSignals?: boolean | UserCountOutputTypeCountChatAbuseSignalsArgs
   adminAuditLogs?: boolean | UserCountOutputTypeCountAdminAuditLogsArgs
   profileVisitsGiven?: boolean | UserCountOutputTypeCountProfileVisitsGivenArgs
+  photoBrowseGlancesGiven?: boolean | UserCountOutputTypeCountPhotoBrowseGlancesGivenArgs
   uploadedVerificationDocuments?: boolean | UserCountOutputTypeCountUploadedVerificationDocumentsArgs
   reviewedVerificationDocuments?: boolean | UserCountOutputTypeCountReviewedVerificationDocumentsArgs
   biodataImports?: boolean | UserCountOutputTypeCountBiodataImportsArgs
@@ -14102,6 +14589,13 @@ export type UserCountOutputTypeCountProfileVisitsGivenArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountPhotoBrowseGlancesGivenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PhotoBrowseGlanceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountUploadedVerificationDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.VerificationDocumentWhereInput
 }
@@ -14223,6 +14717,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   chatAbuseSignals?: boolean | Prisma.User$chatAbuseSignalsArgs<ExtArgs>
   adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
   profileVisitsGiven?: boolean | Prisma.User$profileVisitsGivenArgs<ExtArgs>
+  photoBrowseGlancesGiven?: boolean | Prisma.User$photoBrowseGlancesGivenArgs<ExtArgs>
   uploadedVerificationDocuments?: boolean | Prisma.User$uploadedVerificationDocumentsArgs<ExtArgs>
   reviewedVerificationDocuments?: boolean | Prisma.User$reviewedVerificationDocumentsArgs<ExtArgs>
   biodataImports?: boolean | Prisma.User$biodataImportsArgs<ExtArgs>
@@ -14374,6 +14869,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   chatAbuseSignals?: boolean | Prisma.User$chatAbuseSignalsArgs<ExtArgs>
   adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
   profileVisitsGiven?: boolean | Prisma.User$profileVisitsGivenArgs<ExtArgs>
+  photoBrowseGlancesGiven?: boolean | Prisma.User$photoBrowseGlancesGivenArgs<ExtArgs>
   uploadedVerificationDocuments?: boolean | Prisma.User$uploadedVerificationDocumentsArgs<ExtArgs>
   reviewedVerificationDocuments?: boolean | Prisma.User$reviewedVerificationDocumentsArgs<ExtArgs>
   biodataImports?: boolean | Prisma.User$biodataImportsArgs<ExtArgs>
@@ -14425,6 +14921,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     chatAbuseSignals: Prisma.$ChatAbuseSignalPayload<ExtArgs>[]
     adminAuditLogs: Prisma.$AdminAuditLogPayload<ExtArgs>[]
     profileVisitsGiven: Prisma.$ProfileVisitPayload<ExtArgs>[]
+    photoBrowseGlancesGiven: Prisma.$PhotoBrowseGlancePayload<ExtArgs>[]
     uploadedVerificationDocuments: Prisma.$VerificationDocumentPayload<ExtArgs>[]
     reviewedVerificationDocuments: Prisma.$VerificationDocumentPayload<ExtArgs>[]
     biodataImports: Prisma.$BiodataImportPayload<ExtArgs>[]
@@ -14925,6 +15422,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   chatAbuseSignals<T extends Prisma.User$chatAbuseSignalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatAbuseSignalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatAbuseSignalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   adminAuditLogs<T extends Prisma.User$adminAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profileVisitsGiven<T extends Prisma.User$profileVisitsGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileVisitsGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileVisitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  photoBrowseGlancesGiven<T extends Prisma.User$photoBrowseGlancesGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$photoBrowseGlancesGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhotoBrowseGlancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedVerificationDocuments<T extends Prisma.User$uploadedVerificationDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedVerificationDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedVerificationDocuments<T extends Prisma.User$reviewedVerificationDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedVerificationDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   biodataImports<T extends Prisma.User$biodataImportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$biodataImportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BiodataImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -16034,6 +16532,30 @@ export type User$profileVisitsGivenArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.ProfileVisitScalarFieldEnum | Prisma.ProfileVisitScalarFieldEnum[]
+}
+
+/**
+ * User.photoBrowseGlancesGiven
+ */
+export type User$photoBrowseGlancesGivenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PhotoBrowseGlance
+   */
+  select?: Prisma.PhotoBrowseGlanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PhotoBrowseGlance
+   */
+  omit?: Prisma.PhotoBrowseGlanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhotoBrowseGlanceInclude<ExtArgs> | null
+  where?: Prisma.PhotoBrowseGlanceWhereInput
+  orderBy?: Prisma.PhotoBrowseGlanceOrderByWithRelationInput | Prisma.PhotoBrowseGlanceOrderByWithRelationInput[]
+  cursor?: Prisma.PhotoBrowseGlanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PhotoBrowseGlanceScalarFieldEnum | Prisma.PhotoBrowseGlanceScalarFieldEnum[]
 }
 
 /**

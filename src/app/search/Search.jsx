@@ -23,14 +23,17 @@ import { useIsCompact } from '../components/ui/use-mobile';
 import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
 import { DiscoverFeedSkeleton } from './DiscoverSkeleton';
-import { rankDiscoverFeed, hasPartnerFitCriteria, DISCOVER_FEED } from './discoverFeed';
+import { hasPartnerFitCriteria, DISCOVER_FEED } from './discoverFeed';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
+import { PhotoBrowseLockCard, PHOTO_BROWSE_EDIT_PATH } from '../components/PhotoBrowseLockCard';
 import { TAB_REFOCUS_EVENT } from '../common/navigateAppTab';
 import {
   getBrowseAccess,
   getAadhaarBrowseLimitPayload,
+  getPhotoBrowseLimitPayload,
   isAadhaarBrowseLimitError,
+  isPhotoBrowseLimitError,
   recordBrowseView,
 } from '../../services/verificationService';
 import {
@@ -74,10 +77,77 @@ const workTypeOptions         = WORK_TYPE_OPTIONS;
 const incomeRanges            = SEARCH_INCOME_RANGE_OPTIONS;
 
 const LOAD_MORE_STEP = 12;
+const PAGE_SIZE = 24;
+const DISCOVER_RESTORE_KEY = 'wani.discover.restore';
 /** Collapsed: show this many chips, then “+N more” (flex-wrap, content-sized). */
 const COLLAPSED_CHIP_SLOTS = 2;
 /** Soft nudge when results are this low (and filters are on). */
 const LOW_MATCH_NUDGE_MAX = 3;
+
+function discoverFiltersFingerprint(feedMode, appliedFilters) {
+  return JSON.stringify({ feedMode, filters: sanitizeFilters(appliedFilters || EMPTY_FILTERS) });
+}
+
+function saveDiscoverRestore(payload) {
+  try {
+    sessionStorage.setItem(DISCOVER_RESTORE_KEY, JSON.stringify({
+      ...payload,
+      savedAt: Date.now(),
+    }));
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+function consumeDiscoverRestore(fingerprint) {
+  try {
+    const raw = sessionStorage.getItem(DISCOVER_RESTORE_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(DISCOVER_RESTORE_KEY);
+    const data = JSON.parse(raw);
+    if (!data || data.fingerprint !== fingerprint) return null;
+    if (Date.now() - Number(data.savedAt || 0) > 30 * 60 * 1000) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function normalizeDiscoverMatch(m, t) {
+  const photos = Array.isArray(m?.photos)
+    ? m.photos.map((url) => String(url || '').trim()).filter(Boolean)
+    : (m?.photo ? [String(m.photo)] : []);
+  return {
+    ...m,
+    photo: photos[0] || m?.photo || null,
+    photos,
+    photoCount: Math.max(Number(m?.photoCount) || 0, photos.length, photos[0] ? 1 : 0),
+    profileCompletionScore: Number(m?.profileCompletionScore) || 0,
+    verificationTaskCount: Number(m?.verificationTaskCount) || (m?.verified ? 3 : 0),
+    location: m?.location || t('discover.locationNotSet'),
+    name: m?.name || t('discover.unnamedProfile'),
+    occupation: m?.occupation || m?.employmentStatus || '',
+    companyName: m?.companyName || '',
+    liked: Boolean(m?.liked),
+    shortlisted: Boolean(m?.shortlisted),
+    skipped: Boolean(m?.skipped),
+    interestSent: Boolean(m?.interestSent),
+    interestReceived: Boolean(m?.interestReceived),
+    denied: Boolean(m?.denied),
+    verified: Boolean(m?.verified),
+  };
+}
+
+function dedupeMatchesById(list) {
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    if (!item?.id || seen.has(item.id)) continue;
+    seen.add(item.id);
+    out.push(item);
+  }
+  return out;
+}
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
@@ -199,6 +269,9 @@ export function SearchScreen() {
   const [filterPreview,       setFilterPreview]       = useState(null); // { id, title, values, clear }
   const [filtersExpanded,     setFiltersExpanded]     = useState(false);
   const [visibleCount,        setVisibleCount]        = useState(LOAD_MORE_STEP);
+  const [searchPage,          setSearchPage]          = useState(1);
+  const [hasMoreServer,       setHasMoreServer]       = useState(false);
+  const [loadingMore,         setLoadingMore]         = useState(false);
   const [interestArm,         setInterestArm]         = useState(null); // { id, nextActive, action, armKey }
   const [matchedProfile,      setMatchedProfile]      = useState(null);
   const [activeGlanceIndex,   setActiveGlanceIndex]   = useState(0);
@@ -207,6 +280,7 @@ export function SearchScreen() {
   const [myPartnerPrefs,      setMyPartnerPrefs]      = useState(null);
   const [browseAccess,        setBrowseAccess]        = useState(null);
   const [browseLockActive,    setBrowseLockActive]    = useState(false);
+  const [photoLockActive,     setPhotoLockActive]     = useState(false);
   const [browseRecordedIds,   setBrowseRecordedIds]   = useState([]);
   const isCompact = useIsCompact();
   const feedRef = useRef(null);
@@ -216,6 +290,14 @@ export function SearchScreen() {
   const denyInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(new Set());
   const browseRecordedRef = useRef(new Set());
+  const restoreScrollRef = useRef(null);
+  const searchPageRef = useRef(1);
+  const visibleCountRef = useRef(LOAD_MORE_STEP);
+  const activeGlanceIndexRef = useRef(0);
+
+  useEffect(() => { searchPageRef.current = searchPage; }, [searchPage]);
+  useEffect(() => { visibleCountRef.current = visibleCount; }, [visibleCount]);
+  useEffect(() => { activeGlanceIndexRef.current = activeGlanceIndex; }, [activeGlanceIndex]);
 
   const INTEREST_ARM_MS = 4000;
 
@@ -276,10 +358,25 @@ export function SearchScreen() {
 
   const openProfile = (profileId, profileName, queueList = null) => {
     if (!profileId) return;
+    const photoAccess = browseAccess?.photoAccess;
+    if (photoLockActive && photoAccess?.enabled && !photoAccess?.unlocked) {
+      navigate(photoAccess.redirectPath || PHOTO_BROWSE_EDIT_PATH);
+      return;
+    }
     if (browseLockActive && browseAccess?.enabled && !browseAccess?.unlocked) {
       navigate('/profile/verification');
       return;
     }
+    const queue = Array.isArray(queueList) ? queueList : [];
+    const indexInFeed = queue.findIndex((m) => m?.id === profileId);
+    const glanceIndex = indexInFeed >= 0 ? indexInFeed : activeGlanceIndexRef.current;
+    saveDiscoverRestore({
+      fingerprint: discoverFiltersFingerprint(feedMode, appliedFilters),
+      profileId,
+      index: glanceIndex,
+      visibleCount: Math.max(visibleCountRef.current, glanceIndex + 1),
+      searchPage: searchPageRef.current,
+    });
     navigate(buildProfilePath(profileName, profileId), {
       state: buildProfileNavState({
         profileId,
@@ -296,6 +393,12 @@ export function SearchScreen() {
       .then((next) => {
         if (cancelled) return;
         setBrowseAccess(next);
+        const photo = next?.photoAccess;
+        if (photo?.enabled && !photo?.unlocked && Number(photo?.remaining) === 0) {
+          setPhotoLockActive(true);
+        } else {
+          setPhotoLockActive(false);
+        }
         if (next?.unlocked || !next?.enabled) {
           setBrowseLockActive(false);
           return;
@@ -379,6 +482,35 @@ export function SearchScreen() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
+  const buildSearchParams = (page) => (
+    feedMode === DISCOVER_FEED.FOR_YOU
+      ? {
+          mode: 'forYou',
+          sort: 'age_asc',
+          page,
+          limit: PAGE_SIZE,
+        }
+      : {
+          mode: 'discover',
+          sort: 'age_asc',
+          ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
+          ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
+          heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
+          heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
+          locations: appliedFilters.locations,
+          workType: appliedFilters.workType,
+          countries: appliedFilters.countries,
+          marital: appliedFilters.marital,
+          gotra: appliedFilters.gotra,
+          kuldevi: appliedFilters.kuldevi,
+          education: appliedFilters.education,
+          empStatus: appliedFilters.empStatus,
+          income: appliedFilters.income || undefined,
+          page,
+          limit: PAGE_SIZE,
+        }
+  );
+
   useEffect(() => {
     if (!lastAppliedReady) return;
     let cancelled = false;
@@ -387,64 +519,56 @@ export function SearchScreen() {
       try {
         setLoading(true);
         setLoadError('');
+        setLoadingMore(false);
 
-        const params = feedMode === DISCOVER_FEED.FOR_YOU
-          ? {
-              mode: 'forYou',
-              sort: 'age_asc',
-              page: 1,
-              limit: 24,
-            }
-          : {
-              mode: 'discover',
-              sort: 'age_asc',
-              ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
-              ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
-              heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
-              heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
-              locations: appliedFilters.locations,
-              workType: appliedFilters.workType,
-              countries: appliedFilters.countries,
-              marital: appliedFilters.marital,
-              gotra: appliedFilters.gotra,
-              kuldevi: appliedFilters.kuldevi,
-              education: appliedFilters.education,
-              empStatus: appliedFilters.empStatus,
-              income: appliedFilters.income || undefined,
-              page: 1,
-              limit: 24,
-            };
+        const fingerprint = discoverFiltersFingerprint(feedMode, appliedFilters);
+        const restore = consumeDiscoverRestore(fingerprint);
+        const pagesNeeded = Math.max(1, Math.min(Number(restore?.searchPage) || 1, 20));
 
-        const res = await searchProfiles(params);
-        if (cancelled) return;
+        let collected = [];
+        let total = 0;
+        let lastPageItems = 0;
+        let lastLimit = PAGE_SIZE;
+        let lastHasMore = false;
 
-        const items = (res?.items || []).map((m) => ({
-          ...m,
-          photo: m.photo || null,
-          photoCount: Number(m.photoCount) || (m.photo ? 1 : 0),
-          profileCompletionScore: Number(m.profileCompletionScore) || 0,
-          verificationTaskCount: Number(m.verificationTaskCount) || (m.verified ? 3 : 0),
-          location: m.location || t('discover.locationNotSet'),
-          name: m.name || t('discover.unnamedProfile'),
-          occupation: m.occupation || m.employmentStatus || '',
-          companyName: m.companyName || '',
-          liked: Boolean(m.liked),
-          shortlisted: Boolean(m.shortlisted),
-          skipped: Boolean(m.skipped),
-          interestSent: Boolean(m.interestSent),
-          interestReceived: Boolean(m.interestReceived),
-          denied: Boolean(m.denied),
-          verified: Boolean(m.verified),
-        }));
+        for (let page = 1; page <= pagesNeeded; page += 1) {
+          const res = await searchProfiles(buildSearchParams(page));
+          if (cancelled) return;
+          const batch = (res?.items || []).map((m) => normalizeDiscoverMatch(m, t));
+          collected = dedupeMatchesById([...collected, ...batch]);
+          total = Number(res?.total) || total || collected.length;
+          lastPageItems = batch.length;
+          lastLimit = Number(res?.limit) || PAGE_SIZE;
+          lastHasMore = res?.hasMore === true
+            || (lastPageItems >= lastLimit && collected.length < total);
+        }
 
-        setServerMatches(items);
-        setServerTotal(res?.total ?? items.length);
+        setServerMatches(collected);
+        setServerTotal(total);
+        setSearchPage(pagesNeeded);
+        setHasMoreServer(lastHasMore);
+
+        if (restore) {
+          const restoreIndex = Number(restore.index) || 0;
+          const restoreVisible = Math.max(
+            Number(restore.visibleCount) || LOAD_MORE_STEP,
+            restoreIndex + 1,
+            Math.min(collected.length, LOAD_MORE_STEP),
+          );
+          setVisibleCount(Math.min(Math.max(restoreVisible, 1), Math.max(collected.length, 1)));
+          restoreScrollRef.current = {
+            profileId: restore.profileId || null,
+            index: restoreIndex,
+          };
+        }
       } catch (err) {
         if (cancelled) return;
         if (handleMatchingFieldsRequiredError(err, navigate)) {
           setLoadError(t('discover.errors.finishProfile'));
           setServerMatches([]);
           setServerTotal(0);
+          setSearchPage(1);
+          setHasMoreServer(false);
           return;
         }
         setLoadError(
@@ -454,6 +578,8 @@ export function SearchScreen() {
         );
         setServerMatches([]);
         setServerTotal(0);
+        setSearchPage(1);
+        setHasMoreServer(false);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -462,7 +588,49 @@ export function SearchScreen() {
     return () => {
       cancelled = true;
     };
+  // buildSearchParams closes over appliedFilters/feedMode — listed below.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode, t]);
+
+  const loadMoreFromServer = async () => {
+    if (loading || loadingMore || !hasMoreServer) return false;
+    setLoadingMore(true);
+    setActionError('');
+    try {
+      const nextPage = searchPage + 1;
+      const res = await searchProfiles(buildSearchParams(nextPage));
+      const batch = (res?.items || []).map((m) => normalizeDiscoverMatch(m, t));
+      const total = Number(res?.total) || serverTotal;
+      const limit = Number(res?.limit) || PAGE_SIZE;
+      let mergedLength = 0;
+
+      setServerMatches((prev) => {
+        const merged = dedupeMatchesById([...prev, ...batch]);
+        mergedLength = merged.length;
+        return merged;
+      });
+      setServerTotal(total);
+      setSearchPage(nextPage);
+      setHasMoreServer(
+        res?.hasMore === true
+        || (batch.length >= limit && mergedLength < total),
+      );
+      return batch.length > 0;
+    } catch (err) {
+      if (handleMatchingFieldsRequiredError(err, navigate)) {
+        setActionError(t('discover.errors.finishProfile'));
+        return false;
+      }
+      setActionError(
+        err?.response?.status === 429
+          ? t('discover.errors.rateLimited')
+          : (err?.response?.data?.message || t('discover.errors.loadFailed')),
+      );
+      return false;
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const setMatchInteractionState = (profileId, patch) => {
     setServerMatches((prev) => prev.map((match) => (
@@ -851,25 +1019,27 @@ export function SearchScreen() {
 
   const hasPartnerPrefs = hasPartnerFitCriteria(myPartnerPrefs);
 
+  const photoAccess = browseAccess?.photoAccess || null;
+  const selfieGateActive = Boolean(
+    browseAccess?.enabled && !browseAccess?.unlocked && browseLockActive,
+  );
+  const photoGateActive = Boolean(
+    photoAccess?.enabled && !photoAccess?.unlocked && photoLockActive,
+  );
+  const anyBrowseGateActive = selfieGateActive || photoGateActive;
+
   const displayedMatches = useMemo(() => {
+    // Keep backend page order so "Show more" appends without reshuffling seen cards.
     const eligible = serverMatches.filter((m) => !m.skipped);
-    // Backend ranks both modes; Discover also re-ranks locally for presence/quality.
-    const ranked = feedMode === DISCOVER_FEED.FOR_YOU
-      ? eligible
-      : rankDiscoverFeed(DISCOVER_FEED.DISCOVER, eligible, getOnlineStatus);
-    if (!browseAccess?.enabled || browseAccess?.unlocked || !browseLockActive) {
-      return ranked;
+    if (!anyBrowseGateActive) {
+      return eligible;
     }
-    // Soft lock: keep only profiles already counted toward the free quota.
+    // Locked: keep only profiles already counted toward the free quota.
     const allowed = new Set(browseRecordedIds);
-    return ranked.filter((m) => allowed.has(m.id));
+    return eligible.filter((m) => allowed.has(m.id));
   }, [
     serverMatches,
-    getOnlineStatus,
-    feedMode,
-    browseAccess?.enabled,
-    browseAccess?.unlocked,
-    browseLockActive,
+    anyBrowseGateActive,
     browseRecordedIds,
   ]);
 
@@ -881,21 +1051,59 @@ export function SearchScreen() {
     && displayedMatches.length > 0
     && displayedMatches.length <= LOW_MATCH_NUDGE_MAX
   );
+  // Reset glance window only when filters / mode / soft-reload change — not when
+  // "Show more" appends the next API page (that used to jump scroll back to #1).
   useEffect(() => {
-    // Small community pools: show everyone at once so browse never feels "empty after a few cards".
-    const total = displayedMatches.length;
-    setVisibleCount(total > 0 && total <= 36 ? total : LOAD_MORE_STEP);
+    setVisibleCount(LOAD_MORE_STEP);
     clearInterestArm();
     setActiveGlanceIndex(0);
     if (feedRef.current) feedRef.current.scrollTop = 0;
-  }, [appliedFilters, displayedMatches.length, feedMode]);
+  }, [appliedFilters, feedMode, retryTick]);
+
+  // Small community pools: reveal everyone once loaded (without wiping append scroll).
+  useEffect(() => {
+    if (loading || restoreScrollRef.current) return;
+    const total = displayedMatches.length;
+    if (total > 0 && total <= 36) {
+      setVisibleCount((prev) => (prev < total ? total : prev));
+    }
+  }, [loading, displayedMatches.length]);
 
   const visibleMatches = useMemo(
     () => displayedMatches.slice(0, visibleCount),
     [displayedMatches, visibleCount],
   );
 
-  const canLoadMore = visibleCount < displayedMatches.length;
+  const canRevealMoreLocal = visibleCount < displayedMatches.length;
+  const canLoadMore = canRevealMoreLocal || hasMoreServer;
+
+  const handleShowMore = async () => {
+    if (canRevealMoreLocal) {
+      setVisibleCount((prev) => prev + LOAD_MORE_STEP);
+      return;
+    }
+    if (!hasMoreServer || loadingMore) return;
+    const loaded = await loadMoreFromServer();
+    if (loaded) {
+      setVisibleCount((prev) => prev + LOAD_MORE_STEP);
+    }
+  };
+
+  useEffect(() => {
+    const pending = restoreScrollRef.current;
+    if (!pending || loading || snapPaneHeight <= 0 || !feedRef.current) return;
+    if (visibleMatches.length === 0) return;
+
+    let idx = Number(pending.index) || 0;
+    if (pending.profileId) {
+      const found = visibleMatches.findIndex((m) => m.id === pending.profileId);
+      if (found >= 0) idx = found;
+    }
+    idx = Math.max(0, Math.min(idx, visibleMatches.length - 1));
+    restoreScrollRef.current = null;
+    feedRef.current.scrollTop = idx * snapPaneHeight;
+    setActiveGlanceIndex(idx);
+  }, [loading, snapPaneHeight, visibleMatches]);
 
   useEffect(() => {
     const el = feedRef.current;
@@ -916,7 +1124,11 @@ export function SearchScreen() {
   };
 
   useEffect(() => {
-    if (!browseAccess?.enabled || browseAccess?.unlocked || browseLockActive) return undefined;
+    const photoNeedsTrack = Boolean(photoAccess?.enabled && !photoAccess?.unlocked);
+    const selfieNeedsTrack = Boolean(browseAccess?.enabled && !browseAccess?.unlocked);
+    if (!photoNeedsTrack && !selfieNeedsTrack) return undefined;
+    if (photoLockActive || browseLockActive) return undefined;
+
     const match = visibleMatches[activeGlanceIndex];
     if (!match?.id || browseRecordedRef.current.has(match.id)) return undefined;
 
@@ -928,12 +1140,26 @@ export function SearchScreen() {
         browseRecordedRef.current.add(match.id);
         setBrowseRecordedIds((prev) => (prev.includes(match.id) ? prev : [...prev, match.id]));
         setBrowseAccess(next);
+        const nextPhoto = next?.photoAccess;
+        if (nextPhoto?.enabled && !nextPhoto?.unlocked && Number(nextPhoto?.remaining) === 0) {
+          setPhotoLockActive(true);
+        }
         if (next?.enabled && !next?.unlocked && Number(next?.remaining) === 0) {
-          // Soft-lock the *next* profile after the free quota is used.
+          // Soft-lock the *next* profile after the free selfie quota is used.
           setBrowseLockActive(true);
         }
       } catch (err) {
         if (cancelled) return;
+        if (isPhotoBrowseLimitError(err)) {
+          const payload = getPhotoBrowseLimitPayload(err);
+          setBrowseAccess((prev) => ({
+            ...(prev || {}),
+            ...payload,
+            photoAccess: payload.photoAccess || prev?.photoAccess,
+          }));
+          setPhotoLockActive(true);
+          return;
+        }
         if (isAadhaarBrowseLimitError(err)) {
           const payload = getAadhaarBrowseLimitPayload(err);
           setBrowseAccess((prev) => ({ ...(prev || {}), ...payload }));
@@ -948,12 +1174,16 @@ export function SearchScreen() {
     browseAccess?.enabled,
     browseAccess?.unlocked,
     browseLockActive,
+    photoAccess?.enabled,
+    photoAccess?.unlocked,
+    photoLockActive,
     visibleMatches,
   ]);
 
-  const showBrowseLockPane = Boolean(
-    browseAccess?.enabled && !browseAccess?.unlocked && browseLockActive,
-  );
+  // Photo hard-block takes priority over selfie soft-lock when both could apply.
+  const showPhotoLockPane = photoGateActive;
+  const showBrowseLockPane = !showPhotoLockPane && selfieGateActive;
+  const showAnyLockPane = showPhotoLockPane || showBrowseLockPane;
 
   return (
     <div className="wani-app-shell flex bg-background overflow-hidden">
@@ -1208,17 +1438,25 @@ export function SearchScreen() {
                 </>
               )}
             </div>
-          ) : showBrowseLockPane && visibleMatches.length === 0 ? (
+          ) : showAnyLockPane && visibleMatches.length === 0 ? (
             <div
               className={`mx-auto w-full shrink-0 snap-start ${isCompact ? '' : 'max-w-[520px]'}`}
               style={{ height: snapPaneHeight > 0 ? snapPaneHeight : '100%' }}
             >
               <div className="h-full p-3 sm:p-4">
-                <AadhaarBrowseLockCard
-                  browseAccess={browseAccess}
-                  compact={isCompact}
-                  onVerify={() => navigate('/profile/verification')}
-                />
+                {showPhotoLockPane ? (
+                  <PhotoBrowseLockCard
+                    photoAccess={photoAccess}
+                    compact={isCompact}
+                    onAddPhoto={() => navigate(photoAccess?.redirectPath || PHOTO_BROWSE_EDIT_PATH)}
+                  />
+                ) : (
+                  <AadhaarBrowseLockCard
+                    browseAccess={browseAccess}
+                    compact={isCompact}
+                    onVerify={() => navigate('/profile/verification')}
+                  />
+                )}
               </div>
             </div>
           ) : (
@@ -1264,7 +1502,7 @@ export function SearchScreen() {
                     <DiscoverGlanceCard
                       match={match}
                       index={index}
-                      total={visibleMatches.length + (showBrowseLockPane ? 1 : 0)}
+                      total={visibleMatches.length + (showAnyLockPane ? 1 : 0)}
                       online={profileOnline}
                       interestPending={interestPending}
                       shortlistPending={shortlistPending}
@@ -1290,6 +1528,21 @@ export function SearchScreen() {
                   </div>
                 );
               })}
+              {showPhotoLockPane ? (
+                <div
+                  key="photo-browse-lock"
+                  className={`mx-auto w-full shrink-0 snap-start snap-always ${isCompact ? '' : 'max-w-[520px]'}`}
+                  style={{ height: snapPaneHeight > 0 ? snapPaneHeight : '100%' }}
+                >
+                  <div className="h-full p-3 sm:p-4">
+                    <PhotoBrowseLockCard
+                      photoAccess={photoAccess}
+                      compact={isCompact}
+                      onAddPhoto={() => navigate(photoAccess?.redirectPath || PHOTO_BROWSE_EDIT_PATH)}
+                    />
+                  </div>
+                </div>
+              ) : null}
               {showBrowseLockPane ? (
                 <div
                   key="aadhaar-browse-lock"
@@ -1305,15 +1558,16 @@ export function SearchScreen() {
                   </div>
                 </div>
               ) : null}
-              {!showBrowseLockPane && canLoadMore ? (
+              {!showAnyLockPane && canLoadMore ? (
                 <div className={`mx-auto w-full snap-start flex items-center justify-center py-10 ${isCompact ? '' : 'max-w-[520px]'}`}>
                   <button
                     type="button"
-                    onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
-                    className="min-h-[48px] px-6 rounded-full text-sm font-semibold text-white"
+                    disabled={loadingMore}
+                    onClick={() => { void handleShowMore(); }}
+                    className="min-h-[48px] px-6 rounded-full text-sm font-semibold text-white disabled:opacity-60"
                     style={{ background: PRIMARY_BTN_GRADIENT }}
                   >
-                    {t('discover.showMorePeople')}
+                    {loadingMore ? t('discover.loadingMore') : t('discover.showMorePeople')}
                   </button>
                 </div>
               ) : null}

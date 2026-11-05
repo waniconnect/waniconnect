@@ -25,8 +25,8 @@ export function chatContactVerificationMessage(
 }
 
 /**
- * Allows candidates to open chat (list + read) without hard-blocking on
- * email / phone / Aadhaar. Outgoing send rules are enforced in ChatService.
+ * Allows candidates and creators to open chat (list + read) without hard-blocking
+ * on email / phone / Aadhaar. Outgoing send rules + Cr↔Cr-only are in ChatService.
  */
 @Injectable()
 export class ChatAccessGuard implements CanActivate {
@@ -38,8 +38,8 @@ export class ChatAccessGuard implements CanActivate {
     if (!actor?.userId) {
       throw new UnauthorizedException('Authentication required');
     }
-    if (actor.role !== Role.CANDIDATE) {
-      throw new ForbiddenException('Chat is only available to candidates');
+    if (actor.role !== Role.CANDIDATE && actor.role !== Role.CREATOR) {
+      throw new ForbiddenException('Chat is only available to candidates and creators');
     }
 
     const user = await this.prisma.user.findUnique({

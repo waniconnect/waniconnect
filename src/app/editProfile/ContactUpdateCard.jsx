@@ -52,13 +52,18 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
 
   if (!open) return null;
 
+  const isAddingEmail = channel === 'email' && !String(initialEmail || '').trim();
   const title =
     channel === 'email'
-      ? t('settings.contactUpdate.change.updateEmailTitle')
+      ? t(isAddingEmail
+        ? 'settings.contactUpdate.change.addEmailTitle'
+        : 'settings.contactUpdate.change.updateEmailTitle')
       : t('settings.contactUpdate.change.updatePhoneTitle');
   const subtitle =
     channel === 'email'
-      ? t('settings.contactUpdate.change.updateEmailSubtitle')
+      ? t(isAddingEmail
+        ? 'settings.contactUpdate.change.addEmailSubtitle'
+        : 'settings.contactUpdate.change.updateEmailSubtitle')
       : t('settings.contactUpdate.change.updatePhoneSubtitle');
 
   const handleSendEmailLink = async () => {
@@ -553,7 +558,9 @@ export function ContactUpdateCard({
                 </button>
               ) : null}
               <button type="button" onClick={() => setChangeModal('email')} className={btnGhost}>
-                {t('settings.contactUpdate.changeEmail')}
+                {t(email
+                  ? 'settings.contactUpdate.changeEmail'
+                  : 'settings.contactUpdate.addEmail')}
               </button>
             </div>
           </div>

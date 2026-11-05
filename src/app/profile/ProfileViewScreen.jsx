@@ -22,8 +22,14 @@ import { toggleBlock, getBlockStatus } from '../../services/blocksService';
 import { getKundaliMatchForProfile } from '../../services/kundaliService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
 import { getChatConversations, ensureConversationForProfile, sendFirstMessageWithInterest } from '../../services/chatService';
-import { isAadhaarBrowseLimitError, getAadhaarBrowseLimitPayload } from '../../services/verificationService';
+import {
+  isAadhaarBrowseLimitError,
+  getAadhaarBrowseLimitPayload,
+  isPhotoBrowseLimitError,
+  getPhotoBrowseLimitPayload,
+} from '../../services/verificationService';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
+import { PhotoBrowseLockCard, PHOTO_BROWSE_EDIT_PATH } from '../components/PhotoBrowseLockCard';
 import { SingleLineFitText } from '../components/SingleLineFitText';
 import { usePresence } from '../../context/PresenceContext';
 import { buildPreferenceMatchRows, buildCommonalities } from './compatibility';
@@ -800,8 +806,20 @@ export function ProfileViewScreen() {
         }
       } catch (err) {
         if (cancelled) return;
+        if (isPhotoBrowseLimitError(err)) {
+          setBrowseLock({
+            kind: 'photo',
+            ...getPhotoBrowseLimitPayload(err),
+          });
+          setError('');
+          setProfile(null);
+          return;
+        }
         if (isAadhaarBrowseLimitError(err)) {
-          setBrowseLock(getAadhaarBrowseLimitPayload(err));
+          setBrowseLock({
+            kind: 'selfie',
+            ...getAadhaarBrowseLimitPayload(err),
+          });
           setError('');
           setProfile(null);
           return;
@@ -1500,13 +1518,25 @@ export function ProfileViewScreen() {
   }
 
   if (browseLock) {
+    const isPhotoLock = browseLock.kind === 'photo' || browseLock.code === 'PHOTO_BROWSE_LIMIT_REACHED';
     return (
       <div className={`flex min-h-[100dvh] items-center justify-center ${pageBg} px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]`}>
         <div className="w-full max-w-md">
-          <AadhaarBrowseLockCard
-            browseAccess={browseLock}
-            onVerify={() => navigate('/profile/verification')}
-          />
+          {isPhotoLock ? (
+            <PhotoBrowseLockCard
+              photoAccess={browseLock.photoAccess || browseLock}
+              onAddPhoto={() => navigate(
+                browseLock.redirectPath
+                  || browseLock.photoAccess?.redirectPath
+                  || PHOTO_BROWSE_EDIT_PATH,
+              )}
+            />
+          ) : (
+            <AadhaarBrowseLockCard
+              browseAccess={browseLock}
+              onVerify={() => navigate('/profile/verification')}
+            />
+          )}
           <button
             type="button"
             onClick={() => navigateBack(navigate, { returnTo: returnToPath, fallback: '/search' })}

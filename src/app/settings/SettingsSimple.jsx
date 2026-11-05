@@ -52,12 +52,11 @@ import {
 import { createSharedProfileLink } from '../../services/shareProfileService';
 import {
   getMyUsername,
-  getUsernameFormatError,
-  normalizeUsernameInput,
   setMyUsername,
   setUsernameSearchable,
 } from '../../services/usernameService';
 import toast from 'react-hot-toast';
+import { SetUsernameModal } from '../components/SetUsernameModal';
 import { AboutUsSection } from './AboutUsSection';
 import { FeedbackSection } from './FeedbackSection';
 import { DeleteAccountFlow, PauseAccountFlow } from './AccountLifecycleFlows';
@@ -340,77 +339,6 @@ function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
   );
 }
 
-function SetUsernameModal({ currentUsername, onClose, onSave, saving, isCreator }) {
-  const { t } = useTranslation();
-  const [value, setValue] = useState(currentUsername || '');
-  const [error, setError] = useState('');
-
-  const handleSubmit = async () => {
-    const normalized = normalizeUsernameInput(value);
-    if (getUsernameFormatError(normalized)) {
-      setError(t('settings.username.errFormat'));
-      return;
-    }
-    setError('');
-    try {
-      await onSave(normalized);
-    } catch (err) {
-      const status = err?.response?.status;
-      const message = err?.response?.data?.message;
-      if (status === 409 || message === 'This username is not available') {
-        setError(t('settings.username.errTaken'));
-        return;
-      }
-      setError(typeof message === 'string' && message ? message : t('settings.username.errSave'));
-    }
-  };
-
-  return (
-    <ModalShell
-      title={currentUsername ? t('settings.username.editTitle') : t('settings.username.setTitle')}
-      onClose={onClose}
-    >
-      <div className="space-y-4">
-        <p className={`text-sm ${textMuted} leading-relaxed`}>
-          {isCreator ? t('settings.username.hintCreator') : t('settings.username.hintCandidate')}
-        </p>
-        <div>
-          <label className={`block text-sm font-medium ${textBody} mb-1.5`} htmlFor="settings-username-input">
-            {t('settings.username.fieldLabel')}
-          </label>
-          <div className={`flex items-center rounded-2xl border ${shellBorder} overflow-hidden ${focusRing}`}>
-            <span className={`pl-3 text-sm font-semibold ${textMuted}`}>@</span>
-            <input
-              id="settings-username-input"
-              type="text"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                if (error) setError('');
-              }}
-              className={`w-full bg-transparent px-2 py-3 text-sm ${textHeading} outline-none`}
-              placeholder={t('settings.username.placeholder')}
-            />
-          </div>
-        </div>
-        {error ? <p className="text-sm text-[#EF4444]">{error}</p> : null}
-        <button
-          type="button"
-          onClick={() => void handleSubmit()}
-          disabled={saving}
-          className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-white disabled:opacity-60"
-          style={{ background: PRIMARY_BTN_GRADIENT }}
-        >
-          {saving ? t('settings.username.saving') : t('settings.username.save')}
-        </button>
-      </div>
-    </ModalShell>
-  );
-}
-
 export function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -638,26 +566,47 @@ export function SettingsScreen() {
   };
 
   const handleShareProfile = async () => {
-    if (!profileId || shareBusy) return;
+    if (shareBusy) return;
+
+    const shareProfileId = usernameState.profileId || profileId || null;
+    if (!shareProfileId) {
+      showToast(t('settings.toast.shareNoProfile'));
+      return;
+    }
 
     setShareBusy(true);
     try {
-      const linkData = await createSharedProfileLink(profileId);
+      const linkData = await createSharedProfileLink(shareProfileId);
       const url = linkData?.path ? `${window.location.origin}${linkData.path}` : window.location.origin;
-      if (navigator.share) {
-        await navigator.share({
-          title: t('settings.shareNative.title', { name: account.fullName || t('settings.shareNative.titleFallback') }),
-          text: t('settings.shareNative.text'),
-          url,
-        });
-      } else {
+      const sharePayload = {
+        title: t('settings.shareNative.title', { name: account.fullName || t('settings.shareNative.titleFallback') }),
+        text: t('settings.shareNative.text'),
+        url,
+      };
+
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share(sharePayload);
+          return;
+        } catch (shareErr) {
+          if (shareErr?.name === 'AbortError') return;
+          // Fall through to clipboard when the native sheet fails.
+        }
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
         showToast(t('settings.toast.shareCopied'));
+      } else {
+        showToast(url);
       }
     } catch (err) {
-      if (err?.name !== 'AbortError') {
-        showToast(err?.response?.data?.message || t('settings.toast.shareFailed'));
-      }
+      if (err?.name === 'AbortError') return;
+      const apiMessage = err?.response?.data?.message;
+      const message = Array.isArray(apiMessage)
+        ? apiMessage.filter(Boolean).join(' ')
+        : (apiMessage || err?.message || t('settings.toast.shareFailed'));
+      showToast(message);
     } finally {
       setShareBusy(false);
     }

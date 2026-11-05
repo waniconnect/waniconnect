@@ -63,8 +63,8 @@ const gatewayCorsOrigin = isDev
   : Array.from(new Set([...socketAllowedOrigins]));
 
 /**
- * Chat is restricted to CANDIDATE role only.
- * CREATOR and STAFF have no access to the chat section.
+ * Chat is available to CANDIDATE and CREATOR.
+ * Creator↔creator only (never mixed with candidates) is enforced in ChatService.
  */
 @WebSocketGateway({
   cors: {
@@ -127,8 +127,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         return;
       }
 
-      // Only CANDIDATE may use chat
-      if (payload.role !== Role.CANDIDATE) {
+      // Candidates and creators may use chat (Cr↔Cr / C↔C enforced in service).
+      if (payload.role !== Role.CANDIDATE && payload.role !== Role.CREATOR) {
         client.disconnect();
         return;
       }

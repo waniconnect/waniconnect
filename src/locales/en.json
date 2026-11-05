@@ -275,6 +275,17 @@
     "aiSuggestions": {
       "title": "AI Suggestion"
     },
+    "nudge": {
+      "photosTitle": "Add a profile photo",
+      "photosBody": "Profiles with photos get far more interest. Add at least one clear photo.",
+      "photosCta": "Add photo",
+      "trustedTitle": "Become a Trusted Member",
+      "trustedBody": "Verify with a selfie — encrypted, never shown publicly. Unlock chat and the Verified badge.",
+      "trustedCta": "Verify now",
+      "usernameTitle": "Set a username",
+      "usernameBody": "Pick a unique @handle so others can find this profile on Discover.",
+      "usernameCta": "Set username"
+    },
     "modeSwitcher": {
       "label": "App mode",
       "matrimony": "Matrimony",
@@ -1591,7 +1602,7 @@
       "unique": {
         "eyebrow": "What makes us different",
         "title": "Candidate and Parent — together, with clear roles",
-        "body": "Both can sign in to the same profile with their own WhatsApp number — even from different cities or countries. Parents help manage biodata and matches. Only the candidate can chat; parents never get chat access."
+        "body": "Both can sign in to the same profile with their own WhatsApp number — even from different cities or countries. Parents help manage biodata and matches. Candidates chat with candidates; parents can message other parents after mutual interest — never mixed across those roles."
       },
       "android": {
         "label": "Android app",
@@ -1639,7 +1650,7 @@
         "createForChild": "Create a profile for your son or daughter",
         "browseForThem": "Browse matches on their behalf",
         "manageProfile": "Manage biodata and photos together",
-        "noChat": "No chat access — only the candidate chats",
+        "noChat": "Message other parents after mutual interest — not candidates",
         "clearRoles": "Clear parent role access"
       },
       "roles": {
@@ -1653,7 +1664,7 @@
           "title": "Parent",
           "hint": "Helping my son or daughter",
           "featuresTitle": "Parent can",
-          "featuresIntro": "Help manage the profile from anywhere — chat stays with the candidate."
+          "featuresIntro": "Help manage the profile from anywhere — and message other parents after mutual interest."
         }
       },
       "notify": {
@@ -2109,6 +2120,7 @@
     "removeFilterAria": "Remove filter {{label}}",
     "retry": "Retry",
     "showMorePeople": "Show more people",
+    "loadingMore": "Loading more…",
     "loadingProfiles": "Loading profiles",
     "unnamedProfile": "Unnamed Profile",
     "locationNotSet": "Location not set",
@@ -2356,13 +2368,16 @@
       "notVerified": "Not verified",
       "whatsappVerified": "WhatsApp verified",
       "verifyEmail": "Verify email",
+      "addEmail": "Add Email",
       "changeEmail": "Change email",
       "verifyPhone": "Verify phone",
       "changePhone": "Change phone",
       "verifyEmailPhrase": "Verify your email",
       "change": {
+        "addEmailTitle": "Add email",
         "updateEmailTitle": "Update email",
         "updatePhoneTitle": "Update phone number",
+        "addEmailSubtitle": "We will email a verification link to this address. Your email is saved only after you open that link.",
         "updateEmailSubtitle": "We will email a verification link to the new address. Your email updates only after you open that link.",
         "updatePhoneSubtitle": "We will send a WhatsApp OTP to the new number. Your phone updates only after verification.",
         "newEmailLabel": "New email",
@@ -2517,6 +2532,7 @@
       "pushTip": "Tip: enable browser push above to get alerts when the app is closed.",
       "shareCopied": "Share link copied.",
       "shareFailed": "Unable to create share link.",
+      "shareNoProfile": "Finish creating your profile before sharing a link.",
       "passwordChanged": "Password changed successfully.",
       "passwordSet": "Password set successfully.",
       "passwordFailed": "Unable to change password",

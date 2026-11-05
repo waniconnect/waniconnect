@@ -14,7 +14,7 @@ export const ALL_NAV_ITEMS = [
   { icon: Home,          label: 'Home',      path: '/home',     badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
   { icon: DiscoverTabIcon, label: 'Discover', path: '/search', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'], discoverIcon: true },
   { icon: Users,         label: 'Matches',   path: '/matches',  badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
-  { icon: MessageCircle, label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE'] },
+  { icon: MessageCircle, label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE', 'CREATOR'] },
   { icon: Bell,          label: 'Alerts',    path: '/notifications', badge: null, roles: ['STAFF', 'CREATOR'] },
   { icon: User,          label: 'Profile',   path: '/settings', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
 ];

@@ -30,13 +30,13 @@ describe('notificationUtils catalog', () => {
     expect(resolveNotificationDestination({ type: 'CANDIDATE_JOINED' }).path).toBe('/home');
   });
 
-  it('keeps chat deep-link candidate-only (creators stay on notifications)', () => {
+  it('routes chat deep-links for candidates and creators (Cr↔Cr Messages)', () => {
     const notif = {
       type: 'CHAT_MESSAGE',
       action: { kind: 'conversation', conversationId: 'c1' },
     };
     expect(resolveNotificationDestination(notif, { isCreator: false }).path).toBe('/chat/c1');
-    expect(resolveNotificationDestination(notif, { isCreator: true }).path).toBe('/notifications');
+    expect(resolveNotificationDestination(notif, { isCreator: true }).path).toBe('/chat/c1');
   });
 
   it('uses View profile for profile views', () => {

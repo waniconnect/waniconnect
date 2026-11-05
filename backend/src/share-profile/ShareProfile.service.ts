@@ -4,6 +4,7 @@ import {
 	Logger,
 	NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '../prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { randomBytes } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
@@ -36,7 +37,6 @@ export class ShareProfileService {
 	private readonly logger = new Logger(ShareProfileService.name);
 	private readonly tokenLength = 10;
 	private readonly tokenTtlMs = 1000 * 60 * 60 * 24 * 7;
-	private shortLinkTableEnsured = false;
 
 	constructor(private readonly prisma: PrismaService) {}
 
@@ -77,7 +77,12 @@ export class ShareProfileService {
 
 		this.assertShareable(profile, actor);
 
-		await this.ensureShortLinkTable();
+		// Best-effort cleanup of expired rows (non-blocking for create).
+		void this.prisma.profileShareLink
+			.deleteMany({ where: { expiresAt: { lte: new Date() } } })
+			.catch((err) => {
+				this.logger.warn(`Share link cleanup skipped: ${String((err as Error)?.message || err)}`);
+			});
 
 		const slug = this.toSlug(
 			formatPersonDisplayName(
@@ -94,13 +99,14 @@ export class ShareProfileService {
 		for (let attempt = 0; attempt < 5; attempt += 1) {
 			const code = this.generateCode(this.tokenLength);
 			try {
-				await this.prisma.$executeRawUnsafe(
-					`INSERT INTO profile_share_links (code, profile_id, slug, expires_at) VALUES ($1, $2, $3, $4::timestamptz)`,
-					code,
-					profileId,
-					slug,
-					expiresAt.toISOString(),
-				);
+				await this.prisma.profileShareLink.create({
+					data: {
+						code,
+						profileId,
+						slug,
+						expiresAt,
+					},
+				});
 
 				return {
 					slug,
@@ -109,13 +115,14 @@ export class ShareProfileService {
 					expiresAt: expiresAt.toISOString(),
 				};
 			} catch (err) {
-				const message = String((err as Error)?.message || err);
-				// Unique code collision — retry. Anything else is fatal.
-				if (/unique|duplicate|23505/i.test(message) && attempt < 4) {
+				const isUnique =
+					err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
+				if (isUnique && attempt < 4) {
 					continue;
 				}
+				const message = String((err as Error)?.message || err);
 				this.logger.error(`Failed to create share link: ${message}`);
-				if (attempt >= 4 && /unique|duplicate|23505/i.test(message)) {
+				if (isUnique && attempt >= 4) {
 					break;
 				}
 				throw new ForbiddenException('Unable to create share link right now. Please try again.');
@@ -126,24 +133,30 @@ export class ShareProfileService {
 	}
 
 	async getPublicProfileByShortCode(slug: string, code: string): Promise<SharedProfileResponse> {
-		await this.ensureShortLinkTable();
-		const rows = await this.prisma.$queryRawUnsafe<Array<{ profile_id: string; slug: string }>>(
-			`SELECT profile_id, slug FROM profile_share_links WHERE code = $1 AND expires_at > NOW() LIMIT 1`,
-			code,
-		);
+		const row = await this.prisma.profileShareLink.findFirst({
+			where: {
+				code,
+				expiresAt: { gt: new Date() },
+			},
+			select: { profileId: true, slug: true },
+		});
 
-		if (!rows?.length) {
+		if (!row) {
 			throw new NotFoundException('Shared profile not found');
 		}
 
-		if (rows[0].slug !== slug) {
+		if (row.slug !== slug) {
 			throw new NotFoundException('Shared profile not found');
 		}
 
-		return this.getPublicProfile(rows[0].profile_id);
+		// Valid short codes open the public card even when Discover-hidden.
+		return this.getPublicProfile(row.profileId, { allowHidden: true });
 	}
 
-	async getPublicProfile(profileId: string): Promise<SharedProfileResponse> {
+	async getPublicProfile(
+		profileId: string,
+		opts?: { allowHidden?: boolean },
+	): Promise<SharedProfileResponse> {
 		const profile = await this.prisma.profile.findUnique({
 			where: { id: profileId },
 			include: {
@@ -185,11 +198,13 @@ export class ShareProfileService {
 		}
 
 		const owner = profile.candidateUser || profile.createdByUser;
+		const hideForVisibility =
+			!opts?.allowHidden && owner?.settings?.profileVisible === false;
 		if (
 			!owner
 			|| owner.isActive === false
 			|| owner.isBanned === true
-			|| owner.settings?.profileVisible === false
+			|| hideForVisibility
 			|| profile.verificationStatus === 'REJECTED'
 		) {
 			throw new NotFoundException('Shared profile not found');
@@ -266,14 +281,6 @@ export class ShareProfileService {
 			throw new NotFoundException('Profile not found');
 		}
 
-		const owner = profile.candidateUser || profile.createdByUser;
-		if (!owner || owner.isActive === false || owner.isBanned === true) {
-			throw new NotFoundException('Profile not found');
-		}
-		if (owner.settings?.profileVisible === false) {
-			throw new NotFoundException('Profile not found');
-		}
-
 		const privileged = actor.role === Role.ADMIN || actor.role === Role.STAFF;
 		const isOwner =
 			profile.createdByUserId === actor.userId
@@ -285,6 +292,26 @@ export class ShareProfileService {
 
 		if (!privileged && !isOwner && !canBrowse) {
 			throw new ForbiddenException('You cannot share this profile.');
+		}
+
+		// Owners may always mint a link (even if Discover-hidden). Short-code public
+		// fetch uses allowHidden so the link stays live; ban / reject still block.
+		if (isOwner || privileged) {
+			const actorBannedOwner =
+				(profile.candidateUserId === actor.userId && profile.candidateUser?.isBanned === true)
+				|| (profile.createdByUserId === actor.userId && profile.createdByUser?.isBanned === true);
+			if (actorBannedOwner) {
+				throw new ForbiddenException('You cannot share this profile.');
+			}
+			return;
+		}
+
+		const owner = profile.candidateUser || profile.createdByUser;
+		if (!owner || owner.isActive === false || owner.isBanned === true) {
+			throw new NotFoundException('Profile not found');
+		}
+		if (owner.settings?.profileVisible === false) {
+			throw new NotFoundException('Profile not found');
 		}
 	}
 
@@ -462,32 +489,6 @@ export class ShareProfileService {
 			relatives: (profile.relatives || []).map(pickRelative),
 			addresses: (profile.addresses || []).map(pickAddress),
 		};
-	}
-
-	private async ensureShortLinkTable(): Promise<void> {
-		if (this.shortLinkTableEnsured) {
-			return;
-		}
-
-		await this.prisma.$executeRawUnsafe(`
-			CREATE TABLE IF NOT EXISTS profile_share_links (
-				code VARCHAR(10) PRIMARY KEY,
-				profile_id TEXT NOT NULL,
-				slug TEXT NOT NULL,
-				expires_at TIMESTAMPTZ NOT NULL,
-				created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-			)
-		`);
-
-		await this.prisma.$executeRawUnsafe(
-			`CREATE INDEX IF NOT EXISTS idx_profile_share_links_expires_at ON profile_share_links (expires_at)`,
-		);
-
-		await this.prisma.$executeRawUnsafe(
-			`DELETE FROM profile_share_links WHERE expires_at <= NOW()`,
-		);
-
-		this.shortLinkTableEnsured = true;
 	}
 
 	private generateCode(length: number): string {

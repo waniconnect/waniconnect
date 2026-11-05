@@ -27,7 +27,7 @@ describe('aadhaar browse gate helpers', () => {
     process.env.SELFIE_VERIFICATION_ENABLED = 'true';
     delete process.env.AADHAAR_IDENTITY_VERIFICATION_ENABLED;
     expect(isAadhaarBrowseGateEnabled()).toBe(true);
-    expect(getAadhaarBrowseLimit()).toBe(7);
+    expect(getAadhaarBrowseLimit()).toBe(4);
 
     process.env.AADHAAR_BROWSE_GATE_ENABLED = 'false';
     expect(isAadhaarBrowseGateEnabled()).toBe(false);

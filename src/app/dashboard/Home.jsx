@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ChevronRight, X, Lock, Briefcase, Sparkles, MapPin,
   BadgeCheck, Heart, Check, Handshake, Users, Ruler,
-  Camera, UserRound, ShieldCheck,
+  Camera, UserRound, ShieldCheck, AtSign,
   Lightbulb, TrendingUp,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
@@ -44,7 +44,11 @@ import toast from 'react-hot-toast';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { navigateAppTab } from '../common/navigateAppTab';
 import { EnablePushPrompt } from '../components/EnablePushPrompt';
+import { SetUsernameModal } from '../components/SetUsernameModal';
 import { useDismissBootSplash } from '../utils/dismissBootSplash';
+import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
+import { getVerificationStatus } from '../../services/verificationService';
+import { getMyUsername, setMyUsername } from '../../services/usernameService';
 
 const brandMaroon = '#6B1428';
 const brandMaroonLight = '#8B2540';
@@ -259,6 +263,15 @@ export function HomeScreen() {
   const [showWeddingSoon, setShowWeddingSoon] = useState(false);
   /** null = unknown/loading; false = hide biodata tip (applied or upload quota used). */
   const [biodataImportAllowed, setBiodataImportAllowed] = useState(null);
+  const [verificationStatus, setVerificationStatus] = useState(null);
+  const [verificationLoaded, setVerificationLoaded] = useState(false);
+  const [usernameState, setUsernameState] = useState({
+    loaded: false,
+    username: null,
+    unavailable: false,
+  });
+  const [showUsernameModal, setShowUsernameModal] = useState(false);
+  const [usernameSaving, setUsernameSaving] = useState(false);
   const interestArmTimerRef = useRef(null);
   const commitInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(new Set());
@@ -452,6 +465,47 @@ export function HomeScreen() {
   }, [profileId]);
 
   useEffect(() => {
+    const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+    if (!isCandidate || !isSelfieVerificationEnabled()) {
+      setVerificationStatus(null);
+      setVerificationLoaded(true);
+      return undefined;
+    }
+    let cancelled = false;
+    getVerificationStatus()
+      .then((next) => {
+        if (cancelled) return;
+        setVerificationStatus(next);
+      })
+      .catch(() => {
+        if (!cancelled) setVerificationStatus(null);
+      })
+      .finally(() => {
+        if (!cancelled) setVerificationLoaded(true);
+      });
+    return () => { cancelled = true; };
+  }, [user?.role, user?.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyUsername()
+      .then((data) => {
+        if (cancelled) return;
+        setUsernameState({
+          loaded: true,
+          username: data?.username || null,
+          unavailable: false,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setUsernameState({ loaded: true, username: null, unavailable: true });
+        }
+      });
+    return () => { cancelled = true; };
+  }, [user?.id, profileId]);
+
+  useEffect(() => {
     try {
       const raw = sessionStorage.getItem('waniconnect.postSignupInviteToast');
       if (!raw) return;
@@ -534,17 +588,44 @@ export function HomeScreen() {
         cta: t('home.tip.upload'),
       };
     }
-    if (photosIncomplete) {
-      return {
-        kind: 'photos',
-        line1: t('home.tip.photosLine1'),
-        line2: t('home.tip.photosLine2'),
-        cta: t('home.tip.improve'),
-        onClick: () => navigate('/profile/me/edit'),
-      };
-    }
     return null;
-  }, [biodataIncomplete, biodataImportAllowed, photosIncomplete, navigate, t]);
+  }, [biodataIncomplete, biodataImportAllowed, t]);
+
+  const verificationCode = String(
+    verificationStatus?.verificationStatus
+      || verificationStatus?.status
+      || '',
+  ).toUpperCase();
+  const selfieUploadedEnough = verificationCode === 'PENDING_REVIEW' || verificationCode === 'APPROVED';
+  const showTrustedNudge = (
+    String(user?.role || '').toUpperCase() === 'CANDIDATE'
+    && isSelfieVerificationEnabled()
+    && verificationLoaded
+    && !selfieUploadedEnough
+  );
+  const showPhotoNudge = photosIncomplete;
+  const showUsernameNudge = (
+    usernameState.loaded
+    && !usernameState.unavailable
+    && !usernameState.username
+  );
+
+  const handleSaveUsername = async (normalized) => {
+    setUsernameSaving(true);
+    try {
+      const res = await setMyUsername(normalized);
+      setUsernameState((prev) => ({
+        ...prev,
+        username: res?.username || normalized,
+        loaded: true,
+        unavailable: false,
+      }));
+      setShowUsernameModal(false);
+      toast.success(t('settings.toast.usernameSaved'));
+    } finally {
+      setUsernameSaving(false);
+    }
+  };
 
   const dailyTip = useMemo(() => {
     const tipKey = DAILY_TIP_KEYS[new Date().getDay() % DAILY_TIP_KEYS.length];
@@ -921,54 +1002,65 @@ export function HomeScreen() {
           </span>
           <p className={titleClass}>
             {t('home.aiSuggestions.title')}
-                </p>
-              </div>
+          </p>
+        </div>
         <ChevronRight className="w-4 h-4 text-[#9CA3AF] dark:text-muted-foreground shrink-0" />
       </div>
     );
 
-    if (tip.kind === 'biodata') {
-      return (
-        <div className={cardClass}>
-          {header}
-          <div className="mt-3 flex items-end justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <p className={line1Class}>{tip.line1}</p>
-              <p className={line2Class}>{tip.line2}</p>
-            </div>
-                <BiodataImportButton
-                  profileId={profileId}
-                  label={tip.cta}
-                  onApplied={handleBiodataApplied}
-                  className={`${ctaClass} !rounded-full !min-h-[34px] h-[34px] gap-1.5 [&_span]:!inline`}
-                  fallback={profileId ? null : (
-                    <button
-                      type="button"
-                      onClick={() => toast.error(t('home.tip.biodataSignInRequired'))}
-                      className={ctaClass}
-                    >
-                      {tip.cta}
-                    </button>
-                  )}
-                />
-                    </div>
-          </div>
-      );
-    }
-
     return (
-      <button type="button" onClick={tip.onClick} className={cardClass}>
+      <div className={cardClass}>
         {header}
         <div className="mt-3 flex items-end justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className={line1Class}>{tip.line1}</p>
             <p className={line2Class}>{tip.line2}</p>
-                    </div>
-          <span className={ctaClass}>{tip.cta}</span>
-                    </div>
-                    </button>
+          </div>
+          <BiodataImportButton
+            profileId={profileId}
+            label={tip.cta}
+            onApplied={handleBiodataApplied}
+            className={`${ctaClass} !rounded-full !min-h-[34px] h-[34px] gap-1.5 [&_span]:!inline`}
+            fallback={profileId ? null : (
+              <button
+                type="button"
+                onClick={() => toast.error(t('home.tip.biodataSignInRequired'))}
+                className={ctaClass}
+              >
+                {tip.cta}
+              </button>
+            )}
+          />
+        </div>
+      </div>
     );
   };
+
+  /** Theme-matched Home nudges (warm brand surface — not the purple AI strip). */
+  const renderHomeNudgeCard = ({ icon: Icon, title, body, cta, onClick }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full text-left rounded-2xl px-4 py-3.5 border border-[#E8D5A3]/70 dark:border-[#C4A052]/25 bg-[#FFF8F0] dark:bg-muted"
+    >
+      <div className="flex items-start gap-3">
+        <span className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${innerWell} border ${shellBorder}`}>
+          <Icon className={`w-4 h-4 ${textBrand}`} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className={`text-sm font-semibold ${textHeading}`}>{title}</p>
+          <p className={`text-[13px] leading-snug mt-0.5 ${textBody}`}>{body}</p>
+          <span
+            className="mt-2.5 inline-flex min-h-[34px] items-center px-3.5 rounded-full text-[12px] font-semibold text-white"
+            style={{ background: primaryBtnGradient }}
+          >
+            {cta}
+          </span>
+        </div>
+        <ChevronRight className="w-4 h-4 text-[#9CA3AF] dark:text-muted-foreground shrink-0 mt-1" />
+      </div>
+    </button>
+  );
 
   return (
     <div className={`wani-app-shell flex overflow-hidden ${pageBg}`}>
@@ -1089,7 +1181,31 @@ export function HomeScreen() {
                         </div>
             ) : null}
 
-            {aiTip?.kind === 'biodata' ? renderAiSuggestionCard(aiTip) : null}
+            {aiTip ? renderAiSuggestionCard(aiTip) : null}
+
+            {showPhotoNudge ? renderHomeNudgeCard({
+              icon: Camera,
+              title: t('home.nudge.photosTitle'),
+              body: t('home.nudge.photosBody'),
+              cta: t('home.nudge.photosCta'),
+              onClick: () => navigate('/profile/me/edit?step=2&tab=photos'),
+            }) : null}
+
+            {showTrustedNudge ? renderHomeNudgeCard({
+              icon: ShieldCheck,
+              title: t('home.nudge.trustedTitle'),
+              body: t('home.nudge.trustedBody'),
+              cta: t('home.nudge.trustedCta'),
+              onClick: () => navigate('/profile/verification'),
+            }) : null}
+
+            {showUsernameNudge ? renderHomeNudgeCard({
+              icon: AtSign,
+              title: t('home.nudge.usernameTitle'),
+              body: t('home.nudge.usernameBody'),
+              cta: t('home.nudge.usernameCta'),
+              onClick: () => setShowUsernameModal(true),
+            }) : null}
 
             {showJourney ? (
             <section className="space-y-2">
@@ -1356,8 +1472,6 @@ export function HomeScreen() {
                 </motion.article>
               )}
             </section>
-
-            {aiTip?.kind === 'photos' ? renderAiSuggestionCard(aiTip) : null}
 
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className={`rounded-2xl border ${shellBorder} bg-card px-3.5 py-3.5`}>
@@ -1697,6 +1811,18 @@ export function HomeScreen() {
             </motion.div>
           </div>
         )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showUsernameModal ? (
+          <SetUsernameModal
+            currentUsername={usernameState.username || ''}
+            onClose={() => setShowUsernameModal(false)}
+            onSave={handleSaveUsername}
+            saving={usernameSaving}
+            isCreator={String(user?.role || '').toUpperCase() === 'CREATOR'}
+          />
+        ) : null}
       </AnimatePresence>
     </div>
   );

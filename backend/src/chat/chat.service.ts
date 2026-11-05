@@ -39,6 +39,10 @@ import {
   resolveProfileCardVerified,
 } from '../profile/profile-verified.util';
 import { assertPhotoInterestQuota } from '../interactions/photo-interest-quota';
+import {
+  formatCreatorChatDisplayName,
+  resolveCreatorChatRelation,
+} from './creator-chat.util';
 
 const IMAGE_PREFIX = 'image/';
 const SAFE_ATTACHMENT_TYPES = [
@@ -304,6 +308,7 @@ export class ChatService {
           select: {
             id: true,
             fullName: true,
+            role: true,
             lastSeenAt: true,
             phoneVerified: true,
             emailVerified: true,
@@ -323,12 +328,33 @@ export class ChatService {
                 ...profileCardVerificationSelect(),
               },
             },
+            createdProfiles: {
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+              select: {
+                id: true,
+                candidateFullName: true,
+                creatorRelation: true,
+                profileFor: true,
+                profileForOther: true,
+                currentCity: true,
+                height: true,
+                occupation: true,
+                photos: {
+                  orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+                  take: 1,
+                  select: { url: true },
+                },
+                ...profileCardVerificationSelect(),
+              },
+            },
           },
         },
         participantBUser: {
           select: {
             id: true,
             fullName: true,
+            role: true,
             lastSeenAt: true,
             phoneVerified: true,
             emailVerified: true,
@@ -337,6 +363,26 @@ export class ChatService {
               select: {
                 id: true,
                 candidateFullName: true,
+                currentCity: true,
+                height: true,
+                occupation: true,
+                photos: {
+                  orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+                  take: 1,
+                  select: { url: true },
+                },
+                ...profileCardVerificationSelect(),
+              },
+            },
+            createdProfiles: {
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+              select: {
+                id: true,
+                candidateFullName: true,
+                creatorRelation: true,
+                profileFor: true,
+                profileForOther: true,
                 currentCity: true,
                 height: true,
                 occupation: true,
@@ -390,15 +436,31 @@ export class ChatService {
       },
     });
 
-    const myProfile = await this.prisma.profile.findFirst({
-      where: { candidateUserId: userId },
-      select: { id: true },
+    const viewer = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true },
     });
+    const viewerIsCreator = viewer?.role === Role.CREATOR;
+
+    const myProfile = viewerIsCreator
+      ? await this.prisma.profile.findFirst({
+          where: { createdByUserId: userId },
+          orderBy: { createdAt: 'desc' },
+          select: { id: true },
+        })
+      : await this.prisma.profile.findFirst({
+          where: { candidateUserId: userId },
+          select: { id: true },
+        });
+
     const otherProfileIds = conversations
       .map((conversation) => {
         const otherUser = conversation.participantAUserId === userId
           ? conversation.participantBUser
           : conversation.participantAUser;
+        if (viewerIsCreator) {
+          return otherUser.createdProfiles?.[0]?.id || null;
+        }
         return otherUser.candidateProfile?.id || null;
       })
       .filter(Boolean) as string[];
@@ -452,7 +514,34 @@ export class ChatService {
         && (!myReadReceiptsEnabled || !otherReadReceiptsEnabled)
           ? null
           : lastMessageVisible?.readAt;
-      const otherProfileId = otherUser.candidateProfile?.id || null;
+
+      const managedProfile = viewerIsCreator ? otherUser.createdProfiles?.[0] : null;
+      const candidateProfile = otherUser.candidateProfile;
+      const otherProfileId = viewerIsCreator
+        ? (managedProfile?.id || null)
+        : (candidateProfile?.id || null);
+      const relation = managedProfile
+        ? resolveCreatorChatRelation({
+            creatorRelation: managedProfile.creatorRelation,
+            profileFor: managedProfile.profileFor,
+            profileForOther: managedProfile.profileForOther,
+          })
+        : null;
+      const displayName = viewerIsCreator
+        ? formatCreatorChatDisplayName(managedProfile?.candidateFullName, relation)
+        : (
+          candidateProfile?.candidateFullName
+          || otherUser.fullName
+          || 'Candidate'
+        );
+      const photo = viewerIsCreator
+        ? (managedProfile?.photos?.[0]?.url || null)
+        : (candidateProfile?.photos?.[0]?.url || null);
+      const verified = resolveProfileCardVerified(
+        viewerIsCreator ? managedProfile : candidateProfile,
+        otherUser,
+      );
+
       const outgoingInterest = Boolean(otherProfileId && outgoingInterestIds.has(otherProfileId));
       const incomingInterest = incomingInterestUserIds.has(otherUser.id);
 
@@ -468,12 +557,13 @@ export class ChatService {
         otherUser: {
           userId: otherUser.id,
           profileId: otherProfileId,
-          name:
-            otherUser.candidateProfile?.candidateFullName ||
-            otherUser.fullName ||
-            'Candidate',
-          photo: otherUser.candidateProfile?.photos?.[0]?.url || null,
-          verified: resolveProfileCardVerified(otherUser.candidateProfile, otherUser),
+          name: displayName,
+          candidateName: viewerIsCreator
+            ? (managedProfile?.candidateFullName || null)
+            : (candidateProfile?.candidateFullName || null),
+          relation: viewerIsCreator ? relation : null,
+          photo,
+          verified,
           online: otherOnline,
           lastSeenAt:
             otherUser.settings?.showOnlineStatus !== false
@@ -1653,6 +1743,24 @@ export class ChatService {
   }
 
   private async getOrCreateConversationForProfile(userId: string, profileId: string) {
+    const actor = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true },
+    });
+    if (!actor) {
+      throw new ForbiddenException('Chat is unavailable for this account');
+    }
+    if (actor.role === Role.CREATOR) {
+      return this.getOrCreateCreatorConversationForProfile(userId, profileId);
+    }
+    if (actor.role !== Role.CANDIDATE) {
+      throw new ForbiddenException('Chat is only available to candidates and creators');
+    }
+    return this.getOrCreateCandidateConversationForProfile(userId, profileId);
+  }
+
+  /** Candidate ↔ candidate only. Never opens a thread with a creator user. */
+  private async getOrCreateCandidateConversationForProfile(userId: string, profileId: string) {
     const senderProfile = await this.prisma.profile.findFirst({
       where: { candidateUserId: userId },
       include: {
@@ -1676,6 +1784,7 @@ export class ChatService {
           take: 1,
           select: { url: true },
         },
+        candidateUser: { select: { id: true, role: true } },
       },
     });
 
@@ -1685,6 +1794,11 @@ export class ChatService {
 
     if (otherProfile.candidateUserId === userId) {
       throw new BadRequestException('You cannot message your own profile');
+    }
+
+    // Hard rule: never candidate ↔ creator chat.
+    if (otherProfile.candidateUser?.role !== Role.CANDIDATE) {
+      throw new ForbiddenException('Chat with family managers is not available from candidate accounts');
     }
 
     const [hasMutualAccess, isBlocked] = await Promise.all([
@@ -1700,9 +1814,83 @@ export class ChatService {
       throw new ForbiddenException('Chat is unavailable because one of the profiles is blocked');
     }
 
-    const [participantAUserId, participantBUserId] = [userId, otherProfile.candidateUserId].sort();
+    const conversation = await this.upsertConversationPair(userId, otherProfile.candidateUserId);
+    return { conversation, otherProfile, senderProfile };
+  }
 
-    const conversation = await this.prisma.chatConversation.upsert({
+  /**
+   * Creator ↔ creator only after mutual interest on managed profiles.
+   * Participants are the two creator userIds — never the candidate accounts.
+   */
+  private async getOrCreateCreatorConversationForProfile(userId: string, profileId: string) {
+    const senderProfile = await this.prisma.profile.findFirst({
+      where: { createdByUserId: userId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        photos: {
+          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+          take: 1,
+          select: { url: true },
+        },
+      },
+    });
+
+    if (!senderProfile) {
+      throw new ForbiddenException('Create a profile before messaging other families');
+    }
+
+    const otherProfile = await this.prisma.profile.findUnique({
+      where: { id: profileId },
+      include: {
+        photos: {
+          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+          take: 1,
+          select: { url: true },
+        },
+        createdByUser: { select: { id: true, role: true } },
+      },
+    });
+
+    if (!otherProfile?.createdByUserId || !otherProfile.createdByUser) {
+      throw new NotFoundException('Family manager profile not available for chat');
+    }
+
+    if (otherProfile.createdByUserId === userId) {
+      throw new BadRequestException('You cannot message your own profile');
+    }
+
+    // Hard rule: never creator ↔ candidate chat.
+    if (otherProfile.createdByUser.role !== Role.CREATOR) {
+      throw new ForbiddenException('Family managers can only message other family managers');
+    }
+
+    const otherCreatorUserId = otherProfile.createdByUserId;
+
+    const [hasMutualAccess, isBlocked] = await Promise.all([
+      this.hasMutualInterestBetweenActors(
+        userId,
+        senderProfile.id,
+        otherCreatorUserId,
+        otherProfile.id,
+      ),
+      this.hasBlockRelationship(userId, senderProfile.id, otherProfile.id, otherCreatorUserId),
+    ]);
+
+    if (!hasMutualAccess) {
+      throw new ForbiddenException('Chat unlocks only after mutual interest acceptance');
+    }
+
+    if (isBlocked) {
+      throw new ForbiddenException('Chat is unavailable because one of the profiles is blocked');
+    }
+
+    const conversation = await this.upsertConversationPair(userId, otherCreatorUserId);
+    return { conversation, otherProfile, senderProfile };
+  }
+
+  private async upsertConversationPair(userIdA: string, userIdB: string) {
+    const [participantAUserId, participantBUserId] = [userIdA, userIdB].sort();
+    return this.prisma.chatConversation.upsert({
       where: {
         participantAUserId_participantBUserId: {
           participantAUserId,
@@ -1721,8 +1909,32 @@ export class ChatService {
       },
       update: {},
     });
+  }
 
-    return { conversation, otherProfile, senderProfile };
+  /** Mutual INTEREST where each actor targeted the other's managed profile. */
+  private async hasMutualInterestBetweenActors(
+    actorAUserId: string,
+    profileAId: string,
+    actorBUserId: string,
+    profileBId: string,
+  ) {
+    const [aToB, bToA] = await Promise.all([
+      this.prisma.profileInteraction.count({
+        where: {
+          actorUserId: actorAUserId,
+          targetProfileId: profileBId,
+          type: InteractionType.INTEREST,
+        },
+      }),
+      this.prisma.profileInteraction.count({
+        where: {
+          actorUserId: actorBUserId,
+          targetProfileId: profileAId,
+          type: InteractionType.INTEREST,
+        },
+      }),
+    ]);
+    return aToB > 0 && bToA > 0;
   }
 
   private async assertMessagingRateLimit(userId: string, profileId: string) {
@@ -2097,6 +2309,7 @@ export class ChatService {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
+        role: true,
         createdAt: true,
         emailVerified: true,
         phoneVerified: true,
@@ -2110,7 +2323,9 @@ export class ChatService {
     const emailVerified = Boolean(user.emailVerified);
     const phoneVerified = Boolean(user.phoneVerified);
     const verificationStatus = user.candidateProfile?.verificationStatus || 'DOCUMENT_PENDING';
-    const identityUnlocked = isChatIdentityUnlocked(verificationStatus);
+    // Creators are exempt from the candidate selfie Trusted Member send gate.
+    const identityUnlocked =
+      user.role === Role.CREATOR || isChatIdentityUnlocked(verificationStatus);
     const accountAgeDays = getAccountAgeDays(user.createdAt);
     const identityPhase = identityUnlocked ? 'none' : getChatIdentityPhase(accountAgeDays);
     const contactMessage = chatContactVerificationMessage(emailVerified, phoneVerified);
