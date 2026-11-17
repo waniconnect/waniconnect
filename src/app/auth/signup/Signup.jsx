@@ -27,7 +27,7 @@ import { emptyLocationFields } from '../../utils/locationData';
 import {
   personNamePairError,
   personNamePartError,
-} from '../../utils/personName';
+} from '../../../utils/personName';
 import {
   contentTypeForProfilePhotoUpload,
   isProfilePhotoCandidate,
