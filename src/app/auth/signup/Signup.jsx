@@ -25,6 +25,10 @@ import { isValidNationalPhone } from '../../components/PhoneInput';
 import { coercePhoneParts } from '../../utils/phoneData';
 import { emptyLocationFields } from '../../utils/locationData';
 import {
+  personNamePairError,
+  personNamePartError,
+} from '../../utils/personName';
+import {
   contentTypeForProfilePhotoUpload,
   isProfilePhotoCandidate,
 } from '../../utils/profilePhotoFile';
@@ -478,6 +482,10 @@ export function SignupScreen() {
     if (data.profileFor === 'Other' && !String(data.profileForOther || '').trim()) return 'Please specify profile relation.';
     if (!String(data.creatorFirstName || '').trim()) return 'Please enter creator first name.';
     if (!String(data.creatorLastName || '').trim()) return 'Please enter creator last name.';
+    {
+      const nameErr = personNamePairError(data.creatorFirstName, data.creatorLastName);
+      if (nameErr) return nameErr;
+    }
     if (data.profileFor === 'Other' && !getEffectiveCreatorRelation(data)) {
       return 'Please select creator relation to candidate.';
     }
@@ -502,6 +510,10 @@ export function SignupScreen() {
 
     if (!String(data.firstName || '').trim()) return `Please enter ${whose} first name.`;
     if (!String(data.lastName || '').trim()) return `Please enter ${whose} last name.`;
+    {
+      const nameErr = personNamePairError(data.firstName, data.lastName);
+      if (nameErr) return nameErr;
+    }
     if (!String(data.phone || '').trim()) return `Please enter ${whose} phone number.`;
     if (!isValidNationalPhone(data.phone, data.phoneCountryCode, data.phoneCountryIso)) return `Please enter a valid phone number for ${who}.`;
     if (!data.gender) return `Please select ${whose} gender.`;
@@ -595,7 +607,22 @@ export function SignupScreen() {
     if (screen === 'identity') {
       if (isSelf) {
         if (!String(data.firstName || '').trim()) errors.firstName = 'Please enter your first name.';
+        else {
+          const e = personNamePartError(data.firstName);
+          if (e) errors.firstName = e;
+        }
         if (!String(data.lastName || '').trim()) errors.lastName = 'Please enter your last name.';
+        else {
+          const e = personNamePartError(data.lastName);
+          if (e) errors.lastName = e;
+        }
+        if (!errors.firstName && !errors.lastName) {
+          const pair = personNamePairError(data.firstName, data.lastName);
+          if (pair) {
+            errors.firstName = pair;
+            errors.lastName = pair;
+          }
+        }
         return errors;
       }
 
@@ -607,15 +634,41 @@ export function SignupScreen() {
       }
       if (!String(data.creatorFirstName || '').trim()) {
         errors.creatorFirstName = mr ? mr.yourFirst : 'Please enter your first name.';
+      } else {
+        const e = personNamePartError(data.creatorFirstName);
+        if (e) errors.creatorFirstName = e;
       }
       if (!String(data.creatorLastName || '').trim()) {
         errors.creatorLastName = mr ? mr.yourLast : 'Please enter your last name.';
+      } else {
+        const e = personNamePartError(data.creatorLastName);
+        if (e) errors.creatorLastName = e;
+      }
+      if (!errors.creatorFirstName && !errors.creatorLastName) {
+        const pair = personNamePairError(data.creatorFirstName, data.creatorLastName);
+        if (pair) {
+          errors.creatorFirstName = pair;
+          errors.creatorLastName = pair;
+        }
       }
       if (!String(data.firstName || '').trim()) {
         errors.firstName = mr ? mr.theirFirst : `Please enter ${whose} first name.`;
+      } else {
+        const e = personNamePartError(data.firstName);
+        if (e) errors.firstName = e;
       }
       if (!String(data.lastName || '').trim()) {
         errors.lastName = mr ? mr.theirLast : `Please enter ${whose} last name.`;
+      } else {
+        const e = personNamePartError(data.lastName);
+        if (e) errors.lastName = e;
+      }
+      if (!errors.firstName && !errors.lastName) {
+        const pair = personNamePairError(data.firstName, data.lastName);
+        if (pair) {
+          errors.firstName = pair;
+          errors.lastName = pair;
+        }
       }
       return errors;
     }

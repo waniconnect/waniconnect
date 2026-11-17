@@ -1,6 +1,10 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
 import { LegalConsentFieldsDto } from '../../common/dto/legal-consent.dto';
+import {
+	IsPersonNamePairWith,
+	IsPersonNamePart,
+} from '../../common/validators/is-person-name-part.decorator';
 
 /** Treat blank strings as absent so @IsOptional skips @IsEmail. */
 function emptyToUndefined(value: unknown): unknown {
@@ -13,12 +17,13 @@ export class SignupCreatorDto extends LegalConsentFieldsDto {
 	// Creator account fields
 	@ValidateIf((o) => !o.creatorName?.trim())
 	@IsString()
-	@MinLength(1)
+	@IsPersonNamePart()
+	@IsPersonNamePairWith('creatorLastName')
 	creatorFirstName?: string;
 
 	@ValidateIf((o) => !o.creatorName?.trim())
 	@IsString()
-	@MinLength(1)
+	@IsPersonNamePart()
 	creatorLastName?: string;
 
 	/** Legacy single creator full name. */
@@ -66,12 +71,13 @@ export class SignupCreatorDto extends LegalConsentFieldsDto {
 
 	@ValidateIf((o) => !o.name?.trim())
 	@IsString()
-	@MinLength(1)
+	@IsPersonNamePart()
+	@IsPersonNamePairWith('lastName')
 	firstName?: string;
 
 	@ValidateIf((o) => !o.name?.trim())
 	@IsString()
-	@MinLength(1)
+	@IsPersonNamePart()
 	lastName?: string;
 
 	/** Legacy candidate full name. */

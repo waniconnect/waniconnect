@@ -1,6 +1,10 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
 import { LegalConsentFieldsDto } from '../../common/dto/legal-consent.dto';
+import {
+	IsPersonNamePairWith,
+	IsPersonNamePart,
+} from '../../common/validators/is-person-name-part.decorator';
 
 /** Treat blank strings as absent so @IsOptional skips @IsEmail / password rules. */
 function emptyToUndefined(value: unknown): unknown {
@@ -13,13 +17,14 @@ export class SignupSelfDto extends LegalConsentFieldsDto {
 	/** Preferred: given name at Candidate self-signup. */
 	@ValidateIf((o) => !o.name?.trim())
 	@IsString()
-	@MinLength(1)
+	@IsPersonNamePart()
+	@IsPersonNamePairWith('lastName')
 	firstName?: string;
 
 	/** Preferred: family name at Candidate self-signup. */
 	@ValidateIf((o) => !o.name?.trim())
 	@IsString()
-	@MinLength(1)
+	@IsPersonNamePart()
 	lastName?: string;
 
 	/** Legacy single full-name field (still accepted for older clients / staff bulk). */
