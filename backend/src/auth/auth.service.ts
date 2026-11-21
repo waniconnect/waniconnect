@@ -2307,6 +2307,9 @@ export class AuthService {
 		success: boolean;
 		status: 'verified' | 'already_verified' | 'expired' | 'invalid';
 		message: string;
+		emailVerified?: boolean;
+		email?: string | null;
+		emailVerifiedAt?: string | null;
 	}> {
 		const raw = String(token || '').trim();
 		if (!raw || raw.length < 20) {
