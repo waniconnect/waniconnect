@@ -2347,6 +2347,9 @@ export class AuthService {
 				success: true,
 				status: 'already_verified',
 				message: 'This email is already verified.',
+				emailVerified: true,
+				email: user.email,
+				emailVerifiedAt: user.emailVerifiedAt?.toISOString?.() || user.emailVerifiedAt || null,
 			};
 		}
 
@@ -2433,6 +2436,9 @@ export class AuthService {
 			message: applyingPendingChange
 				? 'Your email has been updated and verified.'
 				: 'Your email has been verified.',
+			emailVerified: true,
+			email: nextEmail,
+			emailVerifiedAt: verifiedAt.toISOString(),
 		};
 	}
 

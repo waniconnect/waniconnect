@@ -4,6 +4,7 @@ import { StoredPhoneInput } from '../../components/PhoneInput';
 import { DeceasedToggle } from '../../components/DeceasedToggle';
 import { CityOnlyAutocomplete } from '../../components/CityOnlyAutocomplete';
 import { FAMILY_TYPE_OPTIONS, SIBLING_TYPE_OPTIONS } from '../../../config/constants';
+import { isParentDetailsComplete } from '../../profile/familyComplete';
 import { SignupSectionCard } from './SignupSectionCard';
 
 const inputCls = 'w-full h-[46px] box-border py-0 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-white focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
@@ -44,8 +45,16 @@ export function SignupStep5({
   customRelatives, setCustomRel, addCustomRelative, removeCustomRelative,
   addresses, setAddr, addAddress, removeAddress,
 }) {
-  const fatherComplete = Boolean(f.fatherName || f.fatherOccupation || f.fatherMobile || f.fatherCity);
-  const motherComplete = Boolean(f.motherName || f.motherOccupation || f.motherMobile || f.motherCity);
+  const fatherComplete = isParentDetailsComplete({
+    name: f.fatherName,
+    mobile: f.fatherMobile,
+    isDeceased: f.fatherIsDeceased,
+  });
+  const motherComplete = isParentDetailsComplete({
+    name: f.motherName,
+    mobile: f.motherMobile,
+    isDeceased: f.motherIsDeceased,
+  });
   const grandparentsComplete = [
     f.paternalGrandName,
     f.maternalGrandName,
@@ -109,7 +118,7 @@ export function SignupStep5({
         </div>
         <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
           <div>
-            <Label>Full Name</Label>
+            <Label>Full Name *</Label>
             <input type="text" value={f.fatherName} onChange={(e) => set('fatherName', e.target.value)} placeholder="Full name" className={inputCls} />
           </div>
           <div>
@@ -118,7 +127,7 @@ export function SignupStep5({
           </div>
           {!f.fatherIsDeceased && (
             <div>
-              <StoredPhoneInput label="Mobile Number" value={f.fatherMobile} onChange={(v) => set('fatherMobile', v)} placeholder="Phone number" />
+              <StoredPhoneInput label="Mobile Number *" value={f.fatherMobile} onChange={(v) => set('fatherMobile', v)} placeholder="Phone number" />
             </div>
           )}
           <div className={f.fatherIsDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
@@ -145,7 +154,7 @@ export function SignupStep5({
         </div>
         <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
           <div>
-            <Label>Full Name</Label>
+            <Label>Full Name *</Label>
             <input type="text" value={f.motherName} onChange={(e) => set('motherName', e.target.value)} placeholder="Full name" className={inputCls} />
           </div>
           <div>
@@ -154,7 +163,7 @@ export function SignupStep5({
           </div>
           {!f.motherIsDeceased && (
             <div>
-              <StoredPhoneInput label="Mobile Number" value={f.motherMobile} onChange={(v) => set('motherMobile', v)} placeholder="Phone number" />
+              <StoredPhoneInput label="Mobile Number *" value={f.motherMobile} onChange={(v) => set('motherMobile', v)} placeholder="Phone number" />
             </div>
           )}
           <div className={f.motherIsDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>

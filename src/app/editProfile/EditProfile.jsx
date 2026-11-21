@@ -77,6 +77,10 @@ import {
   parseEditProfileSearch,
 } from './editProfileHelpers';
 import {
+  areParentsCompleteForFamily,
+  isParentDetailsComplete,
+} from '../profile/familyComplete';
+import {
   CollapsibleBioField,
   FieldImpact,
   HoroscopePreview,
@@ -196,16 +200,21 @@ function sectionCompletion({ f, photos, hobbies, educations, siblings, kakas = [
   const careerTotal = careerFields.length;
   const careerDone = careerFilled >= 2;
 
-  // Family — 4 key fields
-  const familyFields = [
-    Boolean(f.familyType || f.fatherName),
-    Boolean(f.motherName),
-    Array.isArray(siblings) && siblings.length > 0,
-    Boolean(f.paternalGrandName || f.maternalGrandName || kakas?.length || mamas?.length || fuvas?.length || mavsas?.length || customRelatives?.length),
-  ];
+  // Family — both parents (name + mobile; mobile waived if deceased).
+  const fatherOk = isParentDetailsComplete({
+    name: f.fatherName,
+    mobile: f.fatherMobile,
+    isDeceased: f.fatherIsDeceased,
+  });
+  const motherOk = isParentDetailsComplete({
+    name: f.motherName,
+    mobile: f.motherMobile,
+    isDeceased: f.motherIsDeceased,
+  });
+  const familyFields = [fatherOk, motherOk];
   const familyFilled = familyFields.filter(Boolean).length;
   const familyTotal = familyFields.length;
-  const familyDone = familyFilled >= 2;
+  const familyDone = areParentsCompleteForFamily(f);
 
   return {
     photoDone, aboutDone, personalDone, careerDone, familyDone,
@@ -308,9 +317,9 @@ function FamilyParentBlock({ f, set, prefix, title }) {
         <SectionHeader icon={User} title={title} />
         <DeceasedToggle checked={isDeceased} onChange={(checked) => set(`${prefix}IsDeceased`, checked)} />
       </div>
-      <div><Label>Full Name</Label><input type="text" value={f[`${prefix}Name`]} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} /></div>
+      <div><Label>Full Name *</Label><input type="text" value={f[`${prefix}Name`]} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} /></div>
       <div><Label>Occupation</Label><input type="text" value={f[`${prefix}Occupation`]} onChange={(e) => set(`${prefix}Occupation`, e.target.value)} placeholder="e.g. Business, Retired, Farming" className={inputCls} /></div>
-      {!isDeceased && <StoredPhoneInput label="Mobile Number" value={f[`${prefix}Mobile`]} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" />}
+      {!isDeceased && <StoredPhoneInput label="Mobile Number *" value={f[`${prefix}Mobile`]} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" />}
       <div><Label>City</Label><input type="text" value={f[`${prefix}City`]} onChange={(e) => set(`${prefix}City`, e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
     </div>
   );
@@ -1060,8 +1069,8 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
     {
       id: 'parents',
       label: 'Parents',
-      done: Boolean(f.fatherName) || Boolean(f.motherName) || addresses.some((a) => a.line1?.trim()),
-      hint: 'Father, mother, and addresses',
+      done: areParentsCompleteForFamily(f),
+      hint: 'Father and mother name + mobile (mobile waived if deceased)',
     },
     {
       id: 'siblings',
@@ -1090,8 +1099,24 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
   ];
 
   const parentsSubTabs = [
-    { id: 'father', label: 'Father', done: Boolean(f.fatherName) },
-    { id: 'mother', label: 'Mother', done: Boolean(f.motherName) },
+    {
+      id: 'father',
+      label: 'Father',
+      done: isParentDetailsComplete({
+        name: f.fatherName,
+        mobile: f.fatherMobile,
+        isDeceased: f.fatherIsDeceased,
+      }),
+    },
+    {
+      id: 'mother',
+      label: 'Mother',
+      done: isParentDetailsComplete({
+        name: f.motherName,
+        mobile: f.motherMobile,
+        isDeceased: f.motherIsDeceased,
+      }),
+    },
     { id: 'addresses', label: 'Addresses', done: addresses.some((a) => a.line1?.trim()) },
   ];
 

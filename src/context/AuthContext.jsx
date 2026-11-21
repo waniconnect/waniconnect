@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { forceDisconnectSockets } from '../config/socket';
 import {
   COOKIE_SESSION_SENTINEL,
@@ -8,6 +8,7 @@ import {
 import { clearChatCaches } from '../app/chat/chatMessageCache';
 import { clearPushAuthSession, syncPushAuthSession } from '../services/pushAuthSession';
 import { logoutSession } from '../services/authService';
+import { getMySettings } from '../services/settingsService';
 import { unsubscribeFromPush } from '../services/pushNotificationsService';
 
 const AuthContext = createContext(null);
@@ -56,10 +57,17 @@ function clearAuthStorage() {
   sessionStorage.removeItem('profileId');
 }
 
+function persistUserSnapshot(userData) {
+  const mode = getStoredAuthSnapshot().mode;
+  const storage = mode === 'session' ? sessionStorage : localStorage;
+  storage.setItem('user', JSON.stringify(userData));
+}
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getStoredAuthSnapshot().token);
   const [user, setUser] = useState(() => getStoredAuthSnapshot().user);
   const [profileId, setProfileId] = useState(() => getStoredAuthSnapshot().profileId);
+  const verificationSyncKeyRef = useRef(null);
 
   useEffect(() => {
     // Phase 6: drop any legacy JWT left in web storage when cookie HTTP auth is on.
@@ -105,6 +113,17 @@ export function AuthProvider({ children }) {
     void syncPushAuthSession();
   }
 
+  /** Merge fields into the cached auth user (e.g. after email/phone verify). */
+  const updateUser = useCallback((patch) => {
+    if (!patch || typeof patch !== 'object') return;
+    setUser((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      persistUserSnapshot(next);
+      return next;
+    });
+  }, []);
+
   function logout() {
     forceDisconnectSockets();
     clearChatCaches();
@@ -133,6 +152,35 @@ export function AuthProvider({ children }) {
     void syncPushAuthSession();
   }, [token, profileId]);
 
+  // Self-heal stale emailVerified/phoneVerified left in localStorage after link/OTP verify.
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    if (user.emailVerified && user.phoneVerified) return undefined;
+    const syncKey = `${user.id}:${Boolean(user.emailVerified)}:${Boolean(user.phoneVerified)}`;
+    if (verificationSyncKeyRef.current === syncKey) return undefined;
+    verificationSyncKeyRef.current = syncKey;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await getMySettings();
+        if (cancelled || !data?.account) return;
+        updateUser({
+          emailVerified: Boolean(data.account.emailVerified),
+          phoneVerified: Boolean(data.account.phoneVerified),
+          ...(data.account.email ? { email: data.account.email } : {}),
+          ...(data.account.phone ? { phone: data.account.phone } : {}),
+          ...(data.account.phoneCountryCode
+            ? { phoneCountryCode: data.account.phoneCountryCode }
+            : {}),
+        });
+      } catch {
+        /* ignore — keep cached user */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, user?.emailVerified, user?.phoneVerified, updateUser]);
+
   useEffect(() => {
     const onPageHide = () => {
       const snapshot = getStoredAuthSnapshot();
@@ -155,7 +203,7 @@ export function AuthProvider({ children }) {
   const isAuthenticated = useCookieHttpAuth() ? !!user : !!token;
 
   return (
-    <AuthContext.Provider value={{ token, user, profileId, login, logout, isAuthenticated }}>
+    <AuthContext.Provider value={{ token, user, profileId, login, updateUser, logout, isAuthenticated }}>
       {children}
     </AuthContext.Provider>
   );

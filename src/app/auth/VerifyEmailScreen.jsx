@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { CheckCircle2, MailWarning } from 'lucide-react';
 import { verifyEmailLink, resendEmailVerification } from '../../services/authService';
 import { verifyInviteEmailLink } from '../../services/inviteService';
+import { getMySettings } from '../../services/settingsService';
 import { useAuthContext } from '../../context/AuthContext';
 import { FlowScreen, FlowFormAlert } from './signup/SignupFlowShell';
 import { useDismissBootSplash } from '../utils/dismissBootSplash';
@@ -17,7 +18,7 @@ export function VerifyEmailScreen() {
   useDismissBootSplash();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { token: authToken, user } = useAuthContext();
+  const { token: authToken, user, updateUser } = useAuthContext();
   const token = String(params.get('token') || '').trim();
   const purpose = String(params.get('purpose') || '').trim().toLowerCase();
   const isInvite = purpose === 'invite';
@@ -39,9 +40,35 @@ export function VerifyEmailScreen() {
           ? await verifyInviteEmailLink(token)
           : await verifyEmailLink(token);
         if (cancelled) return;
-        setStatus(result?.status || (result?.success ? 'verified' : 'invalid'));
+        const nextStatus = result?.status || (result?.success ? 'verified' : 'invalid');
+        setStatus(nextStatus);
         setMessage(result?.message || 'Unable to verify this link.');
         if (result?.inviteToken) setInviteToken(result.inviteToken);
+
+        // Keep AuthContext in sync so Home "Verified" does not stay stale.
+        const verifiedOk = nextStatus === 'verified' || nextStatus === 'already_verified';
+        if (!isInvite && verifiedOk && authToken && typeof updateUser === 'function') {
+          updateUser({
+            emailVerified: true,
+            ...(result?.email ? { email: result.email } : {}),
+            ...(result?.emailVerifiedAt ? { emailVerifiedAt: result.emailVerifiedAt } : {}),
+          });
+          try {
+            const settings = await getMySettings();
+            if (cancelled || !settings?.account) return;
+            updateUser({
+              emailVerified: Boolean(settings.account.emailVerified),
+              phoneVerified: Boolean(settings.account.phoneVerified),
+              ...(settings.account.email ? { email: settings.account.email } : {}),
+              ...(settings.account.phone ? { phone: settings.account.phone } : {}),
+              ...(settings.account.phoneCountryCode
+                ? { phoneCountryCode: settings.account.phoneCountryCode }
+                : {}),
+            });
+          } catch {
+            /* local patch above is enough for journey Verified */
+          }
+        }
       } catch (err) {
         if (cancelled) return;
         setStatus('invalid');
@@ -49,7 +76,7 @@ export function VerifyEmailScreen() {
       }
     })();
     return () => { cancelled = true; };
-  }, [token, isInvite]);
+  }, [token, isInvite, authToken, updateUser]);
 
   const handleResend = async () => {
     if (isInvite) {

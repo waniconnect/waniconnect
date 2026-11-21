@@ -69,6 +69,7 @@ import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 // import { ProfileDossierTabBar } from './ProfileDossierTabBar';
 import { ProfileCareerEducationCard } from './ProfileCareerEducationCard';
 import { ProfileFamilyCard } from './ProfileFamilyCard';
+import { areParentsCompleteForFamily } from './familyComplete';
 import { OwnProfileFillCue, profileEditPath } from './OwnProfileFillCue';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
 import { ProfileCompatibilityHub } from './ProfileCompatibilityHub';
@@ -330,14 +331,8 @@ function computeProfileCompletion(profile) {
     (Array.isArray(profile.businesses) && profile.businesses.length > 0) ||
     (Array.isArray(profile.incomeSources) && profile.incomeSources.length > 0),
   );
-  const familyDone = Boolean(
-    profile.familyType ||
-    profile.fatherName ||
-    profile.motherName ||
-    (Array.isArray(profile.siblings) && profile.siblings.length > 0) ||
-    (Array.isArray(profile.relatives) && profile.relatives.length > 0) ||
-    (Array.isArray(profile.addresses) && profile.addresses.length > 0),
-  );
+  // Family = both parents (name + mobile; mobile waived if deceased).
+  const familyDone = areParentsCompleteForFamily(profile);
 
   const checkpoints = [
     aboutDone,

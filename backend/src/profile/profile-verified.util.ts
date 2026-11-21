@@ -1,4 +1,5 @@
 import { isSelfieVerificationEnabled } from '../verification/aadhaar-feature';
+import { areParentsCompleteForFamily } from './profile-family-complete.util';
 
 /**
  * Green “Verified” badge rules.
@@ -38,7 +39,11 @@ export function profileCardVerificationSelect() {
     annualIncome: true as const,
     familyType: true as const,
     fatherName: true as const,
+    fatherMobile: true as const,
+    fatherIsDeceased: true as const,
     motherName: true as const,
+    motherMobile: true as const,
+    motherIsDeceased: true as const,
     educations: { select: { id: true }, take: 1 },
     businesses: { select: { id: true }, take: 1 },
     incomeSources: { select: { id: true }, take: 1 },
@@ -84,7 +89,11 @@ export function estimateProfileCompletionScore(profile: {
   incomeSources?: unknown[];
   familyType?: string | null;
   fatherName?: string | null;
+  fatherMobile?: string | null;
+  fatherIsDeceased?: boolean | null;
   motherName?: string | null;
+  motherMobile?: string | null;
+  motherIsDeceased?: boolean | null;
   siblings?: unknown[];
   relatives?: unknown[];
   addresses?: unknown[];
@@ -110,14 +119,8 @@ export function estimateProfileCompletionScore(profile: {
     || (Array.isArray(profile.businesses) && profile.businesses.length > 0)
     || (Array.isArray(profile.incomeSources) && profile.incomeSources.length > 0),
   );
-  const familyDone = Boolean(
-    profile.familyType
-    || profile.fatherName
-    || profile.motherName
-    || (Array.isArray(profile.siblings) && profile.siblings.length > 0)
-    || (Array.isArray(profile.relatives) && profile.relatives.length > 0)
-    || (Array.isArray(profile.addresses) && profile.addresses.length > 0),
-  );
+  // Family = both parents (name + mobile; mobile waived if deceased).
+  const familyDone = areParentsCompleteForFamily(profile);
 
   const checkpoints = [
     aboutDone,

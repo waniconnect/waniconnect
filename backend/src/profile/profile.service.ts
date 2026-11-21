@@ -19,6 +19,7 @@ import {
 	estimateProfileCompletionScore,
 	resolveIsFullyVerified,
 } from './profile-verified.util';
+import { areParentsCompleteForFamily } from './profile-family-complete.util';
 import { filterPhotosForViewer } from '../common/photo-visibility.util';
 import { UploadService } from '../upload/upload.service';
 import { AboutMeAiService } from './about-me-ai.service';
@@ -786,7 +787,11 @@ export class ProfileService {
 		community?: string | null;
 		maritalStatus?: string | null;
 		fatherName?: string | null;
+		fatherMobile?: string | null;
+		fatherIsDeceased?: boolean | null;
 		motherName?: string | null;
+		motherMobile?: string | null;
+		motherIsDeceased?: boolean | null;
 		birthPlace?: string | null;
 		birthTime?: string | null;
 		prefAgeMin?: number | null;
@@ -845,7 +850,7 @@ export class ProfileService {
 					business?.businessName ||
 					profile.employmentStatus,
 			),
-			hasFamily: Boolean(profile.fatherName || profile.motherName || (profile._count?.siblings ?? 0) > 0),
+			hasFamily: areParentsCompleteForFamily(profile),
 			hasHobbies: (profile.hobbies || []).filter(Boolean).length > 0,
 			hasKundali: Boolean(profile.birthPlace || profile.birthTime),
 			hasPartnerPrefs: Boolean(

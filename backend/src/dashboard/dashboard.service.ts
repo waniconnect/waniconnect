@@ -14,6 +14,7 @@ import {
   profileCardVerificationSelect,
   resolveProfileCardVerified,
 } from '../profile/profile-verified.util';
+import { areParentsCompleteForFamily } from '../profile/profile-family-complete.util';
 import { getBlockedRelationshipProfileIds } from '../common/profile-block.util';
 import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
 
@@ -1091,14 +1092,8 @@ export class DashboardService {
       profile.businesses.length ||
       profile.incomeSources.length,
     );
-    const familyDone = Boolean(
-      profile.familyType ||
-      profile.fatherName ||
-      profile.motherName ||
-      profile.siblings.length ||
-      profile.relatives.length ||
-      profile.addresses.length,
-    );
+    // Family = both parents (name + mobile; mobile waived if deceased).
+    const familyDone = areParentsCompleteForFamily(profile);
 
     return [
       { key: 'about', step: 1, done: aboutDone },

@@ -3,6 +3,7 @@ import { degreeDisplayLabel } from '../../config/educationOptions';
 import { MATCHING_FIELD_LABELS } from '../profile/matchingRequiredFields';
 import { partnerPreferencesDone } from './partnerExpectations';
 import { isSelfieVerificationEnabled } from '../../config/aadhaarFeature';
+import { isParentDetailsComplete } from '../profile/familyComplete';
 
 export {
   PARTNER_PREF_OPTIONS,
@@ -52,9 +53,18 @@ export function getSectionMissingLabels(stepId, ctx) {
     if (!educations?.some((e) => e.level || e.degreeType)) missing.push('Education');
     if (!f.annualIncome && !ctx.incomeSources?.length) missing.push('Income');
   } else if (stepId === 4) {
-    if (!f.familyType && !f.fatherName) missing.push('Family type');
-    if (!f.motherName) missing.push('Mother');
-    if (!siblings?.length && !ctx.noSiblings) missing.push('Siblings');
+    const fatherOk = isParentDetailsComplete({
+      name: f.fatherName,
+      mobile: f.fatherMobile,
+      isDeceased: f.fatherIsDeceased,
+    });
+    const motherOk = isParentDetailsComplete({
+      name: f.motherName,
+      mobile: f.motherMobile,
+      isDeceased: f.motherIsDeceased,
+    });
+    if (!fatherOk) missing.push(f.fatherIsDeceased ? "Father's name" : "Father's name & mobile");
+    if (!motherOk) missing.push(f.motherIsDeceased ? "Mother's name" : "Mother's name & mobile");
   }
   if (missing.length === 0) return '';
   return missing.slice(0, 2).join(', ');
