@@ -2352,7 +2352,9 @@ export class AuthService {
 				message: 'This email is already verified.',
 				emailVerified: true,
 				email: user.email,
-				emailVerifiedAt: user.emailVerifiedAt?.toISOString?.() || user.emailVerifiedAt || null,
+				emailVerifiedAt: user.emailVerifiedAt
+					? user.emailVerifiedAt.toISOString()
+					: null,
 			};
 		}
 
