@@ -51,9 +51,9 @@ export class WeddingController {
   toggleItem(
     @Request() req: { user: AuthenticatedUser },
     @Param('id') id: string,
-    @Body() body: { done?: boolean },
+    @Body() body: { done?: boolean; hidden?: boolean; titleEn?: string; titleMr?: string; quantity?: string | null },
   ) {
-    return this.wedding.toggleItem(req.user, id, body?.done);
+    return this.wedding.updateItem(req.user, id, body || {});
   }
 
   @Post('items')

@@ -24,15 +24,15 @@
   "appVersionCode": 2,
   "shortcuts": [
     {
-      "name": "Search Profiles",
-      "shortName": "Search",
-      "url": "https://waniconnect.com/search",
+      "name": "Dashboard",
+      "shortName": "Home",
+      "url": "https://waniconnect.com/business/dashboard",
       "chosenIconUrl": "https://waniconnect.com/icons/icon-192x192.png"
     },
     {
-      "name": "Messages",
-      "shortName": "Chat",
-      "url": "https://waniconnect.com/chat",
+      "name": "Enquiries",
+      "shortName": "Inbox",
+      "url": "https://waniconnect.com/business/dashboard",
       "chosenIconUrl": "https://waniconnect.com/icons/icon-192x192.png"
     }
   ],

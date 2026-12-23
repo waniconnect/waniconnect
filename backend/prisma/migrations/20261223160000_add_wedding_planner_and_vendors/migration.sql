@@ -74,11 +74,13 @@ CREATE TABLE IF NOT EXISTS "wedding_programs" (
   "venue" TEXT,
   "hostLabel" TEXT,
   "notes" TEXT,
+  "skipped" BOOLEAN NOT NULL DEFAULT false,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "wedding_programs_pkey" PRIMARY KEY ("id")
 );
 
+ALTER TABLE "wedding_programs" ADD COLUMN IF NOT EXISTS "skipped" BOOLEAN NOT NULL DEFAULT false;
 CREATE UNIQUE INDEX IF NOT EXISTS "wedding_programs_planId_key_key" ON "wedding_programs"("planId", "key");
 CREATE INDEX IF NOT EXISTS "wedding_programs_planId_sortOrder_idx" ON "wedding_programs"("planId", "sortOrder");
 

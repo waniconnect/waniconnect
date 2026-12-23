@@ -12,6 +12,8 @@ import {
   startWeddingPlan,
   toggleWeddingGuest,
   toggleWeddingItem,
+  updateWeddingItem,
+  updateWeddingPlan,
   updateWeddingProgram,
 } from '../../services/weddingService';
 import { createVendorInvite } from '../../services/vendorService';
@@ -131,6 +133,10 @@ export function WeddingPlannerScreen() {
             <>
               <div className={`${weddingCard} p-4 mb-4`}>
                 <p className={`text-xs uppercase tracking-wide ${weddingMuted}`}>{plan.side === 'GROOM' ? t('wedding.boySide') : t('wedding.girlSide')}</p>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" onClick={async () => setData(await updateWeddingPlan({ side: 'GROOM' }))} className={`flex-1 rounded-xl border px-3 py-2 text-xs ${plan.side === 'GROOM' ? 'border-[#6B1428] bg-[#F8ECEF]' : 'border-[#E8DDD4]'}`}>{t('wedding.boySide')}</button>
+                  <button type="button" onClick={async () => setData(await updateWeddingPlan({ side: 'BRIDE' }))} className={`flex-1 rounded-xl border px-3 py-2 text-xs ${plan.side === 'BRIDE' ? 'border-[#6B1428] bg-[#F8ECEF]' : 'border-[#E8DDD4]'}`}>{t('wedding.girlSide')}</button>
+                </div>
                 <h1 className={`text-xl font-semibold ${weddingHeading}`}>{t('wedding.homeTitle')}</h1>
                 <p className={`text-sm mt-1 ${weddingMuted}`}>
                   {plan.progress?.done || 0}/{plan.progress?.total || 0} {t('wedding.ticked')}
@@ -170,7 +176,7 @@ export function WeddingPlannerScreen() {
                       <span className="w-8 h-8 rounded-full bg-[#F8ECEF] text-[#6B1428] text-xs font-bold flex items-center justify-center">{p.sortOrder}</span>
                       <span className="flex-1 min-w-0">
                         <span className={`block font-semibold ${weddingHeading}`}>{nameOf(p)}</span>
-                        <span className={`text-xs ${weddingMuted}`}>{p.doneCount}/{p.totalCount} · {mr ? p.hostMr : p.hostEn}</span>
+                        <span className={`text-xs ${weddingMuted}`}>{p.skipped ? t('wedding.skipped') : `${p.doneCount}/${p.totalCount}`} · {mr ? p.hostMr : p.hostEn}</span>
                       </span>
                       <ChevronRight className="w-4 h-4 text-[#7A5C20]" />
                     </button>
@@ -217,7 +223,7 @@ export function WeddingPlannerScreen() {
                     <button type="button" className={`${weddingBtn} mt-2`} onClick={async () => { if (!budgetTitle.trim()) return; setData(await addWeddingBudget({ category: 'General', title: budgetTitle, estimated: Number(budgetEst) || 0 })); setBudgetTitle(''); setBudgetEst(''); }}>{t('wedding.add')}</button>
                     <ul className="mt-3 space-y-1 text-sm">
                       {(plan.budgetItems || []).map((b) => (
-                        <li key={b.id}>{b.title}: ₹{b.estimated}</li>
+                        <li key={b.id}>{b.title}: ₹{b.estimated}{b.paidBy ? ` · ${b.paidBy}` : ''}</li>
                       ))}
                     </ul>
                   </div>
@@ -243,11 +249,17 @@ export function WeddingPlannerScreen() {
               <button type="button" onClick={() => navigate('/wedding')} className={`text-sm mb-3 ${weddingMuted}`}>{t('wedding.back')}</button>
               <h1 className={`text-xl font-semibold ${weddingHeading}`}>{nameOf(program)}</h1>
               <p className={`text-sm mt-1 ${weddingMuted}`}>{mr ? program.hostMr : program.hostEn}</p>
+              {program.optional ? (
+                <button type="button" className={`${weddingGoldBtn} mt-3`} onClick={async () => { setData(await updateWeddingProgram(program.key, { skipped: !program.skipped })); navigate('/wedding'); }}>
+                  {program.skipped ? t('wedding.unskip') : t('wedding.skip')}
+                </button>
+              ) : null}
               <ol className="mt-3 list-decimal pl-5 text-sm space-y-1">
                 {(mr ? program.sequenceMr : program.sequenceEn).map((step) => <li key={step}>{step}</li>)}
               </ol>
               <div className="mt-4 grid grid-cols-1 gap-2">
                 <input type="date" defaultValue={program.eventDate ? String(program.eventDate).slice(0, 10) : ''} onBlur={async (e) => setData(await updateWeddingProgram(program.key, { eventDate: e.target.value || null }))} className="rounded-xl border border-[#E8DDD4] px-3 py-2" />
+                <input type="time" defaultValue={program.eventTime || ''} onBlur={async (e) => setData(await updateWeddingProgram(program.key, { eventTime: e.target.value || null }))} className="rounded-xl border border-[#E8DDD4] px-3 py-2" />
                 <input defaultValue={program.venue || ''} placeholder={t('wedding.venue')} onBlur={async (e) => setData(await updateWeddingProgram(program.key, { venue: e.target.value }))} className="rounded-xl border border-[#E8DDD4] px-3 py-2" />
                 <textarea defaultValue={program.notes || ''} placeholder={t('wedding.notes')} onBlur={async (e) => setData(await updateWeddingProgram(program.key, { notes: e.target.value }))} className="rounded-xl border border-[#E8DDD4] px-3 py-2" />
               </div>
@@ -256,14 +268,26 @@ export function WeddingPlannerScreen() {
                   <h2 className={`font-semibold ${weddingHeading}`}>{kind === 'SAMAGRI' ? t('wedding.samagri') : t('wedding.tasks')}</h2>
                   <div className="mt-3 space-y-2">
                     {program.items.filter((i) => i.kind === kind).map((item) => (
-                      <button key={item.id} type="button" onClick={() => tick(item)} className="w-full flex items-center gap-3 text-left">
-                        <span className={`w-6 h-6 rounded-md border flex items-center justify-center ${item.done ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'border-[#E8DDD4]'}`}>
-                          {item.done ? <Check className="w-4 h-4" /> : null}
-                        </span>
-                        <span className={item.done ? 'line-through text-[#9A8470]' : weddingHeading}>
-                          {titleOf(item)}{item.quantity ? ` · ${item.quantity}` : ''}
-                        </span>
-                      </button>
+                      <div key={item.id} className="flex items-center gap-2">
+                        <button type="button" onClick={() => tick(item)} className="flex flex-1 items-center gap-3 text-left">
+                          <span className={`w-6 h-6 rounded-md border flex items-center justify-center ${item.done ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'border-[#E8DDD4]'}`}>
+                            {item.done ? <Check className="w-4 h-4" /> : null}
+                          </span>
+                          <span className={item.done ? 'line-through text-[#9A8470]' : weddingHeading}>{titleOf(item)}</span>
+                        </button>
+                        <input
+                          defaultValue={item.quantity || ''}
+                          placeholder={t('wedding.qty')}
+                          onBlur={async (e) => setData(await updateWeddingItem(item.id, { quantity: e.target.value }))}
+                          className="w-16 rounded-lg border border-[#E8DDD4] px-2 py-1 text-xs"
+                        />
+                        <button type="button" className={`text-xs ${weddingMuted}`} onClick={async () => {
+                          const next = window.prompt(t('wedding.rename'), titleOf(item));
+                          if (!next) return;
+                          setData(await updateWeddingItem(item.id, mr ? { titleMr: next, titleEn: item.titleEn } : { titleEn: next, titleMr: item.titleMr }));
+                        }}>{t('wedding.rename')}</button>
+                        <button type="button" className={`text-xs ${weddingMuted}`} onClick={async () => setData(await updateWeddingItem(item.id, { hidden: true }))}>{t('wedding.hide')}</button>
+                      </div>
                     ))}
                   </div>
                 </div>

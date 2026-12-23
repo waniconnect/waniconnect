@@ -120,10 +120,11 @@ export class WeddingService {
     body: { side?: WeddingSideKey; weddingDate?: string | null; city?: string; budgetTotal?: number | null },
   ) {
     const plan = await this.requirePlan(user);
+    const nextSide = body.side === 'GROOM' || body.side === 'BRIDE' ? body.side : null;
     await this.prisma.weddingPlan.update({
       where: { id: plan.id },
       data: {
-        ...(body.side === 'GROOM' || body.side === 'BRIDE' ? { side: body.side } : {}),
+        ...(nextSide ? { side: nextSide } : {}),
         ...(body.weddingDate !== undefined
           ? { weddingDate: body.weddingDate ? new Date(body.weddingDate) : null }
           : {}),
@@ -131,13 +132,23 @@ export class WeddingService {
         ...(body.budgetTotal !== undefined ? { budgetTotal: body.budgetTotal } : {}),
       },
     });
+    if (nextSide && nextSide !== plan.side) {
+      await this.reseedSideItems(plan.id, nextSide);
+    }
     return this.getPlan(user);
   }
 
   async updateProgram(
     user: AuthenticatedUser,
     programKey: string,
-    body: { eventDate?: string | null; eventTime?: string | null; venue?: string | null; notes?: string | null },
+    body: {
+      eventDate?: string | null;
+      eventTime?: string | null;
+      venue?: string | null;
+      notes?: string | null;
+      skipped?: boolean;
+      sortOrder?: number;
+    },
   ) {
     const plan = await this.requirePlan(user);
     const program = await this.prisma.weddingProgram.findUnique({
@@ -153,12 +164,18 @@ export class WeddingService {
         ...(body.eventTime !== undefined ? { eventTime: body.eventTime } : {}),
         ...(body.venue !== undefined ? { venue: body.venue } : {}),
         ...(body.notes !== undefined ? { notes: body.notes } : {}),
+        ...(typeof body.skipped === 'boolean' ? { skipped: body.skipped } : {}),
+        ...(typeof body.sortOrder === 'number' ? { sortOrder: body.sortOrder } : {}),
       },
     });
     return this.getPlan(user);
   }
 
-  async toggleItem(user: AuthenticatedUser, itemId: string, done?: boolean) {
+  async updateItem(
+    user: AuthenticatedUser,
+    itemId: string,
+    body: { done?: boolean; hidden?: boolean; titleEn?: string; titleMr?: string; quantity?: string | null },
+  ) {
     const plan = await this.requirePlan(user);
     const item = await this.prisma.weddingChecklistItem.findFirst({
       where: { id: itemId, planId: plan.id },
@@ -166,9 +183,19 @@ export class WeddingService {
     if (!item) throw new NotFoundException('Item not found');
     await this.prisma.weddingChecklistItem.update({
       where: { id: item.id },
-      data: { done: typeof done === 'boolean' ? done : !item.done },
+      data: {
+        ...(typeof body.done === 'boolean' ? { done: body.done } : {}),
+        ...(typeof body.hidden === 'boolean' ? { hidden: body.hidden } : {}),
+        ...(body.titleEn !== undefined ? { titleEn: String(body.titleEn).trim() || item.titleEn } : {}),
+        ...(body.titleMr !== undefined ? { titleMr: String(body.titleMr).trim() || item.titleMr } : {}),
+        ...(body.quantity !== undefined ? { quantity: body.quantity?.trim() || null } : {}),
+      },
     });
     return this.getPlan(user);
+  }
+
+  async toggleItem(user: AuthenticatedUser, itemId: string, done?: boolean) {
+    return this.updateItem(user, itemId, { done: typeof done === 'boolean' ? done : undefined });
   }
 
   async addItem(
@@ -276,6 +303,7 @@ export class WeddingService {
         sequenceEn: meta?.sequenceEn || [],
         sequenceMr: meta?.sequenceMr || [],
         optional: Boolean(meta?.optional),
+        skipped: Boolean(program.skipped),
         items,
         doneCount: items.filter((i: any) => i.done).length,
         totalCount: items.length,
@@ -286,7 +314,7 @@ export class WeddingService {
       ...programs.flatMap((p: any) => p.items),
       ...standard,
     ];
-    const nextProgram = programs.find((p: any) => p.doneCount < p.totalCount) || programs[0] || null;
+    const nextProgram = programs.find((p: any) => !p.skipped && p.doneCount < p.totalCount) || programs.find((p: any) => !p.skipped) || programs[0] || null;
     return {
       ...plan,
       programs,
@@ -324,6 +352,29 @@ export class WeddingService {
         });
     if (!profile) throw new NotFoundException('Profile not found');
     return profile;
+  }
+
+  private async reseedSideItems(planId: string, side: WeddingSideKey) {
+    const programs = await this.prisma.weddingProgram.findMany({ where: { planId } });
+    for (const program of programs) {
+      await this.prisma.weddingChecklistItem.deleteMany({
+        where: { programId: program.id, isCustom: false },
+      });
+      const template = WEDDING_PROGRAMS.find((p) => p.key === program.key);
+      const items = template?.items[side] || [];
+      if (!items.length) continue;
+      await this.prisma.weddingChecklistItem.createMany({
+        data: items.map((item, index) => ({
+          planId,
+          programId: program.id,
+          kind: item.kind as WeddingItemKind,
+          titleEn: item.titleEn,
+          titleMr: item.titleMr,
+          quantity: item.quantity || null,
+          sortOrder: index + 1,
+        })),
+      });
+    }
   }
 
   private async requirePlan(user: AuthenticatedUser) {

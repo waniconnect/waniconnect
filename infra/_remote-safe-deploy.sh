@@ -158,6 +158,47 @@ docker compose -f docker-compose.staging.yml --env-file .env.staging exec -T bac
 echo "==> Rebuild PROD (no volume wipe; skip prisma migrate — prod has no _prisma_migrations baseline)"
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 
+echo "==> Wedding planner + vendor marketplace additive SQL (idempotent; never drops data)"
+WEDDING_SQL="/opt/waniconnect/backend/prisma/migrations/20261223160000_add_wedding_planner_and_vendors/migration.sql"
+if [ -f "$WEDDING_SQL" ]; then
+  docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 < "$WEDDING_SQL" || true
+  docker exec -i waniconnect-prod-postgres-1 psql -U wani -d wani_connect -v ON_ERROR_STOP=1 < "$WEDDING_SQL" || true
+fi
+docker exec -i waniconnect-prod-postgres-1 psql -U wani -d wani_connect -v ON_ERROR_STOP=1 <<'SQL' || true
+CREATE TABLE IF NOT EXISTS "whatsapp_template_sends" (
+    "id" TEXT NOT NULL,
+    "profileId" TEXT NOT NULL,
+    "templateName" TEXT NOT NULL,
+    "toE164" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'sent',
+    "waMessageId" TEXT,
+    "error" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "whatsapp_template_sends_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "whatsapp_template_sends_profileId_templateName_createdAt_idx"
+    ON "whatsapp_template_sends"("profileId", "templateName", "createdAt");
+CREATE INDEX IF NOT EXISTS "whatsapp_template_sends_toE164_createdAt_idx"
+    ON "whatsapp_template_sends"("toE164", "createdAt");
+SQL
+docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 <<'SQL' || true
+CREATE TABLE IF NOT EXISTS "whatsapp_template_sends" (
+    "id" TEXT NOT NULL,
+    "profileId" TEXT NOT NULL,
+    "templateName" TEXT NOT NULL,
+    "toE164" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'sent',
+    "waMessageId" TEXT,
+    "error" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "whatsapp_template_sends_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "whatsapp_template_sends_profileId_templateName_createdAt_idx"
+    ON "whatsapp_template_sends"("profileId", "templateName", "createdAt");
+CREATE INDEX IF NOT EXISTS "whatsapp_template_sends_toE164_createdAt_idx"
+    ON "whatsapp_template_sends"("toE164", "createdAt");
+SQL
+
 echo "==> PROD additive consent_records SQL (idempotent; never drops data)"
 docker exec -i waniconnect-prod-postgres-1 psql -U wani -d wani_connect -v ON_ERROR_STOP=1 <<'SQL' || true
 CREATE TABLE IF NOT EXISTS "consent_records" (

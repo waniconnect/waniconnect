@@ -1929,6 +1929,7 @@ model WeddingProgram {
   venue      String?
   hostLabel  String?
   notes      String?
+  skipped    Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   items      WeddingChecklistItem[]

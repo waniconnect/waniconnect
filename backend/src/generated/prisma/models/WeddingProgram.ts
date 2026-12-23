@@ -44,6 +44,7 @@ export type WeddingProgramMinAggregateOutputType = {
   venue: string | null
   hostLabel: string | null
   notes: string | null
+  skipped: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type WeddingProgramMaxAggregateOutputType = {
   venue: string | null
   hostLabel: string | null
   notes: string | null
+  skipped: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +74,7 @@ export type WeddingProgramCountAggregateOutputType = {
   venue: number
   hostLabel: number
   notes: number
+  skipped: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +99,7 @@ export type WeddingProgramMinAggregateInputType = {
   venue?: true
   hostLabel?: true
   notes?: true
+  skipped?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,6 +114,7 @@ export type WeddingProgramMaxAggregateInputType = {
   venue?: true
   hostLabel?: true
   notes?: true
+  skipped?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +129,7 @@ export type WeddingProgramCountAggregateInputType = {
   venue?: true
   hostLabel?: true
   notes?: true
+  skipped?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -225,6 +231,7 @@ export type WeddingProgramGroupByOutputType = {
   venue: string | null
   hostLabel: string | null
   notes: string | null
+  skipped: boolean
   createdAt: Date
   updatedAt: Date
   _count: WeddingProgramCountAggregateOutputType | null
@@ -262,6 +269,7 @@ export type WeddingProgramWhereInput = {
   venue?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
   hostLabel?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
   notes?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
+  skipped?: Prisma.BoolFilter<"WeddingProgram"> | boolean
   createdAt?: Prisma.DateTimeFilter<"WeddingProgram"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WeddingProgram"> | Date | string
   plan?: Prisma.XOR<Prisma.WeddingPlanScalarRelationFilter, Prisma.WeddingPlanWhereInput>
@@ -278,6 +286,7 @@ export type WeddingProgramOrderByWithRelationInput = {
   venue?: Prisma.SortOrderInput | Prisma.SortOrder
   hostLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  skipped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   plan?: Prisma.WeddingPlanOrderByWithRelationInput
@@ -298,6 +307,7 @@ export type WeddingProgramWhereUniqueInput = Prisma.AtLeast<{
   venue?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
   hostLabel?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
   notes?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
+  skipped?: Prisma.BoolFilter<"WeddingProgram"> | boolean
   createdAt?: Prisma.DateTimeFilter<"WeddingProgram"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WeddingProgram"> | Date | string
   plan?: Prisma.XOR<Prisma.WeddingPlanScalarRelationFilter, Prisma.WeddingPlanWhereInput>
@@ -314,6 +324,7 @@ export type WeddingProgramOrderByWithAggregationInput = {
   venue?: Prisma.SortOrderInput | Prisma.SortOrder
   hostLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  skipped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.WeddingProgramCountOrderByAggregateInput
@@ -336,6 +347,7 @@ export type WeddingProgramScalarWhereWithAggregatesInput = {
   venue?: Prisma.StringNullableWithAggregatesFilter<"WeddingProgram"> | string | null
   hostLabel?: Prisma.StringNullableWithAggregatesFilter<"WeddingProgram"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"WeddingProgram"> | string | null
+  skipped?: Prisma.BoolWithAggregatesFilter<"WeddingProgram"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WeddingProgram"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"WeddingProgram"> | Date | string
 }
@@ -349,6 +361,7 @@ export type WeddingProgramCreateInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   plan: Prisma.WeddingPlanCreateNestedOneWithoutProgramsInput
@@ -365,6 +378,7 @@ export type WeddingProgramUncheckedCreateInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.WeddingChecklistItemUncheckedCreateNestedManyWithoutProgramInput
@@ -379,6 +393,7 @@ export type WeddingProgramUpdateInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   plan?: Prisma.WeddingPlanUpdateOneRequiredWithoutProgramsNestedInput
@@ -395,6 +410,7 @@ export type WeddingProgramUncheckedUpdateInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.WeddingChecklistItemUncheckedUpdateManyWithoutProgramNestedInput
@@ -410,6 +426,7 @@ export type WeddingProgramCreateManyInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -423,6 +440,7 @@ export type WeddingProgramUpdateManyMutationInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -437,6 +455,7 @@ export type WeddingProgramUncheckedUpdateManyInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -466,6 +485,7 @@ export type WeddingProgramCountOrderByAggregateInput = {
   venue?: Prisma.SortOrder
   hostLabel?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  skipped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -484,6 +504,7 @@ export type WeddingProgramMaxOrderByAggregateInput = {
   venue?: Prisma.SortOrder
   hostLabel?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  skipped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -498,6 +519,7 @@ export type WeddingProgramMinOrderByAggregateInput = {
   venue?: Prisma.SortOrder
   hostLabel?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  skipped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -578,6 +600,7 @@ export type WeddingProgramCreateWithoutPlanInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.WeddingChecklistItemCreateNestedManyWithoutProgramInput
@@ -592,6 +615,7 @@ export type WeddingProgramUncheckedCreateWithoutPlanInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.WeddingChecklistItemUncheckedCreateNestedManyWithoutProgramInput
@@ -636,6 +660,7 @@ export type WeddingProgramScalarWhereInput = {
   venue?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
   hostLabel?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
   notes?: Prisma.StringNullableFilter<"WeddingProgram"> | string | null
+  skipped?: Prisma.BoolFilter<"WeddingProgram"> | boolean
   createdAt?: Prisma.DateTimeFilter<"WeddingProgram"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WeddingProgram"> | Date | string
 }
@@ -649,6 +674,7 @@ export type WeddingProgramCreateWithoutItemsInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   plan: Prisma.WeddingPlanCreateNestedOneWithoutProgramsInput
@@ -664,6 +690,7 @@ export type WeddingProgramUncheckedCreateWithoutItemsInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -693,6 +720,7 @@ export type WeddingProgramUpdateWithoutItemsInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   plan?: Prisma.WeddingPlanUpdateOneRequiredWithoutProgramsNestedInput
@@ -708,6 +736,7 @@ export type WeddingProgramUncheckedUpdateWithoutItemsInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -721,6 +750,7 @@ export type WeddingProgramCreateManyPlanInput = {
   venue?: string | null
   hostLabel?: string | null
   notes?: string | null
+  skipped?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -734,6 +764,7 @@ export type WeddingProgramUpdateWithoutPlanInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.WeddingChecklistItemUpdateManyWithoutProgramNestedInput
@@ -748,6 +779,7 @@ export type WeddingProgramUncheckedUpdateWithoutPlanInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.WeddingChecklistItemUncheckedUpdateManyWithoutProgramNestedInput
@@ -762,6 +794,7 @@ export type WeddingProgramUncheckedUpdateManyWithoutPlanInput = {
   venue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hostLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  skipped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -807,6 +840,7 @@ export type WeddingProgramSelect<ExtArgs extends runtime.Types.Extensions.Intern
   venue?: boolean
   hostLabel?: boolean
   notes?: boolean
+  skipped?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   plan?: boolean | Prisma.WeddingPlanDefaultArgs<ExtArgs>
@@ -824,6 +858,7 @@ export type WeddingProgramSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   venue?: boolean
   hostLabel?: boolean
   notes?: boolean
+  skipped?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   plan?: boolean | Prisma.WeddingPlanDefaultArgs<ExtArgs>
@@ -839,6 +874,7 @@ export type WeddingProgramSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   venue?: boolean
   hostLabel?: boolean
   notes?: boolean
+  skipped?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   plan?: boolean | Prisma.WeddingPlanDefaultArgs<ExtArgs>
@@ -854,11 +890,12 @@ export type WeddingProgramSelectScalar = {
   venue?: boolean
   hostLabel?: boolean
   notes?: boolean
+  skipped?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WeddingProgramOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "key" | "sortOrder" | "eventDate" | "eventTime" | "venue" | "hostLabel" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["weddingProgram"]>
+export type WeddingProgramOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "key" | "sortOrder" | "eventDate" | "eventTime" | "venue" | "hostLabel" | "notes" | "skipped" | "createdAt" | "updatedAt", ExtArgs["result"]["weddingProgram"]>
 export type WeddingProgramInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   plan?: boolean | Prisma.WeddingPlanDefaultArgs<ExtArgs>
   items?: boolean | Prisma.WeddingProgram$itemsArgs<ExtArgs>
@@ -887,6 +924,7 @@ export type $WeddingProgramPayload<ExtArgs extends runtime.Types.Extensions.Inte
     venue: string | null
     hostLabel: string | null
     notes: string | null
+    skipped: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["weddingProgram"]>
@@ -1323,6 +1361,7 @@ export interface WeddingProgramFieldRefs {
   readonly venue: Prisma.FieldRef<"WeddingProgram", 'String'>
   readonly hostLabel: Prisma.FieldRef<"WeddingProgram", 'String'>
   readonly notes: Prisma.FieldRef<"WeddingProgram", 'String'>
+  readonly skipped: Prisma.FieldRef<"WeddingProgram", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"WeddingProgram", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"WeddingProgram", 'DateTime'>
 }

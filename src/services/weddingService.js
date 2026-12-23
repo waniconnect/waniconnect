@@ -25,6 +25,11 @@ export async function toggleWeddingItem(id, done) {
   return res.data;
 }
 
+export async function updateWeddingItem(id, data) {
+  const res = await api.patch(`/wedding/items/${id}`, data);
+  return res.data;
+}
+
 export async function addWeddingItem(data) {
   const res = await api.post('/wedding/items', data);
   return res.data;

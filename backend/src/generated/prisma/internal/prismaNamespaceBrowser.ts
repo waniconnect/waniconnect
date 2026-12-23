@@ -1338,6 +1338,7 @@ export const WeddingProgramScalarFieldEnum = {
   venue: 'venue',
   hostLabel: 'hostLabel',
   notes: 'notes',
+  skipped: 'skipped',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
