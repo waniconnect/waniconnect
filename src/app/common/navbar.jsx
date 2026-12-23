@@ -6,6 +6,7 @@ import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { getMobileTabBarForRole, isMobileNavActive } from './navConfig';
+import { resolveAppMode } from './appMode';
 import { navigateAppTab } from './navigateAppTab';
 import { DiscoverTabIcon, DISCOVER_IG_LABEL_CLASS } from './DiscoverTabIcon';
 
@@ -366,7 +367,7 @@ export function AppNavbar() {
   const location = useLocation();
   const { user } = useAuthContext();
   const role = user?.role || 'CANDIDATE';
-  const { left, center, right } = getMobileTabBarForRole(role);
+  const { left, center, right } = getMobileTabBarForRole(role, resolveAppMode(location.pathname));
 
   // Installed PWAs can keep this mounted across navigations; never paint under a thread.
   if (isChatThreadRoute(location.pathname)) {

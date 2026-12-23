@@ -1,15 +1,18 @@
 import {
   Bell,
+  ClipboardList,
   Gem,
   Home,
   MessageCircle,
+  Store,
   Users,
 } from 'lucide-react';
+import { APP_MODE_WEDDING } from './appMode';
 
 /**
  * Mobile PWA tab bar — Discover centered.
- * Candidates: Home · Matches · Discover · Messages · Candidate (5).
- * Creators: Home · Matches · Discover · Messages · Creator (5; Cr↔Cr chat).
+ * Matrimony (default): Home · Matches · Discover · Messages · Candidate.
+ * Wedding mode (after Home Wedding chip): Home · Plan · Find · Inbox · Profile.
  */
 export const MOBILE_TAB_BAR = {
   left: [
@@ -26,13 +29,6 @@ export const MOBILE_TAB_BAR = {
       label: 'Matches',
       path: '/matches',
       roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
-    },
-    {
-      key: 'wedding',
-      icon: Gem,
-      label: 'Wedding',
-      path: '/wedding',
-      roles: ['CREATOR', 'CANDIDATE'],
     },
   ],
   center: {
@@ -62,20 +58,64 @@ export const MOBILE_TAB_BAR = {
       key: 'profile',
       label: 'Profile',
       path: '/profile/me/view',
-      /** YouTube-style tab: circle initial + role label (Candidate / Creator). */
       profileTab: true,
       roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
     },
   ],
 };
 
-export function getMobileTabBarForRole(role) {
+export const WEDDING_TAB_BAR = {
+  left: [
+    {
+      key: 'weddingHome',
+      icon: Home,
+      label: 'Home',
+      path: '/wedding',
+      roles: ['CREATOR', 'CANDIDATE'],
+    },
+    {
+      key: 'weddingPlan',
+      icon: ClipboardList,
+      label: 'Plan',
+      path: '/wedding/plan',
+      roles: ['CREATOR', 'CANDIDATE'],
+    },
+  ],
+  center: {
+    key: 'weddingFind',
+    icon: Store,
+    label: 'Find',
+    path: '/wedding/vendors',
+    roles: ['CREATOR', 'CANDIDATE'],
+  },
+  right: [
+    {
+      key: 'weddingInbox',
+      icon: MessageCircle,
+      label: 'Inbox',
+      path: '/wedding/inbox',
+      roles: ['CREATOR', 'CANDIDATE'],
+    },
+    {
+      key: 'profile',
+      label: 'Profile',
+      path: '/profile/me/view',
+      profileTab: true,
+      roles: ['CREATOR', 'CANDIDATE'],
+    },
+  ],
+};
+
+export function getMobileTabBarForRole(role, mode = 'matrimony') {
   const r = role || 'CANDIDATE';
+  const bar = mode === APP_MODE_WEDDING && (r === 'CREATOR' || r === 'CANDIDATE')
+    ? WEDDING_TAB_BAR
+    : MOBILE_TAB_BAR;
   const allow = (item) => item.roles.includes(r);
 
-  const left = MOBILE_TAB_BAR.left.filter(allow);
-  const center = allow(MOBILE_TAB_BAR.center) ? MOBILE_TAB_BAR.center : null;
-  const right = MOBILE_TAB_BAR.right.filter(allow);
+  const left = bar.left.filter(allow);
+  const center = bar.center && allow(bar.center) ? bar.center : null;
+  const right = bar.right.filter(allow);
 
   return { left, center, right };
 }
@@ -88,6 +128,13 @@ export function isMobileNavActive(pathname, path) {
   if (path === '/settings') return pathname.startsWith('/settings');
   if (path === '/notifications') return pathname.startsWith('/notifications');
   if (path === '/home') return pathname === '/home' || pathname === '/';
-  if (path === '/wedding') return pathname.startsWith('/wedding');
+  if (path === '/wedding') return pathname === '/wedding';
+  if (path === '/wedding/plan') return pathname.startsWith('/wedding/plan') || pathname.startsWith('/wedding/program');
+  if (path === '/wedding/vendors') {
+    return pathname.startsWith('/wedding/vendors') || pathname.startsWith('/wedding/real-weddings');
+  }
+  if (path === '/wedding/inbox') return pathname.startsWith('/wedding/inbox');
   return pathname === path;
 }
+
+export { Gem };

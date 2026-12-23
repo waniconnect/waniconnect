@@ -1,44 +1,43 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, BrandNavLockup, PAGE_HEADER_ROW_CLASS, PAGE_HEADER_SHELL_CLASS } from '../common/navbar';
+import { ChevronLeft } from 'lucide-react';
+import { CityOnlyAutocomplete } from '../components/CityOnlyAutocomplete';
+import { AppDateInput } from '../components/AppDateInput';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select';
 import {
   enquireVendor,
+  getMyVendorEnquiries,
   getVendor,
   getVendorCategories,
   getVendorShortlist,
   listVendors,
+  replyVendorEnquiry,
   reviewVendor,
   toggleVendorShortlist,
 } from '../../services/vendorService';
-import { weddingBtn, weddingCard, weddingGoldBtn, weddingHeading, weddingMuted, weddingPageBg } from './weddingChrome';
-
-function Shell({ children, title }) {
-  const navigate = useNavigate();
-  return (
-    <div className={`wani-app-shell flex overflow-hidden ${weddingPageBg}`}>
-      <div className="hidden lg:block"><AppSidebar /></div>
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className={PAGE_HEADER_SHELL_CLASS}>
-          <div className={PAGE_HEADER_ROW_CLASS}>
-            <BrandNavLockup onClick={() => navigate('/home')} />
-            <span className={`text-sm font-semibold ${weddingHeading}`}>{title}</span>
-          </div>
-        </header>
-        <main className="flex-1 overflow-y-auto px-4 py-4 pb-24">{children}</main>
-        <AppNavbar />
-      </div>
-    </div>
-  );
-}
+import { WeddingShell } from './WeddingShell';
+import {
+  weddingBtn,
+  weddingCard,
+  weddingField,
+  weddingGoldBtn,
+  weddingHeading,
+  weddingMuted,
+} from './weddingChrome';
 
 export function WeddingVendorsScreen() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const mr = String(i18n.language || '').startsWith('mr');
   const [categories, setCategories] = useState([]);
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState('all');
   const [city, setCity] = useState('');
   const [items, setItems] = useState([]);
   const [shortlist, setShortlist] = useState([]);
@@ -47,7 +46,10 @@ export function WeddingVendorsScreen() {
   const load = async () => {
     const [cats, vendors, saved] = await Promise.all([
       getVendorCategories(),
-      listVendors({ category: category || undefined, city: city || undefined }),
+      listVendors({
+        category: category && category !== 'all' ? category : undefined,
+        city: city || undefined,
+      }),
       getVendorShortlist().catch(() => []),
     ]);
     setCategories(cats || []);
@@ -55,7 +57,7 @@ export function WeddingVendorsScreen() {
     setShortlist(saved || []);
   };
 
-  useEffect(() => { load().catch(() => {}); }, [category]);
+  useEffect(() => { load().catch(() => {}); }, [category, city]);
 
   const catLabel = (key) => {
     const row = categories.find((c) => c.key === key);
@@ -63,24 +65,24 @@ export function WeddingVendorsScreen() {
   };
 
   return (
-    <Shell title={t('wedding.directory')}>
-      <button type="button" onClick={() => navigate('/wedding')} className={`text-sm mb-3 ${weddingMuted}`}>{t('wedding.back')}</button>
-      <div className="flex gap-2 mb-3">
-        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder={t('wedding.city')} className="flex-1 rounded-xl border border-[#E8DDD4] px-3 py-2" />
-        <button type="button" className={weddingBtn} onClick={load}>{t('wedding.search')}</button>
-      </div>
-      <div className="flex gap-2 overflow-x-auto mb-4">
-        <button type="button" onClick={() => setCategory('')} className={`px-3 py-2 rounded-full text-sm ${!category ? 'bg-[#6B1428] text-white' : 'bg-white border'}`}>{t('wedding.all')}</button>
-        {categories.map((c) => (
-          <button key={c.key} type="button" onClick={() => setCategory(c.key)} className={`px-3 py-2 rounded-full text-sm whitespace-nowrap ${category === c.key ? 'bg-[#6B1428] text-white' : 'bg-white border'}`}>
-            {mr ? c.mr : c.en}
-          </button>
-        ))}
+    <WeddingShell>
+      <h1 className={`text-xl font-semibold ${weddingHeading}`}>{t('wedding.findBusiness')}</h1>
+      <p className={`text-sm mt-1 mb-4 ${weddingMuted}`}>{t('wedding.findHint')}</p>
+      <div className="space-y-3 mb-4">
+        <CityOnlyAutocomplete value={city} onChange={(next) => setCity(next)} placeholder={t('wedding.cityPlaceholder')} />
+        <Select value={category} onValueChange={setCategory}>
+          <SelectTrigger><SelectValue placeholder={t('wedding.category')} /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('wedding.all')}</SelectItem>
+            {categories.map((c) => (
+              <SelectItem key={c.key} value={c.key}>{mr ? c.mr : c.en}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div className="flex gap-2 mb-4">
         <button type="button" className={!gallery ? weddingGoldBtn : weddingBtn} onClick={() => setGallery(false)}>{t('wedding.directory')}</button>
         <button type="button" className={gallery ? weddingGoldBtn : weddingBtn} onClick={() => setGallery(true)}>{t('wedding.gallery')}</button>
-        <button type="button" className={weddingBtn} onClick={() => navigate('/wedding/real-weddings')}>{t('wedding.realWeddings')}</button>
       </div>
       {gallery ? (
         <div className="grid grid-cols-2 gap-2">
@@ -106,11 +108,11 @@ export function WeddingVendorsScreen() {
         <div className="mt-6">
           <h2 className={`font-semibold mb-2 ${weddingHeading}`}>{t('wedding.shortlist')}</h2>
           {shortlist.map((v) => (
-            <button key={v.id} type="button" onClick={() => navigate(`/wedding/vendors/${v.id}`)} className="block text-sm mb-1">{v.brandName}</button>
+            <button key={v.id} type="button" onClick={() => navigate(`/wedding/vendors/${v.id}`)} className={`block text-sm mb-1 ${weddingHeading}`}>{v.brandName}</button>
           ))}
         </div>
       ) : null}
-    </Shell>
+    </WeddingShell>
   );
 }
 
@@ -146,12 +148,14 @@ export function WeddingVendorProfileScreen() {
   };
 
   if (!vendor) {
-    return <Shell title={t('wedding.directory')}><p className={weddingMuted}>{error || t('wedding.loading')}</p></Shell>;
+    return <WeddingShell showModeSwitcher={false}><p className={weddingMuted}>{error || t('wedding.loading')}</p></WeddingShell>;
   }
 
   return (
-    <Shell title={vendor.brandName}>
-      <button type="button" onClick={() => navigate('/wedding/vendors')} className={`text-sm mb-3 ${weddingMuted}`}>{t('wedding.back')}</button>
+    <WeddingShell showModeSwitcher={false}>
+      <button type="button" onClick={() => navigate('/wedding/vendors')} className={`inline-flex items-center gap-1 text-sm mb-3 ${weddingMuted}`}>
+        <ChevronLeft className="w-4 h-4" /> {t('wedding.back')}
+      </button>
       <h1 className={`text-xl font-semibold ${weddingHeading}`}>{vendor.brandName}</h1>
       <p className={`text-sm ${weddingMuted}`}>{vendor.city} · {vendor.category}{vendor.startingPrice ? ` · ₹${vendor.startingPrice}` : ''}</p>
       {vendor.about ? <p className="mt-3 text-sm">{vendor.about}</p> : null}
@@ -159,46 +163,46 @@ export function WeddingVendorProfileScreen() {
         {(vendor.photos || []).map((p) => <img key={p.id} src={p.url} alt="" className="h-24 w-24 object-cover rounded-xl" />)}
       </div>
       <button type="button" className={`${weddingGoldBtn} mt-3`} onClick={() => toggleVendorShortlist(id)}>{t('wedding.shortlist')}</button>
-      <div className={`${weddingCard} p-4 mt-4`}>
+      <div className={`${weddingCard} p-4 mt-4 space-y-3`}>
         <h2 className={`font-semibold ${weddingHeading}`}>{t('wedding.enquire')}</h2>
-        <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className="mt-2 w-full rounded-xl border px-3 py-2" />
-        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder={t('wedding.city')} className="mt-2 w-full rounded-xl border px-3 py-2" />
-        <input value={guestCount} onChange={(e) => setGuestCount(e.target.value)} placeholder={t('wedding.guestCount')} className="mt-2 w-full rounded-xl border px-3 py-2" />
-        <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('wedding.message')} className="mt-2 w-full rounded-xl border px-3 py-2" />
-        <button type="button" className={`${weddingBtn} mt-2`} onClick={send}>{t('wedding.sendEnquiry')}</button>
+        <AppDateInput value={eventDate} onChange={setEventDate} title={t('wedding.date')} placeholder={t('wedding.pickDate')} />
+        <CityOnlyAutocomplete value={city} onChange={(next) => setCity(next)} placeholder={t('wedding.cityPlaceholder')} />
+        <input value={guestCount} onChange={(e) => setGuestCount(e.target.value)} placeholder={t('wedding.guestCount')} className={weddingField} />
+        <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('wedding.message')} className={`${weddingField} min-h-[88px] py-3`} />
+        <button type="button" className={`${weddingBtn} w-full`} onClick={send}>{t('wedding.sendEnquiry')}</button>
       </div>
       <div className={`${weddingCard} p-4 mt-4`}>
         <h2 className={`font-semibold ${weddingHeading}`}>{t('wedding.reviews')}</h2>
         {(vendor.reviews || []).map((r) => (
           <p key={r.id} className="text-sm mt-2">{r.rating}★ {r.fromName}: {r.body}{r.reply ? ` — ${r.reply}` : ''}</p>
         ))}
-        <div className="mt-3 flex gap-2">
-          <input value={rating} onChange={(e) => setRating(e.target.value)} className="w-16 rounded-xl border px-2 py-2" />
-          <input value={reviewBody} onChange={(e) => setReviewBody(e.target.value)} className="flex-1 rounded-xl border px-3 py-2" placeholder={t('wedding.review')} />
+        <div className="mt-3 space-y-2">
+          <Select value={rating} onValueChange={setRating}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {['5', '4', '3', '2', '1'].map((n) => <SelectItem key={n} value={n}>{n}★</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <input value={reviewBody} onChange={(e) => setReviewBody(e.target.value)} className={weddingField} placeholder={t('wedding.review')} />
         </div>
         <button type="button" className={`${weddingBtn} mt-2`} onClick={async () => { await reviewVendor(id, { rating: Number(rating), body: reviewBody }); setVendor(await getVendor(id)); }}>{t('wedding.addReview')}</button>
       </div>
       {error ? <p className="text-sm text-red-700 mt-3">{error}</p> : null}
-    </Shell>
+    </WeddingShell>
   );
 }
 
 export function WeddingInboxScreen() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [drafts, setDrafts] = useState({});
 
-  const load = async () => {
-    const { getMyVendorEnquiries } = await import('../../services/vendorService');
-    setItems(await getMyVendorEnquiries());
-  };
-
+  const load = async () => setItems(await getMyVendorEnquiries());
   useEffect(() => { load().catch(() => {}); }, []);
 
   return (
-    <Shell title={t('wedding.inbox')}>
-      <button type="button" onClick={() => navigate('/wedding')} className={`text-sm mb-3 ${weddingMuted}`}>{t('wedding.back')}</button>
+    <WeddingShell>
+      <h1 className={`text-xl font-semibold mb-3 ${weddingHeading}`}>{t('wedding.inbox')}</h1>
       <div className="space-y-3">
         {items.map((item) => (
           <div key={item.id} className={`${weddingCard} p-4`}>
@@ -211,14 +215,13 @@ export function WeddingInboxScreen() {
               <input
                 value={drafts[item.id] || ''}
                 onChange={(e) => setDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                className="flex-1 rounded-xl border px-3 py-2"
+                className={weddingField}
                 placeholder={t('wedding.reply')}
               />
               <button
                 type="button"
                 className={weddingBtn}
                 onClick={async () => {
-                  const { replyVendorEnquiry } = await import('../../services/vendorService');
                   await replyVendorEnquiry(item.id, drafts[item.id] || '');
                   await load();
                 }}
@@ -230,7 +233,7 @@ export function WeddingInboxScreen() {
         ))}
         {!items.length ? <p className={`text-sm ${weddingMuted}`}>{t('wedding.noEnquiries')}</p> : null}
       </div>
-    </Shell>
+    </WeddingShell>
   );
 }
 
@@ -238,12 +241,14 @@ export function WeddingRealWeddingsScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <Shell title={t('wedding.realWeddings')}>
-      <button type="button" onClick={() => navigate('/wedding/vendors')} className={`text-sm mb-3 ${weddingMuted}`}>{t('wedding.back')}</button>
+    <WeddingShell showModeSwitcher={false}>
+      <button type="button" onClick={() => navigate('/wedding/vendors')} className={`inline-flex items-center gap-1 text-sm mb-3 ${weddingMuted}`}>
+        <ChevronLeft className="w-4 h-4" /> {t('wedding.back')}
+      </button>
       <div className={`${weddingCard} p-5`}>
         <h1 className={`text-lg font-semibold ${weddingHeading}`}>{t('wedding.realWeddings')}</h1>
         <p className={`mt-2 text-sm ${weddingMuted}`}>{t('wedding.realWeddingsBody')}</p>
       </div>
-    </Shell>
+    </WeddingShell>
   );
 }

@@ -21,13 +21,8 @@ import {
 } from '../common/navbar';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
-import {
-  SECTION_CHIP_BASE_CLASS,
-  SECTION_CHIP_ICON_CLASS,
-  SECTION_CHIP_LABEL_STYLE,
-  SECTION_CHIP_ROW_CLASS,
-  SECTION_CHIP_ROW_WRAP_CLASS,
-} from '../common/sectionChipChrome';
+import { AppModeSwitcher } from '../common/AppModeSwitcher';
+import { APP_MODE_MATRIMONY } from '../common/appMode';
 import { useAuthContext } from '../../context/AuthContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { getBiodataImportAvailability } from '../../services/profileService';
@@ -1079,62 +1074,7 @@ export function HomeScreen() {
               </div>
             </div>
 
-            <div className={SECTION_CHIP_ROW_WRAP_CLASS}>
-              <div
-                className={SECTION_CHIP_ROW_CLASS}
-                role="tablist"
-                aria-label={t('home.modeSwitcher.label')}
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="true"
-                  className={`${SECTION_CHIP_BASE_CLASS} text-white border-transparent shadow-[0_2px_8px_rgba(107,20,40,0.22)]`}
-                  style={{ background: primaryBtnGradient }}
-                >
-                  <img
-                    src={brandLogoMark}
-                    alt=""
-                    className={`${SECTION_CHIP_ICON_CLASS} object-contain`}
-                    width={24}
-                    height={24}
-                    decoding="async"
-                  />
-                  <span
-                    className="w-full text-center font-bold whitespace-nowrap tracking-tight leading-none text-white"
-                    style={SECTION_CHIP_LABEL_STYLE}
-                  >
-                    {t('home.modeSwitcher.matrimony')}
-                  </span>
-                </button>
-                <motion.button
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  onClick={() => navigate('/wedding')}
-                  className={`${SECTION_CHIP_BASE_CLASS} ${shellBorder} ${innerWell} text-[#8A6A14] dark:text-[#F3E0A8] overflow-hidden`}
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-                >
-                  <motion.span
-                    className="absolute inset-0 rounded-xl bg-[#C4A052]/20"
-                    animate={{ opacity: [0.2, 0.45, 0.2] }}
-                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                    aria-hidden
-                  />
-                  <span className={`relative z-[1] inline-flex ${SECTION_CHIP_ICON_CLASS} items-center justify-center overflow-hidden`}>
-                    <DiamondRingMark size={24} />
-                  </span>
-                  <span
-                    className="relative z-[1] w-full text-center font-bold whitespace-nowrap tracking-tight leading-none"
-                    style={SECTION_CHIP_LABEL_STYLE}
-                  >
-                    {t('home.modeSwitcher.wedding')}
-                  </span>
-                </motion.button>
-              </div>
-            </div>
+            <AppModeSwitcher mode={APP_MODE_MATRIMONY} />
           </div>
         </header>
 
