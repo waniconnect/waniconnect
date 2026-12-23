@@ -43,7 +43,7 @@ export class UploadService {
 		userId: string,
 		contentType: string,
 		fileSizeBytes: number,
-		folder: 'profile-photos' | 'bug-reports' = 'profile-photos',
+		folder: 'profile-photos' | 'bug-reports' | 'vendor-portfolios' = 'profile-photos',
 	): Promise<{ uploadUrl: string; storageKey: string; publicUrl: string }> {
 		const ext = ALLOWED_TYPES[contentType];
 		if (!ext) {
@@ -80,7 +80,7 @@ export class UploadService {
 	async assertValidUploadedImage(
 		userId: string,
 		storageKey: string,
-		folder: 'profile-photos' | 'bug-reports' = 'profile-photos',
+		folder: 'profile-photos' | 'bug-reports' | 'vendor-portfolios' = 'profile-photos',
 	): Promise<{ ok: true; contentType: string; byteSize: number }> {
 		const expectedPrefix = `${folder}/${userId}/`;
 		if (!storageKey.startsWith(expectedPrefix) || storageKey.includes('..')) {

@@ -10,6 +10,11 @@ export async function signupCreator(data) {
   return res.data; // { accessToken, user }
 }
 
+export async function signupVendorAccount(data) {
+  const res = await api.post('/auth/signup/vendor', data);
+  return res.data;
+}
+
 /** Early check — only reveals conflicts after OTP proof is attached. */
 export async function checkSignupContactAvailability({
   email,

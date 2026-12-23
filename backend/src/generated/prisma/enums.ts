@@ -14,7 +14,8 @@ export const Role = {
   STAFF: 'STAFF',
   COMMUNITY_MANAGER: 'COMMUNITY_MANAGER',
   CREATOR: 'CREATOR',
-  CANDIDATE: 'CANDIDATE'
+  CANDIDATE: 'CANDIDATE',
+  VENDOR: 'VENDOR'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
@@ -128,7 +129,10 @@ export const NotificationType = {
   EDIT_PERMISSION_REQUEST: 'EDIT_PERMISSION_REQUEST',
   ADOPT_REQUEST: 'ADOPT_REQUEST',
   INTRO_PROPOSAL: 'INTRO_PROPOSAL',
-  INTRO_UPDATE: 'INTRO_UPDATE'
+  INTRO_UPDATE: 'INTRO_UPDATE',
+  VENDOR_ENQUIRY: 'VENDOR_ENQUIRY',
+  VENDOR_ENQUIRY_REPLY: 'VENDOR_ENQUIRY_REPLY',
+  VENDOR_LISTING_REVIEW: 'VENDOR_LISTING_REVIEW'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
@@ -410,3 +414,39 @@ export const VerificationDocumentStatus = {
 } as const
 
 export type VerificationDocumentStatus = (typeof VerificationDocumentStatus)[keyof typeof VerificationDocumentStatus]
+
+
+export const WeddingSide = {
+  GROOM: 'GROOM',
+  BRIDE: 'BRIDE'
+} as const
+
+export type WeddingSide = (typeof WeddingSide)[keyof typeof WeddingSide]
+
+
+export const WeddingItemKind = {
+  SAMAGRI: 'SAMAGRI',
+  TASK: 'TASK',
+  STANDARD: 'STANDARD'
+} as const
+
+export type WeddingItemKind = (typeof WeddingItemKind)[keyof typeof WeddingItemKind]
+
+
+export const VendorListingStatus = {
+  DRAFT: 'DRAFT',
+  PENDING: 'PENDING',
+  LIVE: 'LIVE',
+  REJECTED: 'REJECTED'
+} as const
+
+export type VendorListingStatus = (typeof VendorListingStatus)[keyof typeof VendorListingStatus]
+
+
+export const VendorEnquiryStatus = {
+  OPEN: 'OPEN',
+  REPLIED: 'REPLIED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type VendorEnquiryStatus = (typeof VendorEnquiryStatus)[keyof typeof VendorEnquiryStatus]

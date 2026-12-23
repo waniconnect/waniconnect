@@ -1282,6 +1282,7 @@ export type ProfileWhereInput = {
   verificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   biodataImports?: Prisma.BiodataImportListRelationFilter
   shareLinks?: Prisma.ProfileShareLinkListRelationFilter
+  weddingPlan?: Prisma.XOR<Prisma.WeddingPlanNullableScalarRelationFilter, Prisma.WeddingPlanWhereInput> | null
   invites?: Prisma.ProfileInviteListRelationFilter
   editPermissions?: Prisma.ProfileEditPermissionListRelationFilter
   managerNotes?: Prisma.ManagerProfileNoteListRelationFilter
@@ -1454,6 +1455,7 @@ export type ProfileOrderByWithRelationInput = {
   verificationDocuments?: Prisma.VerificationDocumentOrderByRelationAggregateInput
   biodataImports?: Prisma.BiodataImportOrderByRelationAggregateInput
   shareLinks?: Prisma.ProfileShareLinkOrderByRelationAggregateInput
+  weddingPlan?: Prisma.WeddingPlanOrderByWithRelationInput
   invites?: Prisma.ProfileInviteOrderByRelationAggregateInput
   editPermissions?: Prisma.ProfileEditPermissionOrderByRelationAggregateInput
   managerNotes?: Prisma.ManagerProfileNoteOrderByRelationAggregateInput
@@ -1629,6 +1631,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   verificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   biodataImports?: Prisma.BiodataImportListRelationFilter
   shareLinks?: Prisma.ProfileShareLinkListRelationFilter
+  weddingPlan?: Prisma.XOR<Prisma.WeddingPlanNullableScalarRelationFilter, Prisma.WeddingPlanWhereInput> | null
   invites?: Prisma.ProfileInviteListRelationFilter
   editPermissions?: Prisma.ProfileEditPermissionListRelationFilter
   managerNotes?: Prisma.ManagerProfileNoteListRelationFilter
@@ -2087,6 +2090,7 @@ export type ProfileCreateInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -2257,6 +2261,7 @@ export type ProfileUncheckedCreateInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -2427,6 +2432,7 @@ export type ProfileUpdateInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -2597,6 +2603,7 @@ export type ProfileUncheckedUpdateInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -4103,6 +4110,20 @@ export type ProfileUpdateOneRequiredWithoutEditPermissionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutEditPermissionsInput, Prisma.ProfileUpdateWithoutEditPermissionsInput>, Prisma.ProfileUncheckedUpdateWithoutEditPermissionsInput>
 }
 
+export type ProfileCreateNestedOneWithoutWeddingPlanInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutWeddingPlanInput, Prisma.ProfileUncheckedCreateWithoutWeddingPlanInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutWeddingPlanInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutWeddingPlanNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutWeddingPlanInput, Prisma.ProfileUncheckedCreateWithoutWeddingPlanInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutWeddingPlanInput
+  upsert?: Prisma.ProfileUpsertWithoutWeddingPlanInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutWeddingPlanInput, Prisma.ProfileUpdateWithoutWeddingPlanInput>, Prisma.ProfileUncheckedUpdateWithoutWeddingPlanInput>
+}
+
 export type ProfileCreateWithoutCreatedByUserInput = {
   id?: string
   profileFor: $Enums.ProfileFor
@@ -4264,6 +4285,7 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -4433,6 +4455,7 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -4612,6 +4635,7 @@ export type ProfileCreateWithoutCandidateUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -4781,6 +4805,7 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -5125,6 +5150,7 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -5294,6 +5320,7 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -5463,6 +5490,7 @@ export type ProfileCreateWithoutShareLinksInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -5632,6 +5660,7 @@ export type ProfileUncheckedCreateWithoutShareLinksInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -5817,6 +5846,7 @@ export type ProfileUpdateWithoutShareLinksInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -5986,6 +6016,7 @@ export type ProfileUncheckedUpdateWithoutShareLinksInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -6155,6 +6186,7 @@ export type ProfileCreateWithoutUsernameHandleInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -6324,6 +6356,7 @@ export type ProfileUncheckedCreateWithoutUsernameHandleInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -6509,6 +6542,7 @@ export type ProfileUpdateWithoutUsernameHandleInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -6678,6 +6712,7 @@ export type ProfileUncheckedUpdateWithoutUsernameHandleInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -6847,6 +6882,7 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -7016,6 +7052,7 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -7201,6 +7238,7 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -7370,6 +7408,7 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -7539,6 +7578,7 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutTargetProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -7708,6 +7748,7 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutTargetProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -7893,6 +7934,7 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUpdateManyWithoutTargetProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -8062,6 +8104,7 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutTargetProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -8231,6 +8274,7 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -8400,6 +8444,7 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -8585,6 +8630,7 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -8754,6 +8800,7 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -8923,6 +8970,7 @@ export type ProfileCreateWithoutPhotoBrowseGlancesReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -9092,6 +9140,7 @@ export type ProfileUncheckedCreateWithoutPhotoBrowseGlancesReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -9277,6 +9326,7 @@ export type ProfileUpdateWithoutPhotoBrowseGlancesReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -9446,6 +9496,7 @@ export type ProfileUncheckedUpdateWithoutPhotoBrowseGlancesReceivedInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -9615,6 +9666,7 @@ export type ProfileCreateWithoutPhotosInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -9784,6 +9836,7 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -9969,6 +10022,7 @@ export type ProfileUpdateWithoutPhotosInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -10138,6 +10192,7 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -10307,6 +10362,7 @@ export type ProfileCreateWithoutEducationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -10476,6 +10532,7 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -10661,6 +10718,7 @@ export type ProfileUpdateWithoutEducationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -10830,6 +10888,7 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -10999,6 +11058,7 @@ export type ProfileCreateWithoutEmploymentsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -11168,6 +11228,7 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -11353,6 +11414,7 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -11522,6 +11584,7 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -11691,6 +11754,7 @@ export type ProfileCreateWithoutBusinessesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -11860,6 +11924,7 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -12045,6 +12110,7 @@ export type ProfileUpdateWithoutBusinessesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -12214,6 +12280,7 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -12383,6 +12450,7 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -12552,6 +12620,7 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -12737,6 +12806,7 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -12906,6 +12976,7 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -13075,6 +13146,7 @@ export type ProfileCreateWithoutSiblingsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -13244,6 +13316,7 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -13429,6 +13502,7 @@ export type ProfileUpdateWithoutSiblingsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -13598,6 +13672,7 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -13767,6 +13842,7 @@ export type ProfileCreateWithoutRelativesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -13936,6 +14012,7 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -14121,6 +14198,7 @@ export type ProfileUpdateWithoutRelativesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -14290,6 +14368,7 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -14459,6 +14538,7 @@ export type ProfileCreateWithoutAddressesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -14628,6 +14708,7 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -14813,6 +14894,7 @@ export type ProfileUpdateWithoutAddressesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -14982,6 +15064,7 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -15152,6 +15235,7 @@ export type ProfileCreateWithoutInvitesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -15321,6 +15405,7 @@ export type ProfileUncheckedCreateWithoutInvitesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -15506,6 +15591,7 @@ export type ProfileUpdateWithoutInvitesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -15675,6 +15761,7 @@ export type ProfileUncheckedUpdateWithoutInvitesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -15843,6 +15930,7 @@ export type ProfileCreateWithoutInteractionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -16012,6 +16100,7 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -16197,6 +16286,7 @@ export type ProfileUpdateWithoutInteractionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -16366,6 +16456,7 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -16535,6 +16626,7 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -16704,6 +16796,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -16878,6 +16971,7 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -17047,6 +17141,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -17232,6 +17327,7 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -17401,6 +17497,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -17581,6 +17678,7 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -17750,6 +17848,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -17919,6 +18018,7 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -18088,6 +18188,7 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -18262,6 +18363,7 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -18431,6 +18533,7 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -18616,6 +18719,7 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -18785,6 +18889,7 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -18965,6 +19070,7 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -19134,6 +19240,7 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -19303,6 +19410,7 @@ export type ProfileCreateWithoutReportedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -19472,6 +19580,7 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -19657,6 +19766,7 @@ export type ProfileUpdateWithoutReportedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -19826,6 +19936,7 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -19995,6 +20106,7 @@ export type ProfileCreateWithoutBlockedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -20164,6 +20276,7 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -20349,6 +20462,7 @@ export type ProfileUpdateWithoutBlockedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -20518,6 +20632,7 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -20687,6 +20802,7 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -20856,6 +20972,7 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -21041,6 +21158,7 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -21210,6 +21328,7 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -21379,6 +21498,7 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -21548,6 +21668,7 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -21722,6 +21843,7 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -21891,6 +22013,7 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -22076,6 +22199,7 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -22245,6 +22369,7 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -22425,6 +22550,7 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -22594,6 +22720,7 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -22764,6 +22891,7 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -22933,6 +23061,7 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -23118,6 +23247,7 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -23287,6 +23417,7 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -23456,6 +23587,7 @@ export type ProfileCreateWithoutIntroAsAInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -23625,6 +23757,7 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -23799,6 +23932,7 @@ export type ProfileCreateWithoutIntroAsBInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
@@ -23968,6 +24102,7 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
@@ -24153,6 +24288,7 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -24322,6 +24458,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -24502,6 +24639,7 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -24671,6 +24809,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -24840,6 +24979,7 @@ export type ProfileCreateWithoutManagerNotesInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -25009,6 +25149,7 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -25194,6 +25335,7 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -25363,6 +25505,7 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -25532,6 +25675,7 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -25701,6 +25845,7 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedCreateNestedOneWithoutProfileInput
   invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -25886,6 +26031,7 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -26055,7 +26201,704 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
+  managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
+  introAsA?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileANestedInput
+  introAsB?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileBNestedInput
+}
+
+export type ProfileCreateWithoutWeddingPlanInput = {
+  id?: string
+  profileFor: $Enums.ProfileFor
+  profileForOther?: string | null
+  creatorRelation?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
+  candidateFullName: string
+  candidateEmail?: string | null
+  candidatePhone?: string | null
+  candidatePhoneCountryCode?: string | null
+  candidatePhoneVerified?: boolean
+  candidateEmailVerified?: boolean
+  candidateGender?: string | null
+  candidateDateOfBirth?: Date | string | null
+  community?: string | null
+  maritalStatus?: string | null
+  gotra?: string | null
+  gotraOther?: string | null
+  kuldevi?: string | null
+  motherTongue?: string | null
+  motherTongueOther?: string | null
+  religiousPractice?: string | null
+  nativePlace?: string | null
+  currentCity?: string | null
+  currentCityOther?: string | null
+  currentState?: string | null
+  currentStateOther?: string | null
+  currentCountry?: string | null
+  currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: string | null
+  birthName?: string | null
+  birthPlace?: string | null
+  birthTime?: string | null
+  birthLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: string | null
+  manglik?: string | null
+  kundaliAvailable?: string | null
+  rashi?: string | null
+  nakshatra?: string | null
+  height?: string | null
+  bloodGroup?: string | null
+  disability?: string | null
+  disabilityOther?: string | null
+  diet?: string | null
+  exercise?: string | null
+  smoking?: string | null
+  drinking?: string | null
+  hobbies?: Prisma.ProfileCreatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileCreatefavCuisineInput | string[]
+  favCuisineOther?: string | null
+  favMusic?: Prisma.ProfileCreatefavMusicInput | string[]
+  favMusicOther?: string | null
+  favSports?: Prisma.ProfileCreatefavSportsInput | string[]
+  favSportsOther?: string | null
+  languagesKnown?: Prisma.ProfileCreatelanguagesKnownInput | string[]
+  languagesKnownOther?: string | null
+  favMovies?: Prisma.ProfileCreatefavMoviesInput | string[]
+  favMoviesOther?: string | null
+  favTravel?: Prisma.ProfileCreatefavTravelInput | string[]
+  favTravelOther?: string | null
+  expectations?: Prisma.ProfileCreateexpectationsInput | string[]
+  expectationsOther?: string | null
+  prefAgeMin?: number | null
+  prefAgeMax?: number | null
+  prefHeightMin?: string | null
+  prefHeightMax?: string | null
+  prefIncomeMinLpa?: number | null
+  prefMaritalStatuses?: Prisma.ProfileCreateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileCreateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileCreateprefLocationsInput | string[]
+  employmentStatus?: string | null
+  workType?: string | null
+  leaveDays?: string | null
+  leaveDaysCustom?: Prisma.ProfileCreateleaveDaysCustomInput | string[]
+  occupation?: string | null
+  annualIncome?: string | null
+  annualIncomeCurrency?: string | null
+  workCity?: string | null
+  workCityOther?: string | null
+  workState?: string | null
+  workStateOther?: string | null
+  workCountry?: string | null
+  workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: string | null
+  expectedYear?: string | null
+  notWorkingReason?: string | null
+  familyType?: string | null
+  livesWithParents?: boolean | null
+  fatherName?: string | null
+  fatherOccupation?: string | null
+  fatherMobile?: string | null
+  fatherCity?: string | null
+  fatherIsDeceased?: boolean
+  motherName?: string | null
+  motherOccupation?: string | null
+  motherMobile?: string | null
+  motherCity?: string | null
+  motherIsDeceased?: boolean
+  paternalGrandName?: string | null
+  paternalGrandOccupation?: string | null
+  paternalGrandMobile?: string | null
+  paternalGrandCity?: string | null
+  paternalGrandIsDeceased?: boolean
+  paternalGrandmotherName?: string | null
+  paternalGrandmotherOccupation?: string | null
+  paternalGrandmotherMobile?: string | null
+  paternalGrandmotherCity?: string | null
+  paternalGrandmotherIsDeceased?: boolean
+  maternalGrandName?: string | null
+  maternalGrandOccupation?: string | null
+  maternalGrandMobile?: string | null
+  maternalGrandCity?: string | null
+  maternalGrandIsDeceased?: boolean
+  maternalGrandmotherName?: string | null
+  maternalGrandmotherOccupation?: string | null
+  maternalGrandmotherMobile?: string | null
+  maternalGrandmotherCity?: string | null
+  maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
+  isClaimed?: boolean
+  verificationStatus?: $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Date | string | null
+  verificationSubmittedAt?: Date | string | null
+  verificationReviewedAt?: Date | string | null
+  verificationReviewedByUserId?: string | null
+  verificationDecisionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdByUser: Prisma.UserCreateNestedOneWithoutCreatedProfilesInput
+  candidateUser?: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
+  usernameHandle?: Prisma.UsernameHandleCreateNestedOneWithoutProfileInput
+  photos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
+  educations?: Prisma.ProfileEducationCreateNestedManyWithoutProfileInput
+  employments?: Prisma.ProfileEmploymentCreateNestedManyWithoutProfileInput
+  businesses?: Prisma.ProfileBusinessCreateNestedManyWithoutProfileInput
+  incomeSources?: Prisma.ProfileIncomeSourceCreateNestedManyWithoutProfileInput
+  siblings?: Prisma.ProfileSiblingCreateNestedManyWithoutProfileInput
+  relatives?: Prisma.ProfileRelativeCreateNestedManyWithoutProfileInput
+  addresses?: Prisma.ProfileAddressCreateNestedManyWithoutProfileInput
+  interactions?: Prisma.ProfileInteractionCreateNestedManyWithoutTargetProfileInput
+  matchesAsLow?: Prisma.ProfileMatchCreateNestedManyWithoutProfileLowInput
+  matchesAsHigh?: Prisma.ProfileMatchCreateNestedManyWithoutProfileHighInput
+  actorNotifications?: Prisma.NotificationCreateNestedManyWithoutActorProfileInput
+  targetNotifications?: Prisma.NotificationCreateNestedManyWithoutTargetProfileInput
+  reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutTargetProfileInput
+  blockedBy?: Prisma.ProfileBlockCreateNestedManyWithoutBlockedProfileInput
+  kundaliProfileData?: Prisma.KundaliProfileDataCreateNestedOneWithoutProfileInput
+  kundaliBoyMatches?: Prisma.KundaliMatchCreateNestedManyWithoutBoyProfileInput
+  kundaliGirlMatches?: Prisma.KundaliMatchCreateNestedManyWithoutGirlProfileInput
+  profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
+  photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceCreateNestedManyWithoutTargetProfileInput
+  verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
+  shareLinks?: Prisma.ProfileShareLinkCreateNestedManyWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
+  editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
+  managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
+  adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
+  introAsA?: Prisma.CommunityIntroCreateNestedManyWithoutProfileAInput
+  introAsB?: Prisma.CommunityIntroCreateNestedManyWithoutProfileBInput
+}
+
+export type ProfileUncheckedCreateWithoutWeddingPlanInput = {
+  id?: string
+  createdByUserId: string
+  candidateUserId?: string | null
+  profileFor: $Enums.ProfileFor
+  profileForOther?: string | null
+  creatorRelation?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
+  candidateFullName: string
+  candidateEmail?: string | null
+  candidatePhone?: string | null
+  candidatePhoneCountryCode?: string | null
+  candidatePhoneVerified?: boolean
+  candidateEmailVerified?: boolean
+  candidateGender?: string | null
+  candidateDateOfBirth?: Date | string | null
+  community?: string | null
+  maritalStatus?: string | null
+  gotra?: string | null
+  gotraOther?: string | null
+  kuldevi?: string | null
+  motherTongue?: string | null
+  motherTongueOther?: string | null
+  religiousPractice?: string | null
+  nativePlace?: string | null
+  currentCity?: string | null
+  currentCityOther?: string | null
+  currentState?: string | null
+  currentStateOther?: string | null
+  currentCountry?: string | null
+  currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: string | null
+  birthName?: string | null
+  birthPlace?: string | null
+  birthTime?: string | null
+  birthLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: string | null
+  manglik?: string | null
+  kundaliAvailable?: string | null
+  rashi?: string | null
+  nakshatra?: string | null
+  height?: string | null
+  bloodGroup?: string | null
+  disability?: string | null
+  disabilityOther?: string | null
+  diet?: string | null
+  exercise?: string | null
+  smoking?: string | null
+  drinking?: string | null
+  hobbies?: Prisma.ProfileCreatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileCreatefavCuisineInput | string[]
+  favCuisineOther?: string | null
+  favMusic?: Prisma.ProfileCreatefavMusicInput | string[]
+  favMusicOther?: string | null
+  favSports?: Prisma.ProfileCreatefavSportsInput | string[]
+  favSportsOther?: string | null
+  languagesKnown?: Prisma.ProfileCreatelanguagesKnownInput | string[]
+  languagesKnownOther?: string | null
+  favMovies?: Prisma.ProfileCreatefavMoviesInput | string[]
+  favMoviesOther?: string | null
+  favTravel?: Prisma.ProfileCreatefavTravelInput | string[]
+  favTravelOther?: string | null
+  expectations?: Prisma.ProfileCreateexpectationsInput | string[]
+  expectationsOther?: string | null
+  prefAgeMin?: number | null
+  prefAgeMax?: number | null
+  prefHeightMin?: string | null
+  prefHeightMax?: string | null
+  prefIncomeMinLpa?: number | null
+  prefMaritalStatuses?: Prisma.ProfileCreateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileCreateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileCreateprefLocationsInput | string[]
+  employmentStatus?: string | null
+  workType?: string | null
+  leaveDays?: string | null
+  leaveDaysCustom?: Prisma.ProfileCreateleaveDaysCustomInput | string[]
+  occupation?: string | null
+  annualIncome?: string | null
+  annualIncomeCurrency?: string | null
+  workCity?: string | null
+  workCityOther?: string | null
+  workState?: string | null
+  workStateOther?: string | null
+  workCountry?: string | null
+  workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: string | null
+  expectedYear?: string | null
+  notWorkingReason?: string | null
+  familyType?: string | null
+  livesWithParents?: boolean | null
+  fatherName?: string | null
+  fatherOccupation?: string | null
+  fatherMobile?: string | null
+  fatherCity?: string | null
+  fatherIsDeceased?: boolean
+  motherName?: string | null
+  motherOccupation?: string | null
+  motherMobile?: string | null
+  motherCity?: string | null
+  motherIsDeceased?: boolean
+  paternalGrandName?: string | null
+  paternalGrandOccupation?: string | null
+  paternalGrandMobile?: string | null
+  paternalGrandCity?: string | null
+  paternalGrandIsDeceased?: boolean
+  paternalGrandmotherName?: string | null
+  paternalGrandmotherOccupation?: string | null
+  paternalGrandmotherMobile?: string | null
+  paternalGrandmotherCity?: string | null
+  paternalGrandmotherIsDeceased?: boolean
+  maternalGrandName?: string | null
+  maternalGrandOccupation?: string | null
+  maternalGrandMobile?: string | null
+  maternalGrandCity?: string | null
+  maternalGrandIsDeceased?: boolean
+  maternalGrandmotherName?: string | null
+  maternalGrandmotherOccupation?: string | null
+  maternalGrandmotherMobile?: string | null
+  maternalGrandmotherCity?: string | null
+  maternalGrandmotherIsDeceased?: boolean
+  username?: string | null
+  usernameSearchable?: boolean
+  usernameChangedAt?: Date | string | null
+  isClaimed?: boolean
+  verificationStatus?: $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Date | string | null
+  verificationSubmittedAt?: Date | string | null
+  verificationReviewedAt?: Date | string | null
+  verificationReviewedByUserId?: string | null
+  verificationDecisionReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedCreateNestedOneWithoutProfileInput
+  photos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
+  educations?: Prisma.ProfileEducationUncheckedCreateNestedManyWithoutProfileInput
+  employments?: Prisma.ProfileEmploymentUncheckedCreateNestedManyWithoutProfileInput
+  businesses?: Prisma.ProfileBusinessUncheckedCreateNestedManyWithoutProfileInput
+  incomeSources?: Prisma.ProfileIncomeSourceUncheckedCreateNestedManyWithoutProfileInput
+  siblings?: Prisma.ProfileSiblingUncheckedCreateNestedManyWithoutProfileInput
+  relatives?: Prisma.ProfileRelativeUncheckedCreateNestedManyWithoutProfileInput
+  addresses?: Prisma.ProfileAddressUncheckedCreateNestedManyWithoutProfileInput
+  interactions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutTargetProfileInput
+  matchesAsLow?: Prisma.ProfileMatchUncheckedCreateNestedManyWithoutProfileLowInput
+  matchesAsHigh?: Prisma.ProfileMatchUncheckedCreateNestedManyWithoutProfileHighInput
+  actorNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorProfileInput
+  targetNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTargetProfileInput
+  reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutTargetProfileInput
+  blockedBy?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockedProfileInput
+  kundaliProfileData?: Prisma.KundaliProfileDataUncheckedCreateNestedOneWithoutProfileInput
+  kundaliBoyMatches?: Prisma.KundaliMatchUncheckedCreateNestedManyWithoutBoyProfileInput
+  kundaliGirlMatches?: Prisma.KundaliMatchUncheckedCreateNestedManyWithoutGirlProfileInput
+  profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
+  photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedCreateNestedManyWithoutTargetProfileInput
+  verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
+  shareLinks?: Prisma.ProfileShareLinkUncheckedCreateNestedManyWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
+  editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
+  managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
+  introAsA?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileAInput
+  introAsB?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileBInput
+}
+
+export type ProfileCreateOrConnectWithoutWeddingPlanInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutWeddingPlanInput, Prisma.ProfileUncheckedCreateWithoutWeddingPlanInput>
+}
+
+export type ProfileUpsertWithoutWeddingPlanInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutWeddingPlanInput, Prisma.ProfileUncheckedUpdateWithoutWeddingPlanInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutWeddingPlanInput, Prisma.ProfileUncheckedCreateWithoutWeddingPlanInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutWeddingPlanInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutWeddingPlanInput, Prisma.ProfileUncheckedUpdateWithoutWeddingPlanInput>
+}
+
+export type ProfileUpdateWithoutWeddingPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
+  profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateGender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotraOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kuldevi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongueOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religiousPractice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nativePlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manglik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exercise?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smoking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drinking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hobbies?: Prisma.ProfileUpdatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileUpdatefavCuisineInput | string[]
+  favCuisineOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMusic?: Prisma.ProfileUpdatefavMusicInput | string[]
+  favMusicOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favSports?: Prisma.ProfileUpdatefavSportsInput | string[]
+  favSportsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languagesKnown?: Prisma.ProfileUpdatelanguagesKnownInput | string[]
+  languagesKnownOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMovies?: Prisma.ProfileUpdatefavMoviesInput | string[]
+  favMoviesOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favTravel?: Prisma.ProfileUpdatefavTravelInput | string[]
+  favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
+  expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefAgeMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefAgeMax?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefHeightMin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefHeightMax?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefIncomeMinLpa?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  prefMaritalStatuses?: Prisma.ProfileUpdateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileUpdateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileUpdateprefLocationsInput | string[]
+  employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDaysCustom?: Prisma.ProfileUpdateleaveDaysCustomInput | string[]
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdByUser?: Prisma.UserUpdateOneRequiredWithoutCreatedProfilesNestedInput
+  candidateUser?: Prisma.UserUpdateOneWithoutCandidateProfileNestedInput
+  usernameHandle?: Prisma.UsernameHandleUpdateOneWithoutProfileNestedInput
+  photos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
+  educations?: Prisma.ProfileEducationUpdateManyWithoutProfileNestedInput
+  employments?: Prisma.ProfileEmploymentUpdateManyWithoutProfileNestedInput
+  businesses?: Prisma.ProfileBusinessUpdateManyWithoutProfileNestedInput
+  incomeSources?: Prisma.ProfileIncomeSourceUpdateManyWithoutProfileNestedInput
+  siblings?: Prisma.ProfileSiblingUpdateManyWithoutProfileNestedInput
+  relatives?: Prisma.ProfileRelativeUpdateManyWithoutProfileNestedInput
+  addresses?: Prisma.ProfileAddressUpdateManyWithoutProfileNestedInput
+  interactions?: Prisma.ProfileInteractionUpdateManyWithoutTargetProfileNestedInput
+  matchesAsLow?: Prisma.ProfileMatchUpdateManyWithoutProfileLowNestedInput
+  matchesAsHigh?: Prisma.ProfileMatchUpdateManyWithoutProfileHighNestedInput
+  actorNotifications?: Prisma.NotificationUpdateManyWithoutActorProfileNestedInput
+  targetNotifications?: Prisma.NotificationUpdateManyWithoutTargetProfileNestedInput
+  reportedBy?: Prisma.ProfileReportUpdateManyWithoutTargetProfileNestedInput
+  blockedBy?: Prisma.ProfileBlockUpdateManyWithoutBlockedProfileNestedInput
+  kundaliProfileData?: Prisma.KundaliProfileDataUpdateOneWithoutProfileNestedInput
+  kundaliBoyMatches?: Prisma.KundaliMatchUpdateManyWithoutBoyProfileNestedInput
+  kundaliGirlMatches?: Prisma.KundaliMatchUpdateManyWithoutGirlProfileNestedInput
+  profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
+  photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUpdateManyWithoutTargetProfileNestedInput
+  verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
+  shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
+  editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
+  managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
+  adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
+  introAsA?: Prisma.CommunityIntroUpdateManyWithoutProfileANestedInput
+  introAsB?: Prisma.CommunityIntroUpdateManyWithoutProfileBNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutWeddingPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
+  profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidatePhoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateEmailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  candidateGender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateDateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maritalStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gotraOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kuldevi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherTongueOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religiousPractice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nativePlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birthTimezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manglik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  diet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exercise?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smoking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drinking?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hobbies?: Prisma.ProfileUpdatehobbiesInput | string[]
+  favCuisine?: Prisma.ProfileUpdatefavCuisineInput | string[]
+  favCuisineOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMusic?: Prisma.ProfileUpdatefavMusicInput | string[]
+  favMusicOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favSports?: Prisma.ProfileUpdatefavSportsInput | string[]
+  favSportsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languagesKnown?: Prisma.ProfileUpdatelanguagesKnownInput | string[]
+  languagesKnownOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favMovies?: Prisma.ProfileUpdatefavMoviesInput | string[]
+  favMoviesOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  favTravel?: Prisma.ProfileUpdatefavTravelInput | string[]
+  favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
+  expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefAgeMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefAgeMax?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  prefHeightMin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefHeightMax?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prefIncomeMinLpa?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  prefMaritalStatuses?: Prisma.ProfileUpdateprefMaritalStatusesInput | string[]
+  prefEducationLevels?: Prisma.ProfileUpdateprefEducationLevelsInput | string[]
+  prefLocations?: Prisma.ProfileUpdateprefLocationsInput | string[]
+  employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveDaysCustom?: Prisma.ProfileUpdateleaveDaysCustomInput | string[]
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usernameSearchable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  usernameChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  verificationStatus?: Prisma.EnumProfileVerificationStatusFieldUpdateOperationsInput | $Enums.ProfileVerificationStatus
+  verificationGrandfatheredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationDecisionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usernameHandle?: Prisma.UsernameHandleUncheckedUpdateOneWithoutProfileNestedInput
+  photos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
+  educations?: Prisma.ProfileEducationUncheckedUpdateManyWithoutProfileNestedInput
+  employments?: Prisma.ProfileEmploymentUncheckedUpdateManyWithoutProfileNestedInput
+  businesses?: Prisma.ProfileBusinessUncheckedUpdateManyWithoutProfileNestedInput
+  incomeSources?: Prisma.ProfileIncomeSourceUncheckedUpdateManyWithoutProfileNestedInput
+  siblings?: Prisma.ProfileSiblingUncheckedUpdateManyWithoutProfileNestedInput
+  relatives?: Prisma.ProfileRelativeUncheckedUpdateManyWithoutProfileNestedInput
+  addresses?: Prisma.ProfileAddressUncheckedUpdateManyWithoutProfileNestedInput
+  interactions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutTargetProfileNestedInput
+  matchesAsLow?: Prisma.ProfileMatchUncheckedUpdateManyWithoutProfileLowNestedInput
+  matchesAsHigh?: Prisma.ProfileMatchUncheckedUpdateManyWithoutProfileHighNestedInput
+  actorNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorProfileNestedInput
+  targetNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutTargetProfileNestedInput
+  reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutTargetProfileNestedInput
+  blockedBy?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockedProfileNestedInput
+  kundaliProfileData?: Prisma.KundaliProfileDataUncheckedUpdateOneWithoutProfileNestedInput
+  kundaliBoyMatches?: Prisma.KundaliMatchUncheckedUpdateManyWithoutBoyProfileNestedInput
+  kundaliGirlMatches?: Prisma.KundaliMatchUncheckedUpdateManyWithoutGirlProfileNestedInput
+  profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
+  photoBrowseGlancesReceived?: Prisma.PhotoBrowseGlanceUncheckedUpdateManyWithoutTargetProfileNestedInput
+  verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
+  shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
+  editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
   introAsA?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileANestedInput
@@ -26362,6 +27205,7 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
@@ -26531,6 +27375,7 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
   shareLinks?: Prisma.ProfileShareLinkUncheckedUpdateManyWithoutProfileNestedInput
+  weddingPlan?: Prisma.WeddingPlanUncheckedUpdateOneWithoutProfileNestedInput
   invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
@@ -27116,6 +27961,7 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   verificationDocuments?: boolean | Prisma.Profile$verificationDocumentsArgs<ExtArgs>
   biodataImports?: boolean | Prisma.Profile$biodataImportsArgs<ExtArgs>
   shareLinks?: boolean | Prisma.Profile$shareLinksArgs<ExtArgs>
+  weddingPlan?: boolean | Prisma.Profile$weddingPlanArgs<ExtArgs>
   invites?: boolean | Prisma.Profile$invitesArgs<ExtArgs>
   editPermissions?: boolean | Prisma.Profile$editPermissionsArgs<ExtArgs>
   managerNotes?: boolean | Prisma.Profile$managerNotesArgs<ExtArgs>
@@ -27577,6 +28423,7 @@ export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   verificationDocuments?: boolean | Prisma.Profile$verificationDocumentsArgs<ExtArgs>
   biodataImports?: boolean | Prisma.Profile$biodataImportsArgs<ExtArgs>
   shareLinks?: boolean | Prisma.Profile$shareLinksArgs<ExtArgs>
+  weddingPlan?: boolean | Prisma.Profile$weddingPlanArgs<ExtArgs>
   invites?: boolean | Prisma.Profile$invitesArgs<ExtArgs>
   editPermissions?: boolean | Prisma.Profile$editPermissionsArgs<ExtArgs>
   managerNotes?: boolean | Prisma.Profile$managerNotesArgs<ExtArgs>
@@ -27623,6 +28470,7 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     verificationDocuments: Prisma.$VerificationDocumentPayload<ExtArgs>[]
     biodataImports: Prisma.$BiodataImportPayload<ExtArgs>[]
     shareLinks: Prisma.$ProfileShareLinkPayload<ExtArgs>[]
+    weddingPlan: Prisma.$WeddingPlanPayload<ExtArgs> | null
     invites: Prisma.$ProfileInvitePayload<ExtArgs>[]
     editPermissions: Prisma.$ProfileEditPermissionPayload<ExtArgs>[]
     managerNotes: Prisma.$ManagerProfileNotePayload<ExtArgs>[]
@@ -28206,6 +29054,7 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
   verificationDocuments<T extends Prisma.Profile$verificationDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$verificationDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   biodataImports<T extends Prisma.Profile$biodataImportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$biodataImportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BiodataImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shareLinks<T extends Prisma.Profile$shareLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$shareLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileShareLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  weddingPlan<T extends Prisma.Profile$weddingPlanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$weddingPlanArgs<ExtArgs>>): Prisma.Prisma__WeddingPlanClient<runtime.Types.Result.GetResult<Prisma.$WeddingPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   invites<T extends Prisma.Profile$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   editPermissions<T extends Prisma.Profile$editPermissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$editPermissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileEditPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   managerNotes<T extends Prisma.Profile$managerNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$managerNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManagerProfileNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -29361,6 +30210,25 @@ export type Profile$shareLinksArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ProfileShareLinkScalarFieldEnum | Prisma.ProfileShareLinkScalarFieldEnum[]
+}
+
+/**
+ * Profile.weddingPlan
+ */
+export type Profile$weddingPlanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WeddingPlan
+   */
+  select?: Prisma.WeddingPlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WeddingPlan
+   */
+  omit?: Prisma.WeddingPlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WeddingPlanInclude<ExtArgs> | null
+  where?: Prisma.WeddingPlanWhereInput
 }
 
 /**

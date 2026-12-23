@@ -225,6 +225,11 @@ export type ChatAbuseSignal = Prisma.ChatAbuseSignalModel
  */
 export type AdminAuditLog = Prisma.AdminAuditLogModel
 /**
+ * Model WhatsAppTemplateSend
+ * Dedupe log for outbound WhatsApp template campaigns (photo nudge, etc.).
+ */
+export type WhatsAppTemplateSend = Prisma.WhatsAppTemplateSendModel
+/**
  * Model ProfileReport
  * 
  */
@@ -344,3 +349,68 @@ export type GeoCity = Prisma.GeoCityModel
  * Public waitlist for Google Play closed testing / early access invites.
  */
 export type PlayEarlyAccessRequest = Prisma.PlayEarlyAccessRequestModel
+/**
+ * Model WeddingPlan
+ * 
+ */
+export type WeddingPlan = Prisma.WeddingPlanModel
+/**
+ * Model WeddingProgram
+ * 
+ */
+export type WeddingProgram = Prisma.WeddingProgramModel
+/**
+ * Model WeddingChecklistItem
+ * 
+ */
+export type WeddingChecklistItem = Prisma.WeddingChecklistItemModel
+/**
+ * Model WeddingGuest
+ * 
+ */
+export type WeddingGuest = Prisma.WeddingGuestModel
+/**
+ * Model WeddingBudgetItem
+ * 
+ */
+export type WeddingBudgetItem = Prisma.WeddingBudgetItemModel
+/**
+ * Model VendorProfile
+ * 
+ */
+export type VendorProfile = Prisma.VendorProfileModel
+/**
+ * Model VendorPhoto
+ * 
+ */
+export type VendorPhoto = Prisma.VendorPhotoModel
+/**
+ * Model VendorPackage
+ * 
+ */
+export type VendorPackage = Prisma.VendorPackageModel
+/**
+ * Model VendorInvite
+ * 
+ */
+export type VendorInvite = Prisma.VendorInviteModel
+/**
+ * Model VendorEnquiry
+ * 
+ */
+export type VendorEnquiry = Prisma.VendorEnquiryModel
+/**
+ * Model VendorEnquiryMessage
+ * 
+ */
+export type VendorEnquiryMessage = Prisma.VendorEnquiryMessageModel
+/**
+ * Model VendorReview
+ * 
+ */
+export type VendorReview = Prisma.VendorReviewModel
+/**
+ * Model VendorShortlist
+ * 
+ */
+export type VendorShortlist = Prisma.VendorShortlistModel

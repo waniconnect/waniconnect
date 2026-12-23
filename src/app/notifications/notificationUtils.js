@@ -89,6 +89,11 @@ export function getNotificationCategory(notificationOrType, titleOverride = '', 
       return 'intro';
     case 'INTRO_UPDATE':
       return 'intro_update';
+    case 'VENDOR_ENQUIRY':
+    case 'VENDOR_ENQUIRY_REPLY':
+      return 'vendor_enquiry';
+    case 'VENDOR_LISTING_REVIEW':
+      return 'vendor_listing';
     default:
       return 'general';
   }
@@ -126,6 +131,10 @@ export function getNotificationVisual(notificationOrType, titleOverride = '', me
       return { icon: Handshake, color: NOTIF_BRAND.maroon, label: 'Introduction' };
     case 'intro_update':
       return { icon: UserPlus, color: NOTIF_BRAND.maroonSoft, label: 'Intro update' };
+    case 'vendor_enquiry':
+      return { icon: MessageCircle, color: NOTIF_BRAND.gold, label: 'Wedding enquiry' };
+    case 'vendor_listing':
+      return { icon: BadgeCheck, color: NOTIF_BRAND.maroon, label: 'Listing review' };
     default:
       return { icon: Bell, color: NOTIF_BRAND.maroon, label: 'Alert' };
   }
@@ -169,6 +178,14 @@ export function resolveNotificationDestination(notification, { isCreator = false
 
   if (category === 'candidate_joined') {
     return { path: '/home', state: null };
+  }
+
+  if (category === 'vendor_enquiry') {
+    return { path: '/wedding/inbox', state: null };
+  }
+
+  if (category === 'vendor_listing') {
+    return { path: '/business/dashboard', state: null };
   }
 
   if (category === 'mutual_match') {

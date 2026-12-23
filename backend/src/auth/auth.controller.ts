@@ -7,6 +7,7 @@ import { Roles } from './roles.decorator';
 import { Role } from './roles.enum';
 import { SignupSelfDto } from './dto/signup-self.dto';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
+import { SignupVendorDto } from './dto/signup-vendor.dto';
 import { SendPublicOtpDto, VerifyPublicOtpDto } from './dto/public-otp.dto';
 import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
@@ -164,6 +165,14 @@ export class AuthController {
     return this.authService.signupCreator(body, sessionMetaFromRequest(req));
   }
 
+  // POST /auth/signup/vendor — public business signup (OTP proof required)
+  @AllowDesktop()
+  @Post('signup/vendor')
+  @Throttle({ default: { limit: 30, ttl: 60 * 60 * 1000 } })
+  signupVendor(@Body() body: SignupVendorDto, @Req() req: Request) {
+    return this.authService.signupVendor(body, sessionMetaFromRequest(req));
+  }
+
   // POST /auth/login — public
   @Post('login')
   @Throttle({ default: { limit: 20, ttl: 15 * 60 * 1000 } })
@@ -172,6 +181,7 @@ export class AuthController {
   }
 
   // POST /auth/login/whatsapp/send — public consumer login OTP
+  @AllowDesktop()
   @Post('login/whatsapp/send')
   @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
   sendWhatsAppLoginOtp(@Body() body: WhatsAppLoginSendDto) {
@@ -179,6 +189,7 @@ export class AuthController {
   }
 
   // POST /auth/login/whatsapp/verify — verifies OTP and returns a login session
+  @AllowDesktop()
   @Post('login/whatsapp/verify')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   verifyWhatsAppLoginOtp(@Body() body: WhatsAppLoginVerifyDto, @Req() req: Request) {

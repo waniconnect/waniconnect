@@ -54,6 +54,10 @@ export const router = createBrowserRouter([
   { path: '/usage-policy', lazy: lazyScreen(() => import('./settings/UsagePolicyScreen'), 'UsagePolicyScreen') },
   { path: '/child-safety-standards', lazy: lazyScreen(() => import('./settings/ChildSafetyStandardsScreen'), 'ChildSafetyStandardsScreen') },
   { path: '/share/profile/:slug/:code', lazy: lazyScreen(() => import('./profile/ShareProfile'), 'ShareProfile') },
+  { path: '/business', lazy: lazyScreen(() => import('./business/BusinessScreens'), 'BusinessHomeScreen') },
+  { path: '/business/login', lazy: lazyScreen(() => import('./business/BusinessScreens'), 'BusinessLoginScreen') },
+  { path: '/business/signup', lazy: lazyScreen(() => import('./business/BusinessScreens'), 'BusinessSignupScreen') },
+  { path: '/business/invite/:token', lazy: lazyScreen(() => import('./business/BusinessScreens'), 'BusinessSignupScreen') },
 
   // ── Protected routes (JWT required) ─────────────────────────────
   {
@@ -65,6 +69,7 @@ export const router = createBrowserRouter([
       { path: '/forbidden', lazy: lazyScreen(() => import('./auth/AccessDeniedScreen'), 'AccessDeniedScreen') },
       { path: '/profile/me/view', lazy: lazyScreen(() => import('./profile/ProfileViewScreen'), 'ProfileViewScreen') },
       { path: '/profile/me/edit', lazy: lazyScreen(() => import('./editProfile/EditProfile'), 'EditProfileScreen') },
+      { path: '/business/dashboard', lazy: lazyScreen(() => import('./business/BusinessScreens'), 'BusinessDashboardScreen') },
       {
         Component: ProfileVerificationRoute,
         children: [
@@ -75,6 +80,12 @@ export const router = createBrowserRouter([
           { path: '/profile/view', lazy: lazyScreen(() => import('./profile/ProfileViewScreen'), 'ProfileViewScreen') },
           { path: '/profile/:slug', lazy: lazyScreen(() => import('./profile/ProfileViewScreen'), 'ProfileViewScreen') },
           { path: '/chat/:id?', lazy: lazyScreen(() => import('./chat/communication'), 'ChatScreen') },
+          { path: '/wedding', lazy: lazyScreen(() => import('./wedding/WeddingPlannerScreen'), 'WeddingPlannerScreen') },
+          { path: '/wedding/program/:key', lazy: lazyScreen(() => import('./wedding/WeddingPlannerScreen'), 'WeddingPlannerScreen') },
+          { path: '/wedding/vendors', lazy: lazyScreen(() => import('./wedding/WeddingVendorsScreen'), 'WeddingVendorsScreen') },
+          { path: '/wedding/vendors/:id', lazy: lazyScreen(() => import('./wedding/WeddingVendorsScreen'), 'WeddingVendorProfileScreen') },
+          { path: '/wedding/inbox', lazy: lazyScreen(() => import('./wedding/WeddingVendorsScreen'), 'WeddingInboxScreen') },
+          { path: '/wedding/real-weddings', lazy: lazyScreen(() => import('./wedding/WeddingVendorsScreen'), 'WeddingRealWeddingsScreen') },
         ],
       },
       {
@@ -92,6 +103,7 @@ export const router = createBrowserRouter([
               { path: '/admin/verifications', lazy: lazyScreen(() => import('./admin/AdminVerifications'), 'AdminVerificationsScreen') },
               { path: '/admin/retention', lazy: lazyScreen(() => import('./admin/AdminRetention'), 'AdminRetentionScreen') },
               { path: '/admin/invites', lazy: lazyScreen(() => import('./admin/AdminInvites'), 'AdminInvitesScreen') },
+              { path: '/admin/vendors', lazy: lazyScreen(() => import('./admin/AdminVendors'), 'AdminVendorsScreen') },
               { path: '/admin/play-early-access', lazy: lazyScreen(() => import('./admin/AdminPlayEarlyAccess'), 'AdminPlayEarlyAccessScreen') },
               { path: '/admin/staff', lazy: lazyScreen(() => import('./admin/AdminStaff'), 'AdminStaffScreen') },
               { path: '/admin/community', lazy: lazyScreen(() => import('./admin/AdminCommunity'), 'AdminCommunityScreen') },
@@ -111,6 +123,7 @@ export const router = createBrowserRouter([
               { path: '/staff/lookup', lazy: lazyScreen(() => import('./staff/StaffUserLookup'), 'StaffUserLookupScreen') },
               { path: '/staff/history', lazy: lazyScreen(() => import('./staff/StaffHistory'), 'StaffHistoryScreen') },
               { path: '/staff/account', lazy: lazyScreen(() => import('./staff/StaffAccount'), 'StaffAccountScreen') },
+              { path: '/staff/vendors', lazy: lazyScreen(() => import('./staff/StaffVendors'), 'StaffVendorsScreen') },
             ],
           },
         ],

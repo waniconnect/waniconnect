@@ -5,7 +5,7 @@ import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
 import { AppHistoryGuard } from '../common/AppHistoryGuard';
 import { useQuietPushResubscribe } from '../components/EnablePushPrompt';
 
-const DESKTOP_CONSOLE_ROLES = new Set(['ADMIN', 'STAFF', 'COMMUNITY_MANAGER']);
+const DESKTOP_CONSOLE_ROLES = new Set(['ADMIN', 'STAFF', 'COMMUNITY_MANAGER', 'VENDOR']);
 
 /**
  * Wraps all authenticated routes. Redirects to /login when the user is not
@@ -31,7 +31,9 @@ export function PrivateRoute() {
         ? '/staff/login'
         : location.pathname.startsWith('/community')
           ? '/community/login'
-          : '/login';
+          : location.pathname.startsWith('/business')
+            ? '/business/login'
+            : '/login';
     return <Navigate to={to} replace />;
   }
 
@@ -46,6 +48,10 @@ export function PrivateRoute() {
 
   if (user?.role === 'COMMUNITY_MANAGER' && !location.pathname.startsWith('/community') && location.pathname !== '/forbidden') {
     return <Navigate to="/community" replace />;
+  }
+
+  if (user?.role === 'VENDOR' && !location.pathname.startsWith('/business') && location.pathname !== '/forbidden') {
+    return <Navigate to="/business/dashboard" replace />;
   }
 
   if (!DESKTOP_CONSOLE_ROLES.has(user?.role) && !isAllowedMobileAppDevice()) {

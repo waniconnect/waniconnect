@@ -1,5 +1,6 @@
 import {
   Bell,
+  Gem,
   Home,
   MessageCircle,
   Users,
@@ -25,6 +26,13 @@ export const MOBILE_TAB_BAR = {
       label: 'Matches',
       path: '/matches',
       roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
+    },
+    {
+      key: 'wedding',
+      icon: Gem,
+      label: 'Wedding',
+      path: '/wedding',
+      roles: ['CREATOR', 'CANDIDATE'],
     },
   ],
   center: {
@@ -80,5 +88,6 @@ export function isMobileNavActive(pathname, path) {
   if (path === '/settings') return pathname.startsWith('/settings');
   if (path === '/notifications') return pathname.startsWith('/notifications');
   if (path === '/home') return pathname === '/home' || pathname === '/';
+  if (path === '/wedding') return pathname.startsWith('/wedding');
   return pathname === path;
 }

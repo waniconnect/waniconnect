@@ -17,6 +17,7 @@ enum Role {
   COMMUNITY_MANAGER
   CREATOR
   CANDIDATE
+  VENDOR
 }
 
 enum ProfileFor {
@@ -99,6 +100,9 @@ enum NotificationType {
   ADOPT_REQUEST
   INTRO_PROPOSAL
   INTRO_UPDATE
+  VENDOR_ENQUIRY
+  VENDOR_ENQUIRY_REPLY
+  VENDOR_LISTING_REVIEW
 }
 
 enum EditPermissionStatus {
@@ -377,6 +381,12 @@ model User {
   sentChatMessages ChatMessage[] @relation("ChatMessageSender")
   chatMessageReactions ChatMessageReaction[]
   chatMessageStates ChatMessageUserState[]
+  weddingPlansCreated WeddingPlan[] @relation("WeddingPlanOwner")
+  vendorProfile     VendorProfile?
+  vendorInvitesSent VendorInvite[] @relation("VendorInviteCreator")
+  vendorEnquiries   VendorEnquiry[] @relation("VendorEnquirySender")
+  vendorEnquiryMessages VendorEnquiryMessage[]
+  vendorReviews     VendorReview[]
   chatAbuseSignals ChatAbuseSignal[]
   adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
   profileVisitsGiven    ProfileVisit[] @relation("ProfileVisitViewer")
@@ -715,6 +725,7 @@ model Profile {
   verificationDocuments VerificationDocument[]
   biodataImports        BiodataImport[]
   shareLinks            ProfileShareLink[]
+  weddingPlan           WeddingPlan?
 
   invites               ProfileInvite[]
   editPermissions       ProfileEditPermission[]
@@ -1384,6 +1395,22 @@ model AdminAuditLog {
   @@map("admin_audit_logs")
 }
 
+/// Dedupe log for outbound WhatsApp template campaigns (photo nudge, etc.).
+model WhatsAppTemplateSend {
+  id           String   @id @default(cuid())
+  profileId    String
+  templateName String
+  toE164       String
+  status       String   @default("sent")
+  waMessageId  String?
+  error        String?
+  createdAt    DateTime @default(now())
+
+  @@index([profileId, templateName, createdAt])
+  @@index([toE164, createdAt])
+  @@map("whatsapp_template_sends")
+}
+
 model ProfileReport {
   id              String   @id @default(cuid())
   reporterUserId  String
@@ -1844,4 +1871,252 @@ model PlayEarlyAccessRequest {
 
   @@index([status, createdAt])
   @@map("play_early_access_requests")
+}
+
+enum WeddingSide {
+  GROOM
+  BRIDE
+}
+
+enum WeddingItemKind {
+  SAMAGRI
+  TASK
+  STANDARD
+}
+
+enum VendorListingStatus {
+  DRAFT
+  PENDING
+  LIVE
+  REJECTED
+}
+
+enum VendorEnquiryStatus {
+  OPEN
+  REPLIED
+  CLOSED
+}
+
+model WeddingPlan {
+  id           String      @id @default(cuid())
+  profileId    String      @unique
+  profile      Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  ownerUserId  String
+  ownerUser    User        @relation("WeddingPlanOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  side         WeddingSide
+  weddingDate  DateTime?
+  city         String?
+  budgetTotal  Int?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  programs     WeddingProgram[]
+  items        WeddingChecklistItem[]
+  guests       WeddingGuest[]
+  budgetItems  WeddingBudgetItem[]
+
+  @@index([ownerUserId])
+  @@map("wedding_plans")
+}
+
+model WeddingProgram {
+  id         String   @id @default(cuid())
+  planId     String
+  plan       WeddingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  key        String
+  sortOrder  Int
+  eventDate  DateTime?
+  eventTime  String?
+  venue      String?
+  hostLabel  String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  items      WeddingChecklistItem[]
+
+  @@unique([planId, key])
+  @@index([planId, sortOrder])
+  @@map("wedding_programs")
+}
+
+model WeddingChecklistItem {
+  id         String          @id @default(cuid())
+  planId     String
+  plan       WeddingPlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  programId  String?
+  program    WeddingProgram? @relation(fields: [programId], references: [id], onDelete: Cascade)
+  kind       WeddingItemKind
+  titleEn    String
+  titleMr    String
+  quantity   String?
+  done       Boolean         @default(false)
+  hidden     Boolean         @default(false)
+  isCustom   Boolean         @default(false)
+  sortOrder  Int             @default(0)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([planId, kind])
+  @@index([programId, sortOrder])
+  @@map("wedding_checklist_items")
+}
+
+model WeddingGuest {
+  id         String      @id @default(cuid())
+  planId     String
+  plan       WeddingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String?
+  groupLabel String?
+  attending  Boolean     @default(true)
+  notes      String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([planId])
+  @@map("wedding_guests")
+}
+
+model WeddingBudgetItem {
+  id         String      @id @default(cuid())
+  planId     String
+  plan       WeddingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  category   String
+  title      String
+  estimated  Int         @default(0)
+  actual     Int         @default(0)
+  paidBy     String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([planId])
+  @@map("wedding_budget_items")
+}
+
+model VendorProfile {
+  id             String              @id @default(cuid())
+  userId         String              @unique
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandName      String
+  city           String
+  category       String
+  about          String?
+  startingPrice  Int?
+  contactPhone   String?
+  status         VendorListingStatus @default(DRAFT)
+  reviewNote     String?
+  viewCount      Int                 @default(0)
+  enquiryCount   Int                 @default(0)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  photos         VendorPhoto[]
+  packages       VendorPackage[]
+  enquiries      VendorEnquiry[]
+  reviews        VendorReview[]
+
+  @@index([status, category, city])
+  @@map("vendor_profiles")
+}
+
+model VendorPhoto {
+  id         String        @id @default(cuid())
+  vendorId   String
+  vendor     VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  url        String
+  storageKey String?
+  sortOrder  Int           @default(0)
+  createdAt  DateTime      @default(now())
+
+  @@index([vendorId, sortOrder])
+  @@map("vendor_photos")
+}
+
+model VendorPackage {
+  id          String        @id @default(cuid())
+  vendorId    String
+  vendor      VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name        String
+  price       Int?
+  description String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([vendorId])
+  @@map("vendor_packages")
+}
+
+model VendorInvite {
+  id              String    @id @default(cuid())
+  token           String    @unique
+  createdByUserId String
+  createdByUser   User      @relation("VendorInviteCreator", fields: [createdByUserId], references: [id], onDelete: Cascade)
+  phone           String?
+  category        String?
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([createdByUserId])
+  @@map("vendor_invites")
+}
+
+model VendorEnquiry {
+  id          String              @id @default(cuid())
+  vendorId    String
+  vendor      VendorProfile       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  fromUserId  String
+  fromUser    User                @relation("VendorEnquirySender", fields: [fromUserId], references: [id], onDelete: Cascade)
+  eventDate   DateTime?
+  city        String?
+  guestCount  Int?
+  message     String
+  status      VendorEnquiryStatus @default(OPEN)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  messages    VendorEnquiryMessage[]
+  review      VendorReview?
+
+  @@index([vendorId, createdAt])
+  @@index([fromUserId, createdAt])
+  @@map("vendor_enquiries")
+}
+
+model VendorEnquiryMessage {
+  id           String        @id @default(cuid())
+  enquiryId    String
+  enquiry      VendorEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  senderUserId String
+  senderUser   User          @relation(fields: [senderUserId], references: [id], onDelete: Cascade)
+  body         String
+  createdAt    DateTime      @default(now())
+
+  @@index([enquiryId, createdAt])
+  @@map("vendor_enquiry_messages")
+}
+
+model VendorReview {
+  id         String        @id @default(cuid())
+  vendorId   String
+  vendor     VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  fromUserId String
+  fromUser   User          @relation(fields: [fromUserId], references: [id], onDelete: Cascade)
+  enquiryId  String?       @unique
+  enquiry    VendorEnquiry? @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  rating     Int
+  body       String?
+  reply      String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([vendorId, createdAt])
+  @@map("vendor_reviews")
+}
+
+model VendorShortlist {
+  id         String   @id @default(cuid())
+  userId     String
+  vendorId   String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, vendorId])
+  @@map("vendor_shortlists")
 }

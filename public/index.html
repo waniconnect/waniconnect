@@ -115,6 +115,15 @@
     <!-- Google Search Console: set REACT_APP_GSC_VERIFICATION in build env to enable -->
 
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <script>
+      (function () {
+        if (String(location.pathname || '').indexOf('/business') === 0) {
+          var link = document.querySelector('link[rel="manifest"]');
+          if (link) link.setAttribute('href', '%PUBLIC_URL%/business-manifest.json');
+          document.title = 'Wani Connect for Business';
+        }
+      })();
+    </script>
     <link rel="icon" type="image/png" href="%PUBLIC_URL%/brand-favicon.png" />
     <link rel="shortcut icon" type="image/png" href="%PUBLIC_URL%/brand-favicon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/brand-favicon.png" />

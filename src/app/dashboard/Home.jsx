@@ -260,7 +260,6 @@ export function HomeScreen() {
   const [pendingInterestId, setPendingInterestId] = useState('');
   const [pendingRequestId, setPendingRequestId] = useState('');
   const [interestArm, setInterestArm] = useState(null);
-  const [showWeddingSoon, setShowWeddingSoon] = useState(false);
   /** null = unknown/loading; false = hide biodata tip (applied or upload quota used). */
   const [biodataImportAllowed, setBiodataImportAllowed] = useState(null);
   const [verificationStatus, setVerificationStatus] = useState(null);
@@ -1112,7 +1111,7 @@ export function HomeScreen() {
                   type="button"
                   role="tab"
                   aria-selected="false"
-                  onClick={() => setShowWeddingSoon(true)}
+                  onClick={() => navigate('/wedding')}
                   className={`${SECTION_CHIP_BASE_CLASS} ${shellBorder} ${innerWell} text-[#8A6A14] dark:text-[#F3E0A8] overflow-hidden`}
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.98 }}
@@ -1506,120 +1505,6 @@ export function HomeScreen() {
 
         <AppNavbar />
               </div>
-
-      <AnimatePresence>
-        {showWeddingSoon ? (
-          <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <motion.button
-              type="button"
-              aria-label={t('common.close')}
-              className="absolute inset-0 bg-[#1A0A10]/55 backdrop-blur-[2px]"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowWeddingSoon(false)}
-            />
-                <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="wedding-soon-title"
-              initial={{ opacity: 0, y: 40, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 28, scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="relative w-full max-w-md overflow-hidden rounded-t-[1.75rem] sm:rounded-[1.75rem] border border-[#E8D5A3]/70 dark:border-[#C4A052]/35 shadow-[0_24px_60px_rgba(61,15,26,0.35)]"
-            >
-              <div
-                className="relative px-6 pt-8 pb-7 text-center"
-                style={{
-                  background:
-                    'radial-gradient(120% 90% at 50% -10%, #8B2540 0%, #6B1428 42%, #3D0F1A 100%)',
-                }}
-              >
-                <div
-                  className="pointer-events-none absolute inset-0 opacity-[0.14]"
-                  style={{
-                    backgroundImage:
-                      'radial-gradient(circle at 20% 30%, #E8D5A3 0.6px, transparent 0.7px), radial-gradient(circle at 80% 20%, #E8D5A3 0.6px, transparent 0.7px), radial-gradient(circle at 60% 70%, #E8D5A3 0.55px, transparent 0.65px)',
-                    backgroundSize: '28px 28px',
-                  }}
-                  aria-hidden
-                />
-                        <button
-                          type="button"
-                  onClick={() => setShowWeddingSoon(false)}
-                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/10 text-white/90 inline-flex items-center justify-center hover:bg-white/20"
-                  aria-label={t('common.close')}
-                        >
-                  <X className="w-4 h-4" />
-                        </button>
-
-                <motion.div
-                  className="relative mx-auto w-[5.5rem] h-[5.5rem] mb-5 flex items-center justify-center"
-                  initial={{ scale: 0.55, rotate: -18, opacity: 0 }}
-                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 280, damping: 14, delay: 0.05 }}
-                >
-                  <motion.span
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      background: 'radial-gradient(circle, rgba(232,213,163,0.45) 0%, rgba(232,213,163,0) 70%)',
-                    }}
-                    animate={{ scale: [0.85, 1.2, 0.85], opacity: [0.45, 0.85, 0.45] }}
-                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                    aria-hidden
-                  />
-                  {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <motion.span
-                      key={`spark-${i}`}
-                      className="absolute w-1.5 h-1.5 rounded-full bg-[#F8F1D0]"
-                      style={{
-                        left: '50%',
-                        top: '50%',
-                      }}
-                      initial={{ opacity: 0, x: 0, y: 0, scale: 0 }}
-                      animate={{
-                        opacity: [0, 1, 0],
-                        scale: [0.4, 1, 0.2],
-                        x: Math.cos((i / 6) * Math.PI * 2) * 38,
-                        y: Math.sin((i / 6) * Math.PI * 2) * 38,
-                      }}
-                      transition={{ duration: 1.1, delay: 0.12 + i * 0.05, ease: 'easeOut' }}
-                      aria-hidden
-                    />
-                  ))}
-                  <span className="relative z-[1] flex w-[4.5rem] h-[4.5rem] items-center justify-center rounded-[1.35rem] bg-[#2A1520]/55 border border-[#E8D5A3]/35 shadow-[0_12px_28px_rgba(0,0,0,0.28)] backdrop-blur-sm">
-                    <DiamondRingMark size={44} />
-                  </span>
-                </motion.div>
-
-                <p className="relative inline-flex items-center gap-1.5 rounded-full border border-[#E8D5A3]/45 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#E8D5A3]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E8D5A3] animate-pulse" />
-                  {t('home.weddingSoon.badge')}
-                </p>
-
-                <h2
-                  id="wedding-soon-title"
-                  className="relative mt-3 text-[1.55rem] font-semibold text-white leading-tight"
-                >
-                  {t('home.weddingSoon.title')}
-                </h2>
-                <p className="relative mt-2 text-sm text-white/80 max-w-[18rem] mx-auto leading-relaxed">
-                  {t('home.weddingSoon.body')}
-                </p>
-
-                    <button
-                      type="button"
-                  onClick={() => setShowWeddingSoon(false)}
-                  className="relative mt-6 min-h-[44px] px-6 rounded-full text-sm font-semibold text-[#3D0F1A] bg-[#E8D5A3] hover:bg-[#F0E3C0] transition-colors"
-                    >
-                  {t('home.weddingSoon.cta')}
-                    </button>
-                </div>
-              </motion.div>
-            </div>
-        ) : null}
-      </AnimatePresence>
 
       <AnimatePresence>
         {sheet ? (

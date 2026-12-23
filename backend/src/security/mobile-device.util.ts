@@ -66,6 +66,8 @@ export function isAlwaysDesktopAllowedPath(path: string): boolean {
     normalized.startsWith('/admin')
     || normalized.startsWith('/staff')
     || normalized.startsWith('/community')
+    || normalized.startsWith('/vendors')
+    || normalized.startsWith('/wedding')
   ) {
     return true;
   }

@@ -5,6 +5,7 @@ import {
   LogOut,
   Menu,
   Search,
+  Store,
   UserPlus,
   UserRound,
   X,
@@ -21,6 +22,7 @@ export const STAFF_NAV = [
   { to: '/staff/lookup', label: 'User Lookup', icon: Search },
   { to: '/staff/history', label: 'Submission History', icon: History },
   { to: '/staff/account', label: 'My Account', icon: UserRound },
+  { to: '/staff/vendors', label: 'Vendors', icon: Store },
 ];
 
 const ENV_BADGE_CLASS = {

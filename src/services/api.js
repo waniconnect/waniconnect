@@ -32,6 +32,7 @@ const AUTH_ROUTES = [
   '/auth/staff/login',
   '/auth/signup/self',
   '/auth/signup/creator',
+  '/auth/signup/vendor',
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/otp/send',

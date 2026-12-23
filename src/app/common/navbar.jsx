@@ -311,8 +311,9 @@ const TAB_ICONS = {
 };
 
 function TabButton({ item, active, onClick }) {
+  const { t } = useTranslation();
   const Icon = item.icon;
-  const label = item.label;
+  const label = t(`nav.${item.key}`, { defaultValue: item.label });
   const CustomIcon = TAB_ICONS[item.key];
 
   return (

@@ -73,7 +73,7 @@ function maxNationalDigits(countryCode) {
 export function LoginScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { login: authLogin, isAuthenticated } = useAuthContext();
+  const { login: authLogin, isAuthenticated, user } = useAuthContext();
   useDismissBootSplash();
 
   const [phone, setPhone] = useState('');
@@ -212,7 +212,7 @@ export function LoginScreen() {
 
   const completeLogin = (result) => {
     authLogin(result.accessToken, result.user, result.profileId ?? null);
-    let next = '/home';
+    let next = result.user?.role === 'VENDOR' ? '/business/dashboard' : '/home';
     try {
       const postInvite = sessionStorage.getItem('waniconnect.postInviteRoute');
       if (postInvite) {
@@ -458,7 +458,7 @@ export function LoginScreen() {
     || (loginMethod === 'password' && passwordVia === 'email');
 
   if (isAuthenticated) {
-    return <Navigate to="/home" replace />;
+    return <Navigate to={user?.role === 'VENDOR' ? '/business/dashboard' : '/home'} replace />;
   }
 
   if (!isAllowedMobileAppDevice()) {

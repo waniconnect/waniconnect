@@ -1037,6 +1037,74 @@ export type EnumPlayEarlyAccessStatusWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel>
 }
 
+export type EnumWeddingSideFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingSide | Prisma.EnumWeddingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingSideFilter<$PrismaModel> | $Enums.WeddingSide
+}
+
+export type EnumWeddingSideWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingSide | Prisma.EnumWeddingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingSideWithAggregatesFilter<$PrismaModel> | $Enums.WeddingSide
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWeddingSideFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWeddingSideFilter<$PrismaModel>
+}
+
+export type EnumWeddingItemKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingItemKind | Prisma.EnumWeddingItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingItemKindFilter<$PrismaModel> | $Enums.WeddingItemKind
+}
+
+export type EnumWeddingItemKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingItemKind | Prisma.EnumWeddingItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingItemKindWithAggregatesFilter<$PrismaModel> | $Enums.WeddingItemKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWeddingItemKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWeddingItemKindFilter<$PrismaModel>
+}
+
+export type EnumVendorListingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorListingStatus | Prisma.EnumVendorListingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorListingStatusFilter<$PrismaModel> | $Enums.VendorListingStatus
+}
+
+export type EnumVendorListingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorListingStatus | Prisma.EnumVendorListingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorListingStatusWithAggregatesFilter<$PrismaModel> | $Enums.VendorListingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVendorListingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVendorListingStatusFilter<$PrismaModel>
+}
+
+export type EnumVendorEnquiryStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorEnquiryStatus | Prisma.EnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorEnquiryStatusFilter<$PrismaModel> | $Enums.VendorEnquiryStatus
+}
+
+export type EnumVendorEnquiryStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorEnquiryStatus | Prisma.EnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorEnquiryStatusWithAggregatesFilter<$PrismaModel> | $Enums.VendorEnquiryStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVendorEnquiryStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVendorEnquiryStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1995,6 +2063,74 @@ export type NestedEnumPlayEarlyAccessStatusWithAggregatesFilter<$PrismaModel = n
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPlayEarlyAccessStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumWeddingSideFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingSide | Prisma.EnumWeddingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingSideFilter<$PrismaModel> | $Enums.WeddingSide
+}
+
+export type NestedEnumWeddingSideWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingSide | Prisma.EnumWeddingSideFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingSide[] | Prisma.ListEnumWeddingSideFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingSideWithAggregatesFilter<$PrismaModel> | $Enums.WeddingSide
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWeddingSideFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWeddingSideFilter<$PrismaModel>
+}
+
+export type NestedEnumWeddingItemKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingItemKind | Prisma.EnumWeddingItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingItemKindFilter<$PrismaModel> | $Enums.WeddingItemKind
+}
+
+export type NestedEnumWeddingItemKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WeddingItemKind | Prisma.EnumWeddingItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WeddingItemKind[] | Prisma.ListEnumWeddingItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWeddingItemKindWithAggregatesFilter<$PrismaModel> | $Enums.WeddingItemKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWeddingItemKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWeddingItemKindFilter<$PrismaModel>
+}
+
+export type NestedEnumVendorListingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorListingStatus | Prisma.EnumVendorListingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorListingStatusFilter<$PrismaModel> | $Enums.VendorListingStatus
+}
+
+export type NestedEnumVendorListingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorListingStatus | Prisma.EnumVendorListingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorListingStatus[] | Prisma.ListEnumVendorListingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorListingStatusWithAggregatesFilter<$PrismaModel> | $Enums.VendorListingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVendorListingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVendorListingStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumVendorEnquiryStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorEnquiryStatus | Prisma.EnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorEnquiryStatusFilter<$PrismaModel> | $Enums.VendorEnquiryStatus
+}
+
+export type NestedEnumVendorEnquiryStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VendorEnquiryStatus | Prisma.EnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VendorEnquiryStatus[] | Prisma.ListEnumVendorEnquiryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVendorEnquiryStatusWithAggregatesFilter<$PrismaModel> | $Enums.VendorEnquiryStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVendorEnquiryStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVendorEnquiryStatusFilter<$PrismaModel>
 }
 
 

@@ -31,6 +31,8 @@ import { CompaniesModule } from './companies/companies.module';
 import { LocationsModule } from './locations/locations.module';
 import { PlayEarlyAccessModule } from './play-early-access/play-early-access.module';
 import { UsernameModule } from './username/username.module';
+import { WeddingModule } from './wedding/wedding.module';
+import { VendorsModule } from './vendors/vendors.module';
 import { MobileDeviceGuard } from './security/mobile-device.guard';
 
 @Module({
@@ -70,6 +72,8 @@ import { MobileDeviceGuard } from './security/mobile-device.guard';
 		LocationsModule,
 		PlayEarlyAccessModule,
 		UsernameModule,
+		WeddingModule,
+		VendorsModule,
 	],
 	providers: [
 		{

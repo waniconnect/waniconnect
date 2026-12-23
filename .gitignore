@@ -74,6 +74,20 @@ android-twa/build/
 android-twa/.gradle/
 android-twa/app/google-services.json
 
+# Android Business TWA signing keys and local artifacts
+android-twa-business/*.keystore
+android-twa-business/*.jks
+android-twa-business/android.keystore
+android-twa-business/.keystore-secrets
+android-twa-business/*.apk
+android-twa-business/*.aab
+android-twa-business/app/build/
+android-twa-business/build/
+android-twa-business/.gradle/
+android-twa-business/app/google-services.json
+android-twa-business/_p*
+android-twa-business/app-release-*
+
 # Local Android QA / release artifacts (do not commit)
 android-twa/_p*
 android-twa/app-release-*

@@ -88,6 +88,7 @@ export const ModelName = {
   ChatModerationEvent: 'ChatModerationEvent',
   ChatAbuseSignal: 'ChatAbuseSignal',
   AdminAuditLog: 'AdminAuditLog',
+  WhatsAppTemplateSend: 'WhatsAppTemplateSend',
   ProfileReport: 'ProfileReport',
   BugReport: 'BugReport',
   BugReportAttachment: 'BugReportAttachment',
@@ -111,7 +112,20 @@ export const ModelName = {
   GeoCountry: 'GeoCountry',
   GeoState: 'GeoState',
   GeoCity: 'GeoCity',
-  PlayEarlyAccessRequest: 'PlayEarlyAccessRequest'
+  PlayEarlyAccessRequest: 'PlayEarlyAccessRequest',
+  WeddingPlan: 'WeddingPlan',
+  WeddingProgram: 'WeddingProgram',
+  WeddingChecklistItem: 'WeddingChecklistItem',
+  WeddingGuest: 'WeddingGuest',
+  WeddingBudgetItem: 'WeddingBudgetItem',
+  VendorProfile: 'VendorProfile',
+  VendorPhoto: 'VendorPhoto',
+  VendorPackage: 'VendorPackage',
+  VendorInvite: 'VendorInvite',
+  VendorEnquiry: 'VendorEnquiry',
+  VendorEnquiryMessage: 'VendorEnquiryMessage',
+  VendorReview: 'VendorReview',
+  VendorShortlist: 'VendorShortlist'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -921,6 +935,20 @@ export const AdminAuditLogScalarFieldEnum = {
 export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
 
 
+export const WhatsAppTemplateSendScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  templateName: 'templateName',
+  toE164: 'toE164',
+  status: 'status',
+  waMessageId: 'waMessageId',
+  error: 'error',
+  createdAt: 'createdAt'
+} as const
+
+export type WhatsAppTemplateSendScalarFieldEnum = (typeof WhatsAppTemplateSendScalarFieldEnum)[keyof typeof WhatsAppTemplateSendScalarFieldEnum]
+
+
 export const ProfileReportScalarFieldEnum = {
   id: 'id',
   reporterUserId: 'reporterUserId',
@@ -1283,6 +1311,198 @@ export const PlayEarlyAccessRequestScalarFieldEnum = {
 } as const
 
 export type PlayEarlyAccessRequestScalarFieldEnum = (typeof PlayEarlyAccessRequestScalarFieldEnum)[keyof typeof PlayEarlyAccessRequestScalarFieldEnum]
+
+
+export const WeddingPlanScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  ownerUserId: 'ownerUserId',
+  side: 'side',
+  weddingDate: 'weddingDate',
+  city: 'city',
+  budgetTotal: 'budgetTotal',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeddingPlanScalarFieldEnum = (typeof WeddingPlanScalarFieldEnum)[keyof typeof WeddingPlanScalarFieldEnum]
+
+
+export const WeddingProgramScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  key: 'key',
+  sortOrder: 'sortOrder',
+  eventDate: 'eventDate',
+  eventTime: 'eventTime',
+  venue: 'venue',
+  hostLabel: 'hostLabel',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeddingProgramScalarFieldEnum = (typeof WeddingProgramScalarFieldEnum)[keyof typeof WeddingProgramScalarFieldEnum]
+
+
+export const WeddingChecklistItemScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  programId: 'programId',
+  kind: 'kind',
+  titleEn: 'titleEn',
+  titleMr: 'titleMr',
+  quantity: 'quantity',
+  done: 'done',
+  hidden: 'hidden',
+  isCustom: 'isCustom',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeddingChecklistItemScalarFieldEnum = (typeof WeddingChecklistItemScalarFieldEnum)[keyof typeof WeddingChecklistItemScalarFieldEnum]
+
+
+export const WeddingGuestScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  name: 'name',
+  phone: 'phone',
+  groupLabel: 'groupLabel',
+  attending: 'attending',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeddingGuestScalarFieldEnum = (typeof WeddingGuestScalarFieldEnum)[keyof typeof WeddingGuestScalarFieldEnum]
+
+
+export const WeddingBudgetItemScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  category: 'category',
+  title: 'title',
+  estimated: 'estimated',
+  actual: 'actual',
+  paidBy: 'paidBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeddingBudgetItemScalarFieldEnum = (typeof WeddingBudgetItemScalarFieldEnum)[keyof typeof WeddingBudgetItemScalarFieldEnum]
+
+
+export const VendorProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  brandName: 'brandName',
+  city: 'city',
+  category: 'category',
+  about: 'about',
+  startingPrice: 'startingPrice',
+  contactPhone: 'contactPhone',
+  status: 'status',
+  reviewNote: 'reviewNote',
+  viewCount: 'viewCount',
+  enquiryCount: 'enquiryCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorProfileScalarFieldEnum = (typeof VendorProfileScalarFieldEnum)[keyof typeof VendorProfileScalarFieldEnum]
+
+
+export const VendorPhotoScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  url: 'url',
+  storageKey: 'storageKey',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorPhotoScalarFieldEnum = (typeof VendorPhotoScalarFieldEnum)[keyof typeof VendorPhotoScalarFieldEnum]
+
+
+export const VendorPackageScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  name: 'name',
+  price: 'price',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorPackageScalarFieldEnum = (typeof VendorPackageScalarFieldEnum)[keyof typeof VendorPackageScalarFieldEnum]
+
+
+export const VendorInviteScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  createdByUserId: 'createdByUserId',
+  phone: 'phone',
+  category: 'category',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorInviteScalarFieldEnum = (typeof VendorInviteScalarFieldEnum)[keyof typeof VendorInviteScalarFieldEnum]
+
+
+export const VendorEnquiryScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  fromUserId: 'fromUserId',
+  eventDate: 'eventDate',
+  city: 'city',
+  guestCount: 'guestCount',
+  message: 'message',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorEnquiryScalarFieldEnum = (typeof VendorEnquiryScalarFieldEnum)[keyof typeof VendorEnquiryScalarFieldEnum]
+
+
+export const VendorEnquiryMessageScalarFieldEnum = {
+  id: 'id',
+  enquiryId: 'enquiryId',
+  senderUserId: 'senderUserId',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorEnquiryMessageScalarFieldEnum = (typeof VendorEnquiryMessageScalarFieldEnum)[keyof typeof VendorEnquiryMessageScalarFieldEnum]
+
+
+export const VendorReviewScalarFieldEnum = {
+  id: 'id',
+  vendorId: 'vendorId',
+  fromUserId: 'fromUserId',
+  enquiryId: 'enquiryId',
+  rating: 'rating',
+  body: 'body',
+  reply: 'reply',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VendorReviewScalarFieldEnum = (typeof VendorReviewScalarFieldEnum)[keyof typeof VendorReviewScalarFieldEnum]
+
+
+export const VendorShortlistScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  vendorId: 'vendorId',
+  createdAt: 'createdAt'
+} as const
+
+export type VendorShortlistScalarFieldEnum = (typeof VendorShortlistScalarFieldEnum)[keyof typeof VendorShortlistScalarFieldEnum]
 
 
 export const SortOrder = {

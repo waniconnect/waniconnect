@@ -21,6 +21,7 @@ import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { ReferralAttributionService } from '../referral/referral-attribution.service';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
+import { SignupVendorDto } from './dto/signup-vendor.dto';
 import { resolvePersonNameParts } from '../common/person-name.util';
 import { coercePhoneParts } from '../common/phone.util';
 import { assertEligibleDob } from '../common/age.util';
@@ -278,6 +279,68 @@ export class AuthService {
 		};
 	}
 
+	async signupVendor(dto: SignupVendorDto, meta: SessionRequestMeta = {}) {
+		this.assertLegalConsent(dto, true);
+		const email = this.normalizeOptionalEmail(dto.email);
+		const phone = this.normalizePhone(dto.phone);
+		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+
+		await this.assertPreSignupVerifications(email || '', phone, phoneCountryCode, {
+			phoneProof: dto.phoneProof,
+			requireProofs: true,
+		});
+		await this.ensureUniqueUserIdentity(email, phone);
+
+		if (dto.inviteToken) {
+			const invite = await this.prisma.vendorInvite.findUnique({
+				where: { token: dto.inviteToken },
+			});
+			if (!invite || invite.usedAt || invite.expiresAt < new Date()) {
+				throw new BadRequestException('This business invite is invalid or expired.');
+			}
+		}
+
+		const displayName = (dto.contactName || dto.brandName).trim();
+		const user = await this.prisma.$transaction(async (tx) => {
+			const created = await tx.user.create({
+				data: {
+					role: Role.VENDOR,
+					fullName: displayName,
+					firstName: displayName,
+					email: email || undefined,
+					phone,
+					phoneCountryCode,
+					phoneVerified: true,
+					emailVerified: false,
+				},
+			});
+			await tx.vendorProfile.create({
+				data: {
+					userId: created.id,
+					brandName: dto.brandName.trim(),
+					city: dto.city.trim(),
+					category: dto.category,
+					contactPhone: phone,
+					status: 'DRAFT',
+				},
+			});
+			await this.recordSignupConsents(tx, created.id, 'vendor-signup');
+			if (dto.inviteToken) {
+				await tx.vendorInvite.update({
+					where: { token: dto.inviteToken },
+					data: { usedAt: new Date() },
+				});
+			}
+			return created;
+		});
+
+		return {
+			user: this.safeUser(user),
+			profileId: null,
+			...(await this.issueTokens(user, meta)),
+		};
+	}
+
 	async signupCreatorAttested(
 		dto: SignupCreatorDto,
 		options: {
@@ -364,7 +427,7 @@ export class AuthService {
 			Boolean(user)
 			&& !user!.isBanned
 			&& user!.isActive
-			&& (user!.role === Role.CANDIDATE || user!.role === Role.CREATOR);
+			&& (user!.role === Role.CANDIDATE || user!.role === Role.CREATOR || user!.role === Role.VENDOR);
 
 		const ok = await bcrypt.compare(
 			dto.password,
@@ -416,7 +479,7 @@ export class AuthService {
 				],
 				isActive: true,
 				isBanned: false,
-				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+				role: { in: [Role.CANDIDATE, Role.CREATOR, Role.VENDOR] },
 			},
 		});
 
@@ -482,7 +545,7 @@ export class AuthService {
 				],
 				isActive: true,
 				isBanned: false,
-				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+				role: { in: [Role.CANDIDATE, Role.CREATOR, Role.VENDOR] },
 			},
 		});
 		if (!user) {
@@ -529,7 +592,7 @@ export class AuthService {
 				email,
 				isActive: true,
 				isBanned: false,
-				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+				role: { in: [Role.CANDIDATE, Role.CREATOR, Role.VENDOR] },
 			},
 		});
 
@@ -588,7 +651,7 @@ export class AuthService {
 				email,
 				isActive: true,
 				isBanned: false,
-				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+				role: { in: [Role.CANDIDATE, Role.CREATOR, Role.VENDOR] },
 			},
 		});
 		if (!user) {

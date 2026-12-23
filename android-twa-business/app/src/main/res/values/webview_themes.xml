@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Edge-to-edge (Android 15+): do not set android:statusBarColor /
+      android:navigationBarColor — those attributes are deprecated when targeting SDK 35+.
+      Colors come from windowBackground + inset padding in WebViewMainActivity.
+    -->
+    <style name="Theme.WaniConnect.WebView" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/webview_canvas</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
