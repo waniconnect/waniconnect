@@ -35,6 +35,11 @@ export async function addWeddingItem(data) {
   return res.data;
 }
 
+export async function deleteWeddingItem(id) {
+  const res = await api.delete(`/wedding/items/${id}`);
+  return res.data;
+}
+
 export async function addWeddingGuest(data) {
   const res = await api.post('/wedding/guests', data);
   return res.data;

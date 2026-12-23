@@ -7244,6 +7244,7 @@ export const WeddingPlanScalarFieldEnum = {
   weddingDate: 'weddingDate',
   city: 'city',
   budgetTotal: 'budgetTotal',
+  listsVersion: 'listsVersion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -7276,6 +7277,8 @@ export const WeddingChecklistItemScalarFieldEnum = {
   kind: 'kind',
   titleEn: 'titleEn',
   titleMr: 'titleMr',
+  sectionEn: 'sectionEn',
+  sectionMr: 'sectionMr',
   quantity: 'quantity',
   done: 'done',
   hidden: 'hidden',

@@ -41,6 +41,8 @@ export type WeddingChecklistItemMinAggregateOutputType = {
   kind: $Enums.WeddingItemKind | null
   titleEn: string | null
   titleMr: string | null
+  sectionEn: string | null
+  sectionMr: string | null
   quantity: string | null
   done: boolean | null
   hidden: boolean | null
@@ -57,6 +59,8 @@ export type WeddingChecklistItemMaxAggregateOutputType = {
   kind: $Enums.WeddingItemKind | null
   titleEn: string | null
   titleMr: string | null
+  sectionEn: string | null
+  sectionMr: string | null
   quantity: string | null
   done: boolean | null
   hidden: boolean | null
@@ -73,6 +77,8 @@ export type WeddingChecklistItemCountAggregateOutputType = {
   kind: number
   titleEn: number
   titleMr: number
+  sectionEn: number
+  sectionMr: number
   quantity: number
   done: number
   hidden: number
@@ -99,6 +105,8 @@ export type WeddingChecklistItemMinAggregateInputType = {
   kind?: true
   titleEn?: true
   titleMr?: true
+  sectionEn?: true
+  sectionMr?: true
   quantity?: true
   done?: true
   hidden?: true
@@ -115,6 +123,8 @@ export type WeddingChecklistItemMaxAggregateInputType = {
   kind?: true
   titleEn?: true
   titleMr?: true
+  sectionEn?: true
+  sectionMr?: true
   quantity?: true
   done?: true
   hidden?: true
@@ -131,6 +141,8 @@ export type WeddingChecklistItemCountAggregateInputType = {
   kind?: true
   titleEn?: true
   titleMr?: true
+  sectionEn?: true
+  sectionMr?: true
   quantity?: true
   done?: true
   hidden?: true
@@ -234,6 +246,8 @@ export type WeddingChecklistItemGroupByOutputType = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn: string | null
+  sectionMr: string | null
   quantity: string | null
   done: boolean
   hidden: boolean
@@ -273,6 +287,8 @@ export type WeddingChecklistItemWhereInput = {
   kind?: Prisma.EnumWeddingItemKindFilter<"WeddingChecklistItem"> | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFilter<"WeddingChecklistItem"> | string
   titleMr?: Prisma.StringFilter<"WeddingChecklistItem"> | string
+  sectionEn?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
+  sectionMr?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
   quantity?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
   done?: Prisma.BoolFilter<"WeddingChecklistItem"> | boolean
   hidden?: Prisma.BoolFilter<"WeddingChecklistItem"> | boolean
@@ -291,6 +307,8 @@ export type WeddingChecklistItemOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
   titleMr?: Prisma.SortOrder
+  sectionEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionMr?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrderInput | Prisma.SortOrder
   done?: Prisma.SortOrder
   hidden?: Prisma.SortOrder
@@ -312,6 +330,8 @@ export type WeddingChecklistItemWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumWeddingItemKindFilter<"WeddingChecklistItem"> | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFilter<"WeddingChecklistItem"> | string
   titleMr?: Prisma.StringFilter<"WeddingChecklistItem"> | string
+  sectionEn?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
+  sectionMr?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
   quantity?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
   done?: Prisma.BoolFilter<"WeddingChecklistItem"> | boolean
   hidden?: Prisma.BoolFilter<"WeddingChecklistItem"> | boolean
@@ -330,6 +350,8 @@ export type WeddingChecklistItemOrderByWithAggregationInput = {
   kind?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
   titleMr?: Prisma.SortOrder
+  sectionEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionMr?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrderInput | Prisma.SortOrder
   done?: Prisma.SortOrder
   hidden?: Prisma.SortOrder
@@ -354,6 +376,8 @@ export type WeddingChecklistItemScalarWhereWithAggregatesInput = {
   kind?: Prisma.EnumWeddingItemKindWithAggregatesFilter<"WeddingChecklistItem"> | $Enums.WeddingItemKind
   titleEn?: Prisma.StringWithAggregatesFilter<"WeddingChecklistItem"> | string
   titleMr?: Prisma.StringWithAggregatesFilter<"WeddingChecklistItem"> | string
+  sectionEn?: Prisma.StringNullableWithAggregatesFilter<"WeddingChecklistItem"> | string | null
+  sectionMr?: Prisma.StringNullableWithAggregatesFilter<"WeddingChecklistItem"> | string | null
   quantity?: Prisma.StringNullableWithAggregatesFilter<"WeddingChecklistItem"> | string | null
   done?: Prisma.BoolWithAggregatesFilter<"WeddingChecklistItem"> | boolean
   hidden?: Prisma.BoolWithAggregatesFilter<"WeddingChecklistItem"> | boolean
@@ -368,6 +392,8 @@ export type WeddingChecklistItemCreateInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -386,6 +412,8 @@ export type WeddingChecklistItemUncheckedCreateInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -400,6 +428,8 @@ export type WeddingChecklistItemUpdateInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -418,6 +448,8 @@ export type WeddingChecklistItemUncheckedUpdateInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -434,6 +466,8 @@ export type WeddingChecklistItemCreateManyInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -448,6 +482,8 @@ export type WeddingChecklistItemUpdateManyMutationInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -464,6 +500,8 @@ export type WeddingChecklistItemUncheckedUpdateManyInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -490,6 +528,8 @@ export type WeddingChecklistItemCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
   titleMr?: Prisma.SortOrder
+  sectionEn?: Prisma.SortOrder
+  sectionMr?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   done?: Prisma.SortOrder
   hidden?: Prisma.SortOrder
@@ -510,6 +550,8 @@ export type WeddingChecklistItemMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
   titleMr?: Prisma.SortOrder
+  sectionEn?: Prisma.SortOrder
+  sectionMr?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   done?: Prisma.SortOrder
   hidden?: Prisma.SortOrder
@@ -526,6 +568,8 @@ export type WeddingChecklistItemMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   titleEn?: Prisma.SortOrder
   titleMr?: Prisma.SortOrder
+  sectionEn?: Prisma.SortOrder
+  sectionMr?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   done?: Prisma.SortOrder
   hidden?: Prisma.SortOrder
@@ -632,6 +676,8 @@ export type WeddingChecklistItemCreateWithoutPlanInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -648,6 +694,8 @@ export type WeddingChecklistItemUncheckedCreateWithoutPlanInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -693,6 +741,8 @@ export type WeddingChecklistItemScalarWhereInput = {
   kind?: Prisma.EnumWeddingItemKindFilter<"WeddingChecklistItem"> | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFilter<"WeddingChecklistItem"> | string
   titleMr?: Prisma.StringFilter<"WeddingChecklistItem"> | string
+  sectionEn?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
+  sectionMr?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
   quantity?: Prisma.StringNullableFilter<"WeddingChecklistItem"> | string | null
   done?: Prisma.BoolFilter<"WeddingChecklistItem"> | boolean
   hidden?: Prisma.BoolFilter<"WeddingChecklistItem"> | boolean
@@ -707,6 +757,8 @@ export type WeddingChecklistItemCreateWithoutProgramInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -723,6 +775,8 @@ export type WeddingChecklistItemUncheckedCreateWithoutProgramInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -764,6 +818,8 @@ export type WeddingChecklistItemCreateManyPlanInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -778,6 +834,8 @@ export type WeddingChecklistItemUpdateWithoutPlanInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -794,6 +852,8 @@ export type WeddingChecklistItemUncheckedUpdateWithoutPlanInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -809,6 +869,8 @@ export type WeddingChecklistItemUncheckedUpdateManyWithoutPlanInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -824,6 +886,8 @@ export type WeddingChecklistItemCreateManyProgramInput = {
   kind: $Enums.WeddingItemKind
   titleEn: string
   titleMr: string
+  sectionEn?: string | null
+  sectionMr?: string | null
   quantity?: string | null
   done?: boolean
   hidden?: boolean
@@ -838,6 +902,8 @@ export type WeddingChecklistItemUpdateWithoutProgramInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -854,6 +920,8 @@ export type WeddingChecklistItemUncheckedUpdateWithoutProgramInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -869,6 +937,8 @@ export type WeddingChecklistItemUncheckedUpdateManyWithoutProgramInput = {
   kind?: Prisma.EnumWeddingItemKindFieldUpdateOperationsInput | $Enums.WeddingItemKind
   titleEn?: Prisma.StringFieldUpdateOperationsInput | string
   titleMr?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionEn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionMr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -887,6 +957,8 @@ export type WeddingChecklistItemSelect<ExtArgs extends runtime.Types.Extensions.
   kind?: boolean
   titleEn?: boolean
   titleMr?: boolean
+  sectionEn?: boolean
+  sectionMr?: boolean
   quantity?: boolean
   done?: boolean
   hidden?: boolean
@@ -905,6 +977,8 @@ export type WeddingChecklistItemSelectCreateManyAndReturn<ExtArgs extends runtim
   kind?: boolean
   titleEn?: boolean
   titleMr?: boolean
+  sectionEn?: boolean
+  sectionMr?: boolean
   quantity?: boolean
   done?: boolean
   hidden?: boolean
@@ -923,6 +997,8 @@ export type WeddingChecklistItemSelectUpdateManyAndReturn<ExtArgs extends runtim
   kind?: boolean
   titleEn?: boolean
   titleMr?: boolean
+  sectionEn?: boolean
+  sectionMr?: boolean
   quantity?: boolean
   done?: boolean
   hidden?: boolean
@@ -941,6 +1017,8 @@ export type WeddingChecklistItemSelectScalar = {
   kind?: boolean
   titleEn?: boolean
   titleMr?: boolean
+  sectionEn?: boolean
+  sectionMr?: boolean
   quantity?: boolean
   done?: boolean
   hidden?: boolean
@@ -950,7 +1028,7 @@ export type WeddingChecklistItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type WeddingChecklistItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "programId" | "kind" | "titleEn" | "titleMr" | "quantity" | "done" | "hidden" | "isCustom" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["weddingChecklistItem"]>
+export type WeddingChecklistItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "programId" | "kind" | "titleEn" | "titleMr" | "sectionEn" | "sectionMr" | "quantity" | "done" | "hidden" | "isCustom" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["weddingChecklistItem"]>
 export type WeddingChecklistItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   plan?: boolean | Prisma.WeddingPlanDefaultArgs<ExtArgs>
   program?: boolean | Prisma.WeddingChecklistItem$programArgs<ExtArgs>
@@ -977,6 +1055,8 @@ export type $WeddingChecklistItemPayload<ExtArgs extends runtime.Types.Extension
     kind: $Enums.WeddingItemKind
     titleEn: string
     titleMr: string
+    sectionEn: string | null
+    sectionMr: string | null
     quantity: string | null
     done: boolean
     hidden: boolean
@@ -1415,6 +1495,8 @@ export interface WeddingChecklistItemFieldRefs {
   readonly kind: Prisma.FieldRef<"WeddingChecklistItem", 'WeddingItemKind'>
   readonly titleEn: Prisma.FieldRef<"WeddingChecklistItem", 'String'>
   readonly titleMr: Prisma.FieldRef<"WeddingChecklistItem", 'String'>
+  readonly sectionEn: Prisma.FieldRef<"WeddingChecklistItem", 'String'>
+  readonly sectionMr: Prisma.FieldRef<"WeddingChecklistItem", 'String'>
   readonly quantity: Prisma.FieldRef<"WeddingChecklistItem", 'String'>
   readonly done: Prisma.FieldRef<"WeddingChecklistItem", 'Boolean'>
   readonly hidden: Prisma.FieldRef<"WeddingChecklistItem", 'Boolean'>

@@ -28,10 +28,12 @@ export type AggregateWeddingPlan = {
 
 export type WeddingPlanAvgAggregateOutputType = {
   budgetTotal: number | null
+  listsVersion: number | null
 }
 
 export type WeddingPlanSumAggregateOutputType = {
   budgetTotal: number | null
+  listsVersion: number | null
 }
 
 export type WeddingPlanMinAggregateOutputType = {
@@ -42,6 +44,7 @@ export type WeddingPlanMinAggregateOutputType = {
   weddingDate: Date | null
   city: string | null
   budgetTotal: number | null
+  listsVersion: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +57,7 @@ export type WeddingPlanMaxAggregateOutputType = {
   weddingDate: Date | null
   city: string | null
   budgetTotal: number | null
+  listsVersion: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +70,7 @@ export type WeddingPlanCountAggregateOutputType = {
   weddingDate: number
   city: number
   budgetTotal: number
+  listsVersion: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -74,10 +79,12 @@ export type WeddingPlanCountAggregateOutputType = {
 
 export type WeddingPlanAvgAggregateInputType = {
   budgetTotal?: true
+  listsVersion?: true
 }
 
 export type WeddingPlanSumAggregateInputType = {
   budgetTotal?: true
+  listsVersion?: true
 }
 
 export type WeddingPlanMinAggregateInputType = {
@@ -88,6 +95,7 @@ export type WeddingPlanMinAggregateInputType = {
   weddingDate?: true
   city?: true
   budgetTotal?: true
+  listsVersion?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +108,7 @@ export type WeddingPlanMaxAggregateInputType = {
   weddingDate?: true
   city?: true
   budgetTotal?: true
+  listsVersion?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +121,7 @@ export type WeddingPlanCountAggregateInputType = {
   weddingDate?: true
   city?: true
   budgetTotal?: true
+  listsVersion?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -211,6 +221,7 @@ export type WeddingPlanGroupByOutputType = {
   weddingDate: Date | null
   city: string | null
   budgetTotal: number | null
+  listsVersion: number
   createdAt: Date
   updatedAt: Date
   _count: WeddingPlanCountAggregateOutputType | null
@@ -246,6 +257,7 @@ export type WeddingPlanWhereInput = {
   weddingDate?: Prisma.DateTimeNullableFilter<"WeddingPlan"> | Date | string | null
   city?: Prisma.StringNullableFilter<"WeddingPlan"> | string | null
   budgetTotal?: Prisma.IntNullableFilter<"WeddingPlan"> | number | null
+  listsVersion?: Prisma.IntFilter<"WeddingPlan"> | number
   createdAt?: Prisma.DateTimeFilter<"WeddingPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WeddingPlan"> | Date | string
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -264,6 +276,7 @@ export type WeddingPlanOrderByWithRelationInput = {
   weddingDate?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetTotal?: Prisma.SortOrderInput | Prisma.SortOrder
+  listsVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   profile?: Prisma.ProfileOrderByWithRelationInput
@@ -285,6 +298,7 @@ export type WeddingPlanWhereUniqueInput = Prisma.AtLeast<{
   weddingDate?: Prisma.DateTimeNullableFilter<"WeddingPlan"> | Date | string | null
   city?: Prisma.StringNullableFilter<"WeddingPlan"> | string | null
   budgetTotal?: Prisma.IntNullableFilter<"WeddingPlan"> | number | null
+  listsVersion?: Prisma.IntFilter<"WeddingPlan"> | number
   createdAt?: Prisma.DateTimeFilter<"WeddingPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WeddingPlan"> | Date | string
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -303,6 +317,7 @@ export type WeddingPlanOrderByWithAggregationInput = {
   weddingDate?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetTotal?: Prisma.SortOrderInput | Prisma.SortOrder
+  listsVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.WeddingPlanCountOrderByAggregateInput
@@ -323,6 +338,7 @@ export type WeddingPlanScalarWhereWithAggregatesInput = {
   weddingDate?: Prisma.DateTimeNullableWithAggregatesFilter<"WeddingPlan"> | Date | string | null
   city?: Prisma.StringNullableWithAggregatesFilter<"WeddingPlan"> | string | null
   budgetTotal?: Prisma.IntNullableWithAggregatesFilter<"WeddingPlan"> | number | null
+  listsVersion?: Prisma.IntWithAggregatesFilter<"WeddingPlan"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WeddingPlan"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"WeddingPlan"> | Date | string
 }
@@ -333,6 +349,7 @@ export type WeddingPlanCreateInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   profile: Prisma.ProfileCreateNestedOneWithoutWeddingPlanInput
@@ -351,6 +368,7 @@ export type WeddingPlanUncheckedCreateInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   programs?: Prisma.WeddingProgramUncheckedCreateNestedManyWithoutPlanInput
@@ -365,6 +383,7 @@ export type WeddingPlanUpdateInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileUpdateOneRequiredWithoutWeddingPlanNestedInput
@@ -383,6 +402,7 @@ export type WeddingPlanUncheckedUpdateInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   programs?: Prisma.WeddingProgramUncheckedUpdateManyWithoutPlanNestedInput
@@ -399,6 +419,7 @@ export type WeddingPlanCreateManyInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -409,6 +430,7 @@ export type WeddingPlanUpdateManyMutationInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -421,6 +443,7 @@ export type WeddingPlanUncheckedUpdateManyInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -448,12 +471,14 @@ export type WeddingPlanCountOrderByAggregateInput = {
   weddingDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   budgetTotal?: Prisma.SortOrder
+  listsVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type WeddingPlanAvgOrderByAggregateInput = {
   budgetTotal?: Prisma.SortOrder
+  listsVersion?: Prisma.SortOrder
 }
 
 export type WeddingPlanMaxOrderByAggregateInput = {
@@ -464,6 +489,7 @@ export type WeddingPlanMaxOrderByAggregateInput = {
   weddingDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   budgetTotal?: Prisma.SortOrder
+  listsVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -476,12 +502,14 @@ export type WeddingPlanMinOrderByAggregateInput = {
   weddingDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   budgetTotal?: Prisma.SortOrder
+  listsVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type WeddingPlanSumOrderByAggregateInput = {
   budgetTotal?: Prisma.SortOrder
+  listsVersion?: Prisma.SortOrder
 }
 
 export type WeddingPlanScalarRelationFilter = {
@@ -629,6 +657,7 @@ export type WeddingPlanCreateWithoutOwnerUserInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   profile: Prisma.ProfileCreateNestedOneWithoutWeddingPlanInput
@@ -645,6 +674,7 @@ export type WeddingPlanUncheckedCreateWithoutOwnerUserInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   programs?: Prisma.WeddingProgramUncheckedCreateNestedManyWithoutPlanInput
@@ -690,6 +720,7 @@ export type WeddingPlanScalarWhereInput = {
   weddingDate?: Prisma.DateTimeNullableFilter<"WeddingPlan"> | Date | string | null
   city?: Prisma.StringNullableFilter<"WeddingPlan"> | string | null
   budgetTotal?: Prisma.IntNullableFilter<"WeddingPlan"> | number | null
+  listsVersion?: Prisma.IntFilter<"WeddingPlan"> | number
   createdAt?: Prisma.DateTimeFilter<"WeddingPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WeddingPlan"> | Date | string
 }
@@ -700,6 +731,7 @@ export type WeddingPlanCreateWithoutProfileInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   ownerUser: Prisma.UserCreateNestedOneWithoutWeddingPlansCreatedInput
@@ -716,6 +748,7 @@ export type WeddingPlanUncheckedCreateWithoutProfileInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   programs?: Prisma.WeddingProgramUncheckedCreateNestedManyWithoutPlanInput
@@ -746,6 +779,7 @@ export type WeddingPlanUpdateWithoutProfileInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownerUser?: Prisma.UserUpdateOneRequiredWithoutWeddingPlansCreatedNestedInput
@@ -762,6 +796,7 @@ export type WeddingPlanUncheckedUpdateWithoutProfileInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   programs?: Prisma.WeddingProgramUncheckedUpdateManyWithoutPlanNestedInput
@@ -776,6 +811,7 @@ export type WeddingPlanCreateWithoutProgramsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   profile: Prisma.ProfileCreateNestedOneWithoutWeddingPlanInput
@@ -793,6 +829,7 @@ export type WeddingPlanUncheckedCreateWithoutProgramsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.WeddingChecklistItemUncheckedCreateNestedManyWithoutPlanInput
@@ -822,6 +859,7 @@ export type WeddingPlanUpdateWithoutProgramsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileUpdateOneRequiredWithoutWeddingPlanNestedInput
@@ -839,6 +877,7 @@ export type WeddingPlanUncheckedUpdateWithoutProgramsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.WeddingChecklistItemUncheckedUpdateManyWithoutPlanNestedInput
@@ -852,6 +891,7 @@ export type WeddingPlanCreateWithoutItemsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   profile: Prisma.ProfileCreateNestedOneWithoutWeddingPlanInput
@@ -869,6 +909,7 @@ export type WeddingPlanUncheckedCreateWithoutItemsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   programs?: Prisma.WeddingProgramUncheckedCreateNestedManyWithoutPlanInput
@@ -898,6 +939,7 @@ export type WeddingPlanUpdateWithoutItemsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileUpdateOneRequiredWithoutWeddingPlanNestedInput
@@ -915,6 +957,7 @@ export type WeddingPlanUncheckedUpdateWithoutItemsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   programs?: Prisma.WeddingProgramUncheckedUpdateManyWithoutPlanNestedInput
@@ -928,6 +971,7 @@ export type WeddingPlanCreateWithoutGuestsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   profile: Prisma.ProfileCreateNestedOneWithoutWeddingPlanInput
@@ -945,6 +989,7 @@ export type WeddingPlanUncheckedCreateWithoutGuestsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   programs?: Prisma.WeddingProgramUncheckedCreateNestedManyWithoutPlanInput
@@ -974,6 +1019,7 @@ export type WeddingPlanUpdateWithoutGuestsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileUpdateOneRequiredWithoutWeddingPlanNestedInput
@@ -991,6 +1037,7 @@ export type WeddingPlanUncheckedUpdateWithoutGuestsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   programs?: Prisma.WeddingProgramUncheckedUpdateManyWithoutPlanNestedInput
@@ -1004,6 +1051,7 @@ export type WeddingPlanCreateWithoutBudgetItemsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   profile: Prisma.ProfileCreateNestedOneWithoutWeddingPlanInput
@@ -1021,6 +1069,7 @@ export type WeddingPlanUncheckedCreateWithoutBudgetItemsInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   programs?: Prisma.WeddingProgramUncheckedCreateNestedManyWithoutPlanInput
@@ -1050,6 +1099,7 @@ export type WeddingPlanUpdateWithoutBudgetItemsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileUpdateOneRequiredWithoutWeddingPlanNestedInput
@@ -1067,6 +1117,7 @@ export type WeddingPlanUncheckedUpdateWithoutBudgetItemsInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   programs?: Prisma.WeddingProgramUncheckedUpdateManyWithoutPlanNestedInput
@@ -1081,6 +1132,7 @@ export type WeddingPlanCreateManyOwnerUserInput = {
   weddingDate?: Date | string | null
   city?: string | null
   budgetTotal?: number | null
+  listsVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1091,6 +1143,7 @@ export type WeddingPlanUpdateWithoutOwnerUserInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileUpdateOneRequiredWithoutWeddingPlanNestedInput
@@ -1107,6 +1160,7 @@ export type WeddingPlanUncheckedUpdateWithoutOwnerUserInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   programs?: Prisma.WeddingProgramUncheckedUpdateManyWithoutPlanNestedInput
@@ -1122,6 +1176,7 @@ export type WeddingPlanUncheckedUpdateManyWithoutOwnerUserInput = {
   weddingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetTotal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  listsVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1192,6 +1247,7 @@ export type WeddingPlanSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   weddingDate?: boolean
   city?: boolean
   budgetTotal?: boolean
+  listsVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1211,6 +1267,7 @@ export type WeddingPlanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   weddingDate?: boolean
   city?: boolean
   budgetTotal?: boolean
+  listsVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1225,6 +1282,7 @@ export type WeddingPlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   weddingDate?: boolean
   city?: boolean
   budgetTotal?: boolean
+  listsVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1239,11 +1297,12 @@ export type WeddingPlanSelectScalar = {
   weddingDate?: boolean
   city?: boolean
   budgetTotal?: boolean
+  listsVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WeddingPlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "ownerUserId" | "side" | "weddingDate" | "city" | "budgetTotal" | "createdAt" | "updatedAt", ExtArgs["result"]["weddingPlan"]>
+export type WeddingPlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "ownerUserId" | "side" | "weddingDate" | "city" | "budgetTotal" | "listsVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["weddingPlan"]>
 export type WeddingPlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   ownerUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1280,6 +1339,7 @@ export type $WeddingPlanPayload<ExtArgs extends runtime.Types.Extensions.Interna
     weddingDate: Date | null
     city: string | null
     budgetTotal: number | null
+    listsVersion: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["weddingPlan"]>
@@ -1718,6 +1778,7 @@ export interface WeddingPlanFieldRefs {
   readonly weddingDate: Prisma.FieldRef<"WeddingPlan", 'DateTime'>
   readonly city: Prisma.FieldRef<"WeddingPlan", 'String'>
   readonly budgetTotal: Prisma.FieldRef<"WeddingPlan", 'Int'>
+  readonly listsVersion: Prisma.FieldRef<"WeddingPlan", 'Int'>
   readonly createdAt: Prisma.FieldRef<"WeddingPlan", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"WeddingPlan", 'DateTime'>
 }

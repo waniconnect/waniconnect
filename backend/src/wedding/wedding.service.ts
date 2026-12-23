@@ -8,11 +8,28 @@ import { Role, WeddingItemKind, WeddingSide } from '../prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import {
+  RETIRED_SEED_TITLES,
   STANDARD_PREP,
+  TemplateItem,
   VENDOR_CATEGORIES,
+  WEDDING_LISTS_VERSION,
   WEDDING_PROGRAMS,
   WeddingSideKey,
 } from './wedding-templates';
+
+function checklistSeed(planId: string, programId: string | null, item: TemplateItem, index: number) {
+  return {
+    planId,
+    programId,
+    kind: item.kind as WeddingItemKind,
+    titleEn: item.titleEn,
+    titleMr: item.titleMr,
+    sectionEn: item.sectionEn || null,
+    sectionMr: item.sectionMr || null,
+    quantity: item.quantity || null,
+    sortOrder: index + 1,
+  };
+}
 
 @Injectable()
 export class WeddingService {
@@ -49,7 +66,8 @@ export class WeddingService {
         catalog: this.catalog(),
       };
     }
-    return { started: true, catalog: this.catalog(), plan: this.serializePlan(plan) };
+    const synced = await this.ensureLists(plan);
+    return { started: true, catalog: this.catalog(), plan: this.serializePlan(synced) };
   }
 
   async startPlan(
@@ -74,6 +92,7 @@ export class WeddingService {
         side,
         weddingDate: body.weddingDate ? new Date(body.weddingDate) : null,
         city: body.city?.trim() || profile.currentCity || null,
+        listsVersion: WEDDING_LISTS_VERSION,
       },
     });
 
@@ -95,6 +114,8 @@ export class WeddingService {
             kind: item.kind as WeddingItemKind,
             titleEn: item.titleEn,
             titleMr: item.titleMr,
+            sectionEn: item.sectionEn || null,
+            sectionMr: item.sectionMr || null,
             quantity: item.quantity || null,
             sortOrder: index + 1,
           })),
@@ -108,6 +129,9 @@ export class WeddingService {
         kind: 'STANDARD',
         titleEn: item.titleEn,
         titleMr: item.titleMr,
+        sectionEn: item.sectionEn || null,
+        sectionMr: item.sectionMr || null,
+        quantity: item.quantity || null,
         sortOrder: index + 1,
       })),
     });
@@ -198,9 +222,27 @@ export class WeddingService {
     return this.updateItem(user, itemId, { done: typeof done === 'boolean' ? done : undefined });
   }
 
+  async deleteItem(user: AuthenticatedUser, itemId: string) {
+    const plan = await this.requirePlan(user);
+    const item = await this.prisma.weddingChecklistItem.findFirst({
+      where: { id: itemId, planId: plan.id },
+    });
+    if (!item) throw new NotFoundException('Item not found');
+    await this.prisma.weddingChecklistItem.delete({ where: { id: item.id } });
+    return this.getPlan(user);
+  }
+
   async addItem(
     user: AuthenticatedUser,
-    body: { programKey?: string; kind: WeddingItemKind; titleEn: string; titleMr?: string; quantity?: string },
+    body: {
+      programKey?: string;
+      kind: WeddingItemKind;
+      titleEn: string;
+      titleMr?: string;
+      quantity?: string;
+      sectionEn?: string;
+      sectionMr?: string;
+    },
   ) {
     const plan = await this.requirePlan(user);
     let programId: string | null = null;
@@ -220,6 +262,8 @@ export class WeddingService {
         kind: body.kind || 'TASK',
         titleEn,
         titleMr: (body.titleMr || titleEn).trim(),
+        sectionEn: body.sectionEn?.trim() || 'Added by family',
+        sectionMr: body.sectionMr?.trim() || 'कुटुंबाने जोडले',
         quantity: body.quantity?.trim() || null,
         isCustom: true,
         sortOrder: 999,
@@ -354,27 +398,106 @@ export class WeddingService {
     return profile;
   }
 
+  private async ensureLists(plan: { id: string; side: WeddingSideKey; listsVersion?: number | null }) {
+    if ((plan.listsVersion || 0) >= WEDDING_LISTS_VERSION) {
+      return this.prisma.weddingPlan.findUniqueOrThrow({
+        where: { id: plan.id },
+        include: this.planInclude(),
+      });
+    }
+
+    const side = plan.side;
+    const existingPrograms = await this.prisma.weddingProgram.findMany({ where: { planId: plan.id } });
+    const byKey = new Map(existingPrograms.map((program) => [program.key, program]));
+
+    for (const template of WEDDING_PROGRAMS) {
+      let program = byKey.get(template.key);
+      if (!program) {
+        program = await this.prisma.weddingProgram.create({
+          data: {
+            planId: plan.id,
+            key: template.key,
+            sortOrder: template.sortOrder,
+            hostLabel: template.hostEn,
+          },
+        });
+        byKey.set(template.key, program);
+      } else if (program.sortOrder !== template.sortOrder) {
+        await this.prisma.weddingProgram.update({
+          where: { id: program.id },
+          data: { sortOrder: template.sortOrder },
+        });
+      }
+
+      await this.prisma.weddingChecklistItem.deleteMany({
+        where: {
+          programId: program.id,
+          isCustom: false,
+          titleEn: { in: RETIRED_SEED_TITLES },
+        },
+      });
+
+      const current = await this.prisma.weddingChecklistItem.findMany({
+        where: { programId: program.id },
+      });
+      const present = new Set(current.map((item) => `${item.kind}:${item.titleEn}`));
+      const missing = (template.items[side] || []).filter((item) => !present.has(`${item.kind}:${item.titleEn}`));
+      if (missing.length) {
+        await this.prisma.weddingChecklistItem.createMany({
+          data: missing.map((item, index) => checklistSeed(plan.id, program!.id, item, current.length + index)),
+        });
+      }
+
+      for (const item of current) {
+        const match = (template.items[side] || []).find((row) => row.kind === item.kind && row.titleEn === item.titleEn);
+        if (!match) continue;
+        if (item.sectionEn && item.quantity) continue;
+        await this.prisma.weddingChecklistItem.update({
+          where: { id: item.id },
+          data: {
+            sectionEn: item.sectionEn || match.sectionEn || null,
+            sectionMr: item.sectionMr || match.sectionMr || null,
+            quantity: item.quantity || match.quantity || null,
+          },
+        });
+      }
+    }
+
+    const standard = await this.prisma.weddingChecklistItem.findMany({
+      where: { planId: plan.id, programId: null },
+    });
+    const standardPresent = new Set(standard.map((item) => item.titleEn));
+    const missingStandard = STANDARD_PREP.filter((item) => !standardPresent.has(item.titleEn));
+    if (missingStandard.length) {
+      await this.prisma.weddingChecklistItem.createMany({
+        data: missingStandard.map((item, index) => checklistSeed(plan.id, null, item, standard.length + index)),
+      });
+    }
+
+    await this.prisma.weddingPlan.update({
+      where: { id: plan.id },
+      data: { listsVersion: WEDDING_LISTS_VERSION },
+    });
+
+    return this.prisma.weddingPlan.findUniqueOrThrow({
+      where: { id: plan.id },
+      include: this.planInclude(),
+    });
+  }
+
   private async reseedSideItems(planId: string, side: WeddingSideKey) {
+    await this.prisma.weddingPlan.update({
+      where: { id: planId },
+      data: { listsVersion: 0 },
+    });
     const programs = await this.prisma.weddingProgram.findMany({ where: { planId } });
     for (const program of programs) {
       await this.prisma.weddingChecklistItem.deleteMany({
         where: { programId: program.id, isCustom: false },
       });
-      const template = WEDDING_PROGRAMS.find((p) => p.key === program.key);
-      const items = template?.items[side] || [];
-      if (!items.length) continue;
-      await this.prisma.weddingChecklistItem.createMany({
-        data: items.map((item, index) => ({
-          planId,
-          programId: program.id,
-          kind: item.kind as WeddingItemKind,
-          titleEn: item.titleEn,
-          titleMr: item.titleMr,
-          quantity: item.quantity || null,
-          sortOrder: index + 1,
-        })),
-      });
     }
+    const plan = await this.prisma.weddingPlan.findUniqueOrThrow({ where: { id: planId } });
+    await this.ensureLists({ ...plan, side, listsVersion: 0 });
   }
 
   private async requirePlan(user: AuthenticatedUser) {

@@ -47,6 +47,7 @@ export function AppDateInput({
   onChange,
   title = 'Choose a date',
   placeholder = 'Select date',
+  saveLabel = 'Save date',
   locale = 'en-IN',
   minDate,
 }) {
@@ -136,9 +137,13 @@ export function AppDateInput({
                       onChange?.(draft);
                       setOpen(false);
                     }}
-                    className="w-full min-h-[52px] rounded-2xl bg-[#6B1428] text-white text-[15px] font-semibold shadow-[0_8px_20px_rgba(107,20,40,0.28)] disabled:opacity-50"
+                    className={`w-full min-h-[52px] rounded-2xl text-[15px] font-semibold ${
+                      draft
+                        ? 'bg-[#6B1428] text-white shadow-[0_8px_20px_rgba(107,20,40,0.28)]'
+                        : 'bg-[#E8DDD4] text-[#7A5C20]'
+                    }`}
                   >
-                    Save
+                    {saveLabel}
                   </button>
                 </div>
               </div>

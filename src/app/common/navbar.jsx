@@ -6,7 +6,7 @@ import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { getMobileTabBarForRole, isMobileNavActive } from './navConfig';
-import { resolveAppMode } from './appMode';
+import { APP_MODE_WEDDING, resolveAppMode } from './appMode';
 import { navigateAppTab } from './navigateAppTab';
 import { DiscoverTabIcon, DISCOVER_IG_LABEL_CLASS } from './DiscoverTabIcon';
 
@@ -198,7 +198,7 @@ function profileTabRoleLabel(role) {
   return formatUserRoleLabel(role);
 }
 
-function ProfileTabButton({ item, active, onClick, user, role }) {
+function ProfileTabButton({ item, active, onClick, user, role, weddingMode = false }) {
   const initial = userInitial(user);
   const label = profileTabRoleLabel(role);
 
@@ -209,14 +209,14 @@ function ProfileTabButton({ item, active, onClick, user, role }) {
       aria-current={active ? 'page' : undefined}
       aria-label={`${item.label}, ${label}`}
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
-        active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
+        active ? (weddingMode ? 'text-[#6B1428] dark:text-[#E8D5A3]' : TAB_ACTIVE_CLASS) : TAB_INACTIVE_CLASS
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8">
         <span
           className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none transition-colors ${
             active
-              ? 'text-white ring-2 ring-[#0F0F0F] dark:ring-white'
+              ? `text-white ring-2 ${weddingMode ? 'ring-[#6B1428]' : 'ring-[#0F0F0F] dark:ring-white'}`
               : 'text-[#606060] dark:text-[#AAAAAA] bg-[#E8DDD4] dark:bg-[#272727] ring-1 ring-[#C4B5A5] dark:ring-[#3F3F3F]'
           }`}
           style={active ? { background: HEADER_AVATAR_GRADIENT } : undefined}
@@ -307,15 +307,69 @@ function HomeTabIcon({ active = false, className = '' }) {
   );
 }
 
+function StrokeTabIcon({ active = false, className = '', children }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <g
+        stroke="currentColor"
+        strokeWidth={active ? 2.15 : 1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {children}
+      </g>
+    </svg>
+  );
+}
+
+function PlanTabIcon({ active = false, className = '' }) {
+  return (
+    <StrokeTabIcon active={active} className={className}>
+      <path d="M8 4h8a2 2 0 0 1 2 2v14l-6-3-6 3V6a2 2 0 0 1 2-2z" />
+      <path d="M9 9h6" />
+      <path d="M9 12.5h4" />
+    </StrokeTabIcon>
+  );
+}
+
+function FindTabIcon({ active = false, className = '' }) {
+  return (
+    <StrokeTabIcon active={active} className={className}>
+      <circle cx="11" cy="11" r="6.25" />
+      <path d="M16 16.5 20 20.5" />
+    </StrokeTabIcon>
+  );
+}
+
+function InboxTabIcon({ active = false, className = '' }) {
+  return (
+    <StrokeTabIcon active={active} className={className}>
+      <path d="M4.5 7.5h15v10.5a1.5 1.5 0 0 1-1.5 1.5h-12a1.5 1.5 0 0 1-1.5-1.5V7.5z" />
+      <path d="M4.5 7.5 12 13l7.5-5.5" />
+    </StrokeTabIcon>
+  );
+}
+
 const TAB_ICONS = {
   home: HomeTabIcon,
+  weddingHome: HomeTabIcon,
+  weddingPlan: PlanTabIcon,
+  weddingFind: FindTabIcon,
+  weddingInbox: InboxTabIcon,
 };
 
-function TabButton({ item, active, onClick }) {
+function TabButton({ item, active, onClick, weddingMode = false }) {
   const { t } = useTranslation();
   const Icon = item.icon;
   const label = t(`nav.${item.key}`, { defaultValue: item.label });
   const CustomIcon = TAB_ICONS[item.key];
+  const activeClass = weddingMode ? 'text-[#6B1428] dark:text-[#E8D5A3]' : TAB_ACTIVE_CLASS;
 
   return (
     <button
@@ -324,7 +378,7 @@ function TabButton({ item, active, onClick }) {
       aria-current={active ? 'page' : undefined}
       aria-label={item.label}
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
-        active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
+        active ? activeClass : TAB_INACTIVE_CLASS
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8">
@@ -334,7 +388,7 @@ function TabButton({ item, active, onClick }) {
           <Icon
             className="w-[22px] h-[22px]"
             strokeWidth={active ? 2 : 1.75}
-            fill={active ? 'currentColor' : 'none'}
+            fill={!weddingMode && active ? 'currentColor' : 'none'}
             aria-hidden="true"
           />
         )}
@@ -367,7 +421,8 @@ export function AppNavbar() {
   const location = useLocation();
   const { user } = useAuthContext();
   const role = user?.role || 'CANDIDATE';
-  const { left, center, right } = getMobileTabBarForRole(role, resolveAppMode(location.pathname));
+  const weddingMode = resolveAppMode(location.pathname) === APP_MODE_WEDDING;
+  const { left, center, right } = getMobileTabBarForRole(role, weddingMode ? APP_MODE_WEDDING : undefined);
 
   // Installed PWAs can keep this mounted across navigations; never paint under a thread.
   if (isChatThreadRoute(location.pathname)) {
@@ -400,6 +455,7 @@ export function AppNavbar() {
                 onClick={onClick}
                 user={user}
                 role={role}
+                weddingMode={weddingMode}
               />
             );
           }
@@ -420,6 +476,7 @@ export function AppNavbar() {
               key={item.key}
               item={item}
               active={active}
+              weddingMode={weddingMode}
               onClick={onClick}
             />
           );

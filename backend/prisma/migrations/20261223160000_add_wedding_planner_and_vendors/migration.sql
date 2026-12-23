@@ -338,3 +338,7 @@ DO $$ BEGIN
   ALTER TABLE "vendor_reviews" ADD CONSTRAINT "vendor_reviews_enquiryId_fkey"
     FOREIGN KEY ("enquiryId") REFERENCES "vendor_enquiries"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+ALTER TABLE "wedding_plans" ADD COLUMN IF NOT EXISTS "listsVersion" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "wedding_checklist_items" ADD COLUMN IF NOT EXISTS "sectionEn" TEXT;
+ALTER TABLE "wedding_checklist_items" ADD COLUMN IF NOT EXISTS "sectionMr" TEXT;

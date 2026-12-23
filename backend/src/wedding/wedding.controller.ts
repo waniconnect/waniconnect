@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Request, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -54,6 +54,12 @@ export class WeddingController {
     @Body() body: { done?: boolean; hidden?: boolean; titleEn?: string; titleMr?: string; quantity?: string | null },
   ) {
     return this.wedding.updateItem(req.user, id, body || {});
+  }
+
+  @Delete('items/:id')
+  @Roles(Role.CANDIDATE, Role.CREATOR)
+  deleteItem(@Request() req: { user: AuthenticatedUser }, @Param('id') id: string) {
+    return this.wedding.deleteItem(req.user, id);
   }
 
   @Post('items')

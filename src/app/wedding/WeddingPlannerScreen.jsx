@@ -16,6 +16,7 @@ import {
   addWeddingBudget,
   addWeddingGuest,
   addWeddingItem,
+  deleteWeddingItem,
   getWeddingPlan,
   startWeddingPlan,
   toggleWeddingGuest,
@@ -27,6 +28,7 @@ import {
 import { createVendorInvite } from '../../services/vendorService';
 import { WeddingShell } from './WeddingShell';
 import { WeddingChecklistCard, WeddingProgress } from './WeddingChecklist';
+import { WeddingItemSheet } from './WeddingItemSheet';
 import {
   weddingBtn,
   weddingCard,
@@ -77,6 +79,26 @@ function useWeddingPlanState() {
   return { data, setData, loading, error, setError, t };
 }
 
+function useChecklistEditor(setData, mr) {
+  const [editing, setEditing] = useState(null);
+
+  const saveEdit = async ({ title, quantity }) => {
+    if (!editing) return;
+    setData(await updateWeddingItem(editing.id, {
+      ...(mr ? { titleMr: title, titleEn: editing.titleEn || title } : { titleEn: title, titleMr: editing.titleMr || title }),
+      quantity: quantity || null,
+    }));
+  };
+
+  const removeItem = async (item = editing) => {
+    if (!item) return;
+    setData(await deleteWeddingItem(item.id));
+    setEditing(null);
+  };
+
+  return { editing, setEditing, saveEdit, removeItem };
+}
+
 function StartPlanCard({ data, setData, setError }) {
   const { t } = useTranslation();
   const [side, setSide] = useState(data?.inferredSide || '');
@@ -119,7 +141,7 @@ function StartPlanCard({ data, setData, setError }) {
       </div>
       <label className={`block mt-4 text-sm font-medium ${weddingHeading}`}>{t('wedding.date')}</label>
       <div className="mt-2">
-        <AppDateInput value={weddingDate} onChange={setWeddingDate} title={t('wedding.date')} placeholder={t('wedding.pickDate')} />
+        <AppDateInput value={weddingDate} onChange={setWeddingDate} title={t('wedding.date')} placeholder={t('wedding.pickDate')} saveLabel={t('wedding.saveDate')} />
       </div>
       <label className={`block mt-4 text-sm font-medium ${weddingHeading}`}>{t('wedding.city')}</label>
       <div className="mt-2">
@@ -139,19 +161,11 @@ export function WeddingPlannerScreen() {
   const [budgetTitle, setBudgetTitle] = useState('');
   const [budgetEst, setBudgetEst] = useState('');
   const [prepOpen, setPrepOpen] = useState(true);
+  const [inviteUrl, setInviteUrl] = useState('');
   const plan = data?.plan;
   const titleOf = (item) => (mr ? item.titleMr : item.titleEn);
   const nameOf = (p) => (mr ? p.nameMr : p.nameEn);
-
-  const editItem = async (item) => {
-    const next = window.prompt(t('wedding.rename'), titleOf(item));
-    if (!next) return;
-    const qty = window.prompt(t('wedding.qty'), item.quantity || '');
-    setData(await updateWeddingItem(item.id, {
-      ...(mr ? { titleMr: next } : { titleEn: next }),
-      quantity: qty == null ? item.quantity : qty,
-    }));
-  };
+  const editor = useChecklistEditor(setData, mr);
 
   return (
     <WeddingShell>
@@ -193,6 +207,7 @@ export function WeddingPlannerScreen() {
                 onChange={async (weddingDate) => setData(await updateWeddingPlan({ weddingDate }))}
                 title={t('wedding.date')}
                 placeholder={t('wedding.pickDate')}
+                saveLabel={t('wedding.saveDate')}
               />
             </div>
             {plan.nextProgramKey ? (
@@ -243,15 +258,26 @@ export function WeddingPlannerScreen() {
             {prepOpen ? (
               <div className="px-4 pb-4">
                 <WeddingChecklistCard
-                  title={t('wedding.standardPrep')}
+                  title=""
                   items={plan.standardItems || []}
                   titleOf={titleOf}
+                  mr={mr}
                   onToggle={async (item) => setData(await toggleWeddingItem(item.id, !item.done))}
-                  onEdit={editItem}
-                  onHide={async (item) => setData(await updateWeddingItem(item.id, { hidden: true }))}
+                  onEdit={editor.setEditing}
+                  onDelete={editor.removeItem}
+                  onAdd={async (title, quantity) => setData(await addWeddingItem({
+                    kind: 'STANDARD',
+                    titleEn: title,
+                    titleMr: title,
+                    quantity: quantity || undefined,
+                  }))}
+                  addPlaceholder={t('wedding.addItem')}
+                  qtyPlaceholder={t('wedding.qtyPlaceholder')}
+                  addLabel={t('wedding.add')}
                   editLabel={t('wedding.edit')}
-                  hideLabel={t('wedding.hide')}
+                  deleteLabel={t('wedding.delete')}
                   qtyLabel={t('wedding.qty')}
+                  doneLabel={t('wedding.done')}
                 />
               </div>
             ) : null}
@@ -266,8 +292,11 @@ export function WeddingPlannerScreen() {
             <ul className="mt-3 space-y-2">
               {(plan.guests || []).map((g) => (
                 <li key={g.id}>
-                  <button type="button" onClick={async () => setData(await toggleWeddingGuest(g.id))} className={`text-sm ${weddingHeading}`}>
-                    {g.attending ? '✓' : '○'} {g.name}
+                  <button type="button" onClick={async () => setData(await toggleWeddingGuest(g.id))} className="flex items-center gap-3 text-left">
+                    <span className={`w-7 h-7 rounded-md border-2 flex items-center justify-center text-xs ${g.attending ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'border-[#6B1428]/35 bg-white'}`}>
+                      {g.attending ? '✓' : ''}
+                    </span>
+                    <span className={`text-sm ${weddingHeading}`}>{g.name}</span>
                   </button>
                 </li>
               ))}
@@ -295,11 +324,41 @@ export function WeddingPlannerScreen() {
               const invite = await createVendorInvite({});
               const url = `${window.location.origin}${invite.url}`;
               try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
-              window.prompt(t('wedding.inviteCopied'), url);
+              setInviteUrl(url);
             }}
           >
             {t('wedding.inviteBusiness')}
           </button>
+          {inviteUrl ? (
+            <div className={`${weddingCard} p-4`}>
+              <p className={`text-sm font-semibold ${weddingHeading}`}>{t('wedding.inviteTitle')}</p>
+              <p className={`mt-2 text-xs break-all ${weddingMuted}`}>{inviteUrl}</p>
+              <button
+                type="button"
+                className={`${weddingBtn} mt-3`}
+                onClick={async () => {
+                  try { await navigator.clipboard.writeText(inviteUrl); } catch { /* ignore */ }
+                }}
+              >
+                {t('wedding.copyLink')}
+              </button>
+            </div>
+          ) : null}
+          <WeddingItemSheet
+            open={Boolean(editor.editing)}
+            title={t('wedding.editItem')}
+            nameLabel={t('wedding.itemName')}
+            qtyLabel={t('wedding.qty')}
+            saveLabel={t('wedding.save')}
+            cancelLabel={t('wedding.cancel')}
+            deleteLabel={t('wedding.delete')}
+            initialName={editor.editing ? titleOf(editor.editing) : ''}
+            initialQty={editor.editing?.quantity || ''}
+            showDelete
+            onClose={() => editor.setEditing(null)}
+            onSave={editor.saveEdit}
+            onDelete={() => editor.removeItem()}
+          />
         </div>
       ) : null}
     </WeddingShell>
@@ -361,16 +420,7 @@ export function WeddingProgramScreen() {
   const plan = data?.plan;
   const program = useMemo(() => plan?.programs?.find((p) => p.key === key) || null, [plan, key]);
   const titleOf = (item) => (mr ? item.titleMr : item.titleEn);
-
-  const editItem = async (item) => {
-    const next = window.prompt(t('wedding.rename'), titleOf(item));
-    if (!next) return;
-    const qty = window.prompt(t('wedding.qty'), item.quantity || '');
-    setData(await updateWeddingItem(item.id, {
-      ...(mr ? { titleMr: next } : { titleEn: next }),
-      quantity: qty == null ? item.quantity : qty,
-    }));
-  };
+  const editor = useChecklistEditor(setData, mr);
 
   return (
     <WeddingShell showModeSwitcher={false}>
@@ -404,8 +454,9 @@ export function WeddingProgramScreen() {
             <AppDateInput
               value={toIso(program.eventDate)}
               onChange={async (eventDate) => setData(await updateWeddingProgram(program.key, { eventDate: eventDate || null }))}
-              title={t('wedding.date')}
+              title={t('wedding.programDate')}
               placeholder={t('wedding.pickDate')}
+              saveLabel={t('wedding.saveDate')}
             />
             <AppTimeInput
               value={program.eventTime || ''}
@@ -431,22 +482,43 @@ export function WeddingProgramScreen() {
               title={kind === 'SAMAGRI' ? t('wedding.samagri') : t('wedding.tasks')}
               items={program.items.filter((item) => item.kind === kind)}
               titleOf={titleOf}
+              mr={mr}
               onToggle={async (item) => setData(await toggleWeddingItem(item.id, !item.done))}
-              onEdit={editItem}
-              onHide={async (item) => setData(await updateWeddingItem(item.id, { hidden: true }))}
+              onEdit={editor.setEditing}
+              onDelete={editor.removeItem}
               addPlaceholder={t('wedding.addItem')}
+              qtyPlaceholder={t('wedding.qtyPlaceholder')}
               addLabel={t('wedding.add')}
-              onAdd={async (title) => setData(await addWeddingItem({
+              onAdd={async (title, quantity) => setData(await addWeddingItem({
                 programKey: program.key,
                 kind,
                 titleEn: title,
                 titleMr: title,
+                quantity: quantity || undefined,
+                sectionEn: kind === 'SAMAGRI' ? 'Added by family' : 'Prep',
+                sectionMr: kind === 'SAMAGRI' ? 'कुटुंबाने जोडले' : 'तयारी',
               }))}
               editLabel={t('wedding.edit')}
-              hideLabel={t('wedding.hide')}
+              deleteLabel={t('wedding.delete')}
               qtyLabel={t('wedding.qty')}
+              doneLabel={t('wedding.done')}
             />
           ))}
+          <WeddingItemSheet
+            open={Boolean(editor.editing)}
+            title={t('wedding.editItem')}
+            nameLabel={t('wedding.itemName')}
+            qtyLabel={t('wedding.qty')}
+            saveLabel={t('wedding.save')}
+            cancelLabel={t('wedding.cancel')}
+            deleteLabel={t('wedding.delete')}
+            initialName={editor.editing ? titleOf(editor.editing) : ''}
+            initialQty={editor.editing?.quantity || ''}
+            showDelete
+            onClose={() => editor.setEditing(null)}
+            onSave={editor.saveEdit}
+            onDelete={() => editor.removeItem()}
+          />
         </div>
       ) : null}
     </WeddingShell>

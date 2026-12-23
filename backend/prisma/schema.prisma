@@ -1907,6 +1907,7 @@ model WeddingPlan {
   weddingDate  DateTime?
   city         String?
   budgetTotal  Int?
+  listsVersion Int         @default(0)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   programs     WeddingProgram[]
@@ -1948,6 +1949,8 @@ model WeddingChecklistItem {
   kind       WeddingItemKind
   titleEn    String
   titleMr    String
+  sectionEn  String?
+  sectionMr  String?
   quantity   String?
   done       Boolean         @default(false)
   hidden     Boolean         @default(false)

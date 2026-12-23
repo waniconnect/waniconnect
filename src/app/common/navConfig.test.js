@@ -28,4 +28,9 @@ describe('wedding mode navigation', () => {
     expect(isMobileNavActive('/wedding/program/saakharpuda', '/wedding/plan')).toBe(true);
     expect(isMobileNavActive('/wedding', '/wedding')).toBe(true);
   });
+
+  test('new Wani list programs keep the plan tab active', () => {
+    expect(isMobileNavActive('/wedding/program/dev-deepavali', '/wedding/plan')).toBe(true);
+    expect(isMobileNavActive('/wedding/program/saptapadi', '/wedding/plan')).toBe(true);
+  });
 });
