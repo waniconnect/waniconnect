@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../context/AuthContext';
@@ -9,6 +10,7 @@ import { getMobileTabBarForRole, isMobileNavActive } from './navConfig';
 import { APP_MODE_WEDDING, resolveAppMode } from './appMode';
 import { navigateAppTab } from './navigateAppTab';
 import { DiscoverTabIcon, DISCOVER_IG_LABEL_CLASS } from './DiscoverTabIcon';
+import { nextTabBarCompact, prefersReducedTabBarMotion } from './liquidTabBar';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
@@ -224,7 +226,7 @@ function ProfileTabButton({ item, active, onClick, user, role, weddingMode = fal
           {initial}
         </span>
       </span>
-      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
+      <span className={`wani-tab-label text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
         {label}
       </span>
     </button>
@@ -246,7 +248,7 @@ function DiscoverTabButton({ item, active, onClick }) {
         <DiscoverTabIcon active={active} variant="tab" />
       </span>
       <span
-        className={`text-[10px] leading-none truncate max-w-full px-0.5 ${
+        className={`wani-tab-label text-[10px] leading-none truncate max-w-full px-0.5 ${
           active
             ? `font-medium tracking-tight ${DISCOVER_IG_LABEL_CLASS}`
             : 'font-normal'
@@ -393,13 +395,13 @@ function TabButton({ item, active, onClick, weddingMode = false }) {
           />
         )}
         {item.badge ? (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-black">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-white/80 dark:ring-black/50">
             {item.badge}
           </span>
         ) : null}
       </span>
 
-      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
+      <span className={`wani-tab-label text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
         {label}
       </span>
     </button>
@@ -415,6 +417,8 @@ export function isChatThreadRoute(pathname = '') {
  * Mobile PWA tab bar — in-flow flex child (not `position: fixed`).
  * Parent must be a column `.wani-app-shell` so cream `paddingBottom` reaches the
  * home indicator on iOS standalone (where 100dvh alone leaves a bottom gap).
+ * The visible bar is a floating liquid-glass capsule; the dock stays in flow so
+ * page scroll areas and snap heights do not change.
  */
 export function AppNavbar() {
   const navigate = useNavigate();
@@ -423,9 +427,72 @@ export function AppNavbar() {
   const role = user?.role || 'CANDIDATE';
   const weddingMode = resolveAppMode(location.pathname) === APP_MODE_WEDDING;
   const { left, center, right } = getMobileTabBarForRole(role, weddingMode ? APP_MODE_WEDDING : undefined);
+  const pillRef = useRef(null);
+  const scrollTops = useRef(new WeakMap());
+  const [compact, setCompact] = useState(false);
+  const [lens, setLens] = useState({ x: 0, w: 0, ready: false });
+  const [lensMoving, setLensMoving] = useState(false);
+  const hideBar = isChatThreadRoute(location.pathname);
+
+  useEffect(() => {
+    setCompact(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (hideBar) return undefined;
+    const pill = pillRef.current;
+    const shell = pill?.closest('.wani-app-shell');
+    if (!shell) return undefined;
+
+    const onScroll = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const top = target.scrollTop;
+      const previous = scrollTops.current.has(target) ? scrollTops.current.get(target) : top;
+      scrollTops.current.set(target, top);
+      setCompact((current) => nextTabBarCompact(current, top, top - previous));
+    };
+
+    shell.addEventListener('scroll', onScroll, true);
+    return () => shell.removeEventListener('scroll', onScroll, true);
+  }, [hideBar, location.pathname]);
+
+  useLayoutEffect(() => {
+    if (hideBar) return undefined;
+    const pill = pillRef.current;
+    if (!pill) return undefined;
+
+    const measure = () => {
+      const active = pill.querySelector('[aria-current="page"]');
+      if (!active) {
+        setLens((current) => ({ ...current, ready: false }));
+        return;
+      }
+      const pillBox = pill.getBoundingClientRect();
+      const tabBox = active.getBoundingClientRect();
+      const inset = Math.min(6, tabBox.width * 0.08);
+      setLens({
+        x: tabBox.left - pillBox.left + inset,
+        w: Math.max(0, tabBox.width - inset * 2),
+        ready: true,
+      });
+    };
+
+    measure();
+    setLensMoving(true);
+    const settle = window.setTimeout(() => setLensMoving(false), prefersReducedTabBarMotion() ? 0 : 420);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(pill);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.clearTimeout(settle);
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [hideBar, location.pathname, compact, role, weddingMode]);
 
   // Installed PWAs can keep this mounted across navigations; never paint under a thread.
-  if (isChatThreadRoute(location.pathname)) {
+  if (hideBar) {
     return null;
   }
 
@@ -433,15 +500,25 @@ export function AppNavbar() {
 
   return (
     <nav
-      className="lg:hidden shrink-0 z-40 bg-background dark:bg-black border-t border-[#E8DDD4]/90 dark:border-[#272727]"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      className="wani-liquid-dock lg:hidden shrink-0 z-40"
+      style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom, 0px))' }}
       aria-label="Primary"
       data-wani-pwa-tabbar
+      data-compact={compact ? 'true' : 'false'}
     >
       <div
-        className="mx-auto max-w-lg flex items-stretch px-0.5"
-        style={{ height: PROFILE_PWA_TAB_NAV_HEIGHT }}
+        ref={pillRef}
+        className={`wani-liquid-tabbar${compact ? ' is-compact' : ''}${weddingMode ? ' is-wedding' : ''}`}
+        style={{ height: compact ? '3.15rem' : PROFILE_PWA_TAB_NAV_HEIGHT }}
       >
+        <span
+          className={`wani-liquid-lens${lens.ready ? ' is-ready' : ''}${lensMoving ? ' is-moving' : ''}`}
+          style={{
+            width: lens.w,
+            transform: `translate3d(${lens.x}px, -50%, 0) scaleX(${lensMoving && lens.ready ? 1.12 : 1})`,
+          }}
+          aria-hidden="true"
+        />
         {tabs.map((item) => {
           const active = isMobileNavActive(location.pathname, item.path);
           const onClick = () => navigateAppTab(navigate, item.path, { pathname: location.pathname });
