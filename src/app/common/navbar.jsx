@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../context/AuthContext';
@@ -10,7 +10,17 @@ import { getMobileTabBarForRole, isMobileNavActive } from './navConfig';
 import { APP_MODE_WEDDING, resolveAppMode } from './appMode';
 import { navigateAppTab } from './navigateAppTab';
 import { DiscoverTabIcon, DISCOVER_IG_LABEL_CLASS } from './DiscoverTabIcon';
-import { nextTabBarCompact, prefersReducedTabBarMotion } from './liquidTabBar';
+import {
+  TAB_BAR_DRAG_THRESHOLD,
+  lensFollowingPointer,
+  measureTabLens,
+  nearestTabIndex,
+  nextTabBarCompact,
+  prefersReducedTabBarMotion,
+  readTabLensMemory,
+  stepLiquidLens,
+  writeTabLensMemory,
+} from './liquidTabBar';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
@@ -193,24 +203,25 @@ function userInitial(user) {
 
 /** Tab label under profile avatar — role name (Candidate / Creator). */
 /** YouTube-style tab contrast: near-black / white active, mid-gray inactive. */
-const TAB_ACTIVE_CLASS = 'text-[#0F0F0F] dark:text-white';
-const TAB_INACTIVE_CLASS = 'text-[#606060] dark:text-[#AAAAAA]';
+const TAB_ACTIVE_CLASS = 'text-[#111111] dark:text-white';
+const TAB_INACTIVE_CLASS = 'text-[#8E8E93] dark:text-[#8E8E93]';
 
 function profileTabRoleLabel(role) {
   return formatUserRoleLabel(role);
 }
 
-function ProfileTabButton({ item, active, onClick, user, role, weddingMode = false }) {
+function ProfileTabButton({ item, active, selected = active, onClick, user, role, weddingMode = false }) {
   const initial = userInitial(user);
   const label = profileTabRoleLabel(role);
 
   return (
     <button
       type="button"
+      data-wani-tab=""
       onClick={onClick}
-      aria-current={active ? 'page' : undefined}
+      aria-current={selected ? 'page' : undefined}
       aria-label={`${item.label}, ${label}`}
-      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors py-1.5 ${
         active ? (weddingMode ? 'text-[#6B1428] dark:text-[#E8D5A3]' : TAB_ACTIVE_CLASS) : TAB_INACTIVE_CLASS
       }`}
     >
@@ -219,7 +230,7 @@ function ProfileTabButton({ item, active, onClick, user, role, weddingMode = fal
           className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none transition-colors ${
             active
               ? `text-white ring-2 ${weddingMode ? 'ring-[#6B1428]' : 'ring-[#0F0F0F] dark:ring-white'}`
-              : 'text-[#606060] dark:text-[#AAAAAA] bg-[#E8DDD4] dark:bg-[#272727] ring-1 ring-[#C4B5A5] dark:ring-[#3F3F3F]'
+              : 'text-[#8E8E93] dark:text-[#8E8E93] bg-[#E5E5EA] dark:bg-[#3A3A3C] ring-1 ring-[#D1D1D6] dark:ring-[#48484A]'
           }`}
           style={active ? { background: HEADER_AVATAR_GRADIENT } : undefined}
         >
@@ -233,14 +244,15 @@ function ProfileTabButton({ item, active, onClick, user, role, weddingMode = fal
   );
 }
 
-function DiscoverTabButton({ item, active, onClick }) {
+function DiscoverTabButton({ item, active, selected = active, onClick }) {
   return (
     <button
       type="button"
+      data-wani-tab=""
       onClick={onClick}
-      aria-current={active ? 'page' : undefined}
+      aria-current={selected ? 'page' : undefined}
       aria-label={item.label}
-      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors py-1.5 ${
         active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
       }`}
     >
@@ -366,7 +378,7 @@ const TAB_ICONS = {
   weddingInbox: InboxTabIcon,
 };
 
-function TabButton({ item, active, onClick, weddingMode = false }) {
+function TabButton({ item, active, selected = active, onClick, weddingMode = false }) {
   const { t } = useTranslation();
   const Icon = item.icon;
   const label = t(`nav.${item.key}`, { defaultValue: item.label });
@@ -376,10 +388,11 @@ function TabButton({ item, active, onClick, weddingMode = false }) {
   return (
     <button
       type="button"
+      data-wani-tab=""
       onClick={onClick}
-      aria-current={active ? 'page' : undefined}
+      aria-current={selected ? 'page' : undefined}
       aria-label={item.label}
-      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors py-1.5 ${
         active ? activeClass : TAB_INACTIVE_CLASS
       }`}
     >
@@ -429,13 +442,67 @@ export function AppNavbar() {
   const { left, center, right } = getMobileTabBarForRole(role, weddingMode ? APP_MODE_WEDDING : undefined);
   const pillRef = useRef(null);
   const scrollTops = useRef(new WeakMap());
+  const lensRef = useRef(readTabLensMemory() || { x: 0, w: 0, ready: false });
+  const targetRef = useRef(null);
+  const rafRef = useRef(0);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
   const [compact, setCompact] = useState(false);
-  const [lens, setLens] = useState({ x: 0, w: 0, ready: false });
+  const [lens, setLens] = useState(() => readTabLensMemory() || { x: 0, w: 0, ready: false });
   const [lensMoving, setLensMoving] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(null);
   const hideBar = isChatThreadRoute(location.pathname);
+  const tabs = [...left, ...(center ? [center] : []), ...right];
+
+  const publishLens = useCallback((next) => {
+    lensRef.current = next;
+    setLens(next);
+    writeTabLensMemory(next);
+  }, []);
+
+  const stopSpring = useCallback(() => {
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+  }, []);
+
+  const springTo = useCallback((target) => {
+    targetRef.current = target;
+    stopSpring();
+    if (!lensRef.current.ready || prefersReducedTabBarMotion()) {
+      publishLens({ ...target, ready: true });
+      setLensMoving(false);
+      return;
+    }
+    setLensMoving(true);
+    const tick = () => {
+      const goal = targetRef.current;
+      if (!goal) return;
+      const next = stepLiquidLens(lensRef.current, goal);
+      publishLens({ x: next.x, w: next.w, ready: true });
+      if (next.done) {
+        rafRef.current = 0;
+        setLensMoving(false);
+        return;
+      }
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+    rafRef.current = window.requestAnimationFrame(tick);
+  }, [publishLens, stopSpring]);
+
+  const measureActiveLens = useCallback(() => {
+    const pill = pillRef.current;
+    if (!pill) return null;
+    const active = pill.querySelector('[aria-current="page"]');
+    if (!active) return null;
+    return measureTabLens(pill.getBoundingClientRect(), active.getBoundingClientRect());
+  }, []);
 
   useEffect(() => {
     setCompact(false);
+    setPreviewIndex(null);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -462,41 +529,100 @@ export function AppNavbar() {
     const pill = pillRef.current;
     if (!pill) return undefined;
 
-    const measure = () => {
-      const active = pill.querySelector('[aria-current="page"]');
-      if (!active) {
-        setLens((current) => ({ ...current, ready: false }));
+    const settleToActive = () => {
+      if (dragRef.current?.dragging) return;
+      const measured = measureActiveLens();
+      if (!measured) {
+        publishLens({ ...lensRef.current, ready: false });
         return;
       }
-      const pillBox = pill.getBoundingClientRect();
-      const tabBox = active.getBoundingClientRect();
-      const inset = Math.min(6, tabBox.width * 0.08);
-      setLens({
-        x: tabBox.left - pillBox.left + inset,
-        w: Math.max(0, tabBox.width - inset * 2),
-        ready: true,
-      });
+      springTo(measured);
     };
 
-    measure();
-    setLensMoving(true);
-    const settle = window.setTimeout(() => setLensMoving(false), prefersReducedTabBarMotion() ? 0 : 420);
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    settleToActive();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(settleToActive) : null;
     observer?.observe(pill);
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', settleToActive);
     return () => {
-      window.clearTimeout(settle);
       observer?.disconnect();
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', settleToActive);
+      writeTabLensMemory(lensRef.current);
+      stopSpring();
     };
-  }, [hideBar, location.pathname, compact, role, weddingMode]);
+  }, [hideBar, location.pathname, compact, role, weddingMode, measureActiveLens, publishLens, springTo, stopSpring]);
+
+  const tabCenters = () => {
+    const pill = pillRef.current;
+    if (!pill) return [];
+    return [...pill.querySelectorAll('[data-wani-tab]')].map((tab) => {
+      const box = tab.getBoundingClientRect();
+      return box.left + box.width / 2;
+    });
+  };
+
+  const onPointerDown = (event) => {
+    if (event.button != null && event.button !== 0) return;
+    suppressClickRef.current = false;
+    dragRef.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      dragging: false,
+    };
+  };
+
+  const onPointerMove = (event) => {
+    const drag = dragRef.current;
+    const pill = pillRef.current;
+    if (!drag || drag.id !== event.pointerId || !pill) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.dragging) {
+      if (Math.abs(dx) < TAB_BAR_DRAG_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return;
+      drag.dragging = true;
+      suppressClickRef.current = true;
+      setDragging(true);
+      stopSpring();
+      try {
+        pill.setPointerCapture(event.pointerId);
+      } catch {
+        // Some browsers reject capture after the pointer already moved.
+      }
+    }
+    event.preventDefault();
+    const width = lensRef.current.w || measureActiveLens()?.w || 56;
+    publishLens(lensFollowingPointer(pill.getBoundingClientRect(), event.clientX, width));
+    setPreviewIndex(nearestTabIndex(tabCenters(), event.clientX));
+    setLensMoving(true);
+  };
+
+  const finishDrag = (event) => {
+    const drag = dragRef.current;
+    if (!drag || (event && drag.id !== event.pointerId)) return;
+    dragRef.current = null;
+    if (!drag.dragging) return;
+    setDragging(false);
+    const index = nearestTabIndex(tabCenters(), event?.clientX ?? drag.startX);
+    setPreviewIndex(index);
+    const item = tabs[index];
+    const measured = measureActiveLens();
+    if (item && !isMobileNavActive(location.pathname, item.path)) {
+      navigateAppTab(navigate, item.path, { pathname: location.pathname });
+      return;
+    }
+    if (measured) springTo(measured);
+    setPreviewIndex(null);
+  };
+
+  const onTabClick = (path) => {
+    if (suppressClickRef.current) return;
+    navigateAppTab(navigate, path, { pathname: location.pathname });
+  };
 
   // Installed PWAs can keep this mounted across navigations; never paint under a thread.
   if (hideBar) {
     return null;
   }
-
-  const tabs = [...left, ...(center ? [center] : []), ...right];
 
   return (
     <nav
@@ -510,18 +636,29 @@ export function AppNavbar() {
         ref={pillRef}
         className={`wani-liquid-tabbar${compact ? ' is-compact' : ''}${weddingMode ? ' is-wedding' : ''}`}
         style={{ height: compact ? '3.15rem' : PROFILE_PWA_TAB_NAV_HEIGHT }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onClickCapture={(event) => {
+          if (!suppressClickRef.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClickRef.current = false;
+        }}
       >
         <span
-          className={`wani-liquid-lens${lens.ready ? ' is-ready' : ''}${lensMoving ? ' is-moving' : ''}`}
+          className={`wani-liquid-lens${lens.ready ? ' is-ready' : ''}${lensMoving ? ' is-moving' : ''}${dragging ? ' is-dragging' : ''}`}
           style={{
             width: lens.w,
-            transform: `translate3d(${lens.x}px, -50%, 0) scaleX(${lensMoving && lens.ready ? 1.12 : 1})`,
+            transform: `translate3d(${lens.x}px, -50%, 0)`,
           }}
           aria-hidden="true"
         />
-        {tabs.map((item) => {
-          const active = isMobileNavActive(location.pathname, item.path);
-          const onClick = () => navigateAppTab(navigate, item.path, { pathname: location.pathname });
+        {tabs.map((item, index) => {
+          const selected = isMobileNavActive(location.pathname, item.path);
+          const active = previewIndex == null ? selected : previewIndex === index;
+          const onClick = () => onTabClick(item.path);
 
           if (item.profileTab) {
             return (
@@ -529,6 +666,7 @@ export function AppNavbar() {
                 key={item.key}
                 item={item}
                 active={active}
+                selected={selected}
                 onClick={onClick}
                 user={user}
                 role={role}
@@ -543,6 +681,7 @@ export function AppNavbar() {
                 key={item.key}
                 item={item}
                 active={active}
+                selected={selected}
                 onClick={onClick}
               />
             );
@@ -553,6 +692,7 @@ export function AppNavbar() {
               key={item.key}
               item={item}
               active={active}
+              selected={selected}
               weddingMode={weddingMode}
               onClick={onClick}
             />
