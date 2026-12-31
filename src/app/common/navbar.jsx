@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { getMyProfile } from '../../services/profileService';
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../context/AuthContext';
@@ -201,6 +202,13 @@ function userInitial(user) {
   return name.charAt(0).toUpperCase();
 }
 
+function primaryProfilePhotoUrl(profile) {
+  const photos = Array.isArray(profile?.photos) ? profile.photos : [];
+  const primary = photos.find((photo) => photo?.isPrimary && String(photo?.url || '').trim())
+    || photos.find((photo) => String(photo?.url || '').trim());
+  return String(primary?.url || '').trim();
+}
+
 /** Tab label under profile avatar — role name (Candidate / Creator). */
 /** YouTube-style tab contrast: near-black / white active, mid-gray inactive. */
 const TAB_ACTIVE_CLASS = 'text-[#111111] dark:text-white';
@@ -210,9 +218,11 @@ function profileTabRoleLabel(role) {
   return formatUserRoleLabel(role);
 }
 
-function ProfileTabButton({ item, active, selected = active, onClick, user, role, weddingMode = false }) {
+function ProfileTabButton({ item, active, selected = active, onClick, user, role, photoUrl = '', weddingMode = false }) {
   const initial = userInitial(user);
   const label = profileTabRoleLabel(role);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const showPhoto = Boolean(photoUrl) && !photoFailed;
 
   return (
     <button
@@ -221,23 +231,32 @@ function ProfileTabButton({ item, active, selected = active, onClick, user, role
       onClick={onClick}
       aria-current={selected ? 'page' : undefined}
       aria-label={`${item.label}, ${label}`}
-      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors py-1.5 ${
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[2px] touch-manipulation select-none transition-colors py-1 ${
         active ? (weddingMode ? 'text-[#6B1428] dark:text-[#E8D5A3]' : TAB_ACTIVE_CLASS) : TAB_INACTIVE_CLASS
       }`}
     >
-      <span className="relative inline-flex items-center justify-center w-11 h-8">
-        <span
-          className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none transition-colors ${
-            active
-              ? `text-white ring-2 ${weddingMode ? 'ring-[#6B1428]' : 'ring-[#0F0F0F] dark:ring-white'}`
-              : 'text-[#8E8E93] dark:text-[#8E8E93] bg-[#E5E5EA] dark:bg-[#3A3A3C] ring-1 ring-[#D1D1D6] dark:ring-[#48484A]'
-          }`}
-          style={active ? { background: HEADER_AVATAR_GRADIENT } : undefined}
-        >
-          {initial}
-        </span>
+      <span className="relative inline-flex items-center justify-center w-11 h-7">
+        {showPhoto ? (
+          <img
+            src={photoUrl}
+            alt=""
+            className={`w-[26px] h-[26px] rounded-full object-cover ${active ? 'ring-[1.5px] ring-white/90' : ''}`}
+            onError={() => setPhotoFailed(true)}
+          />
+        ) : (
+          <span
+            className={`w-[26px] h-[26px] rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none transition-colors ${
+              active
+                ? `text-white ring-[1.5px] ${weddingMode ? 'ring-[#6B1428]' : 'ring-white/90'}`
+                : 'text-[#8E8E93] dark:text-[#8E8E93] bg-[#E5E5EA] dark:bg-[#3A3A3C]'
+            }`}
+            style={active ? { background: HEADER_AVATAR_GRADIENT } : undefined}
+          >
+            {initial}
+          </span>
+        )}
       </span>
-      <span className={`wani-tab-label text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
+      <span className={`wani-tab-label text-[11px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
         {label}
       </span>
     </button>
@@ -252,15 +271,15 @@ function DiscoverTabButton({ item, active, selected = active, onClick }) {
       onClick={onClick}
       aria-current={selected ? 'page' : undefined}
       aria-label={item.label}
-      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors py-1.5 ${
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[2px] touch-manipulation select-none transition-colors py-1 ${
         active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
       }`}
     >
-      <span className="relative inline-flex items-center justify-center w-11 h-8 shrink-0">
-        <DiscoverTabIcon active={active} variant="tab" />
+      <span className="relative inline-flex items-center justify-center w-11 h-7 shrink-0">
+        <DiscoverTabIcon active={active} variant="tab" className="!w-[26px] !h-[26px]" />
       </span>
       <span
-        className={`wani-tab-label text-[10px] leading-none truncate max-w-full px-0.5 ${
+        className={`wani-tab-label text-[11px] leading-none truncate max-w-full px-0.5 ${
           active
             ? `font-medium tracking-tight ${DISCOVER_IG_LABEL_CLASS}`
             : 'font-normal'
@@ -392,18 +411,18 @@ function TabButton({ item, active, selected = active, onClick, weddingMode = fal
       onClick={onClick}
       aria-current={selected ? 'page' : undefined}
       aria-label={item.label}
-      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors py-1.5 ${
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[2px] touch-manipulation select-none transition-colors py-1 ${
         active ? activeClass : TAB_INACTIVE_CLASS
       }`}
     >
-      <span className="relative inline-flex items-center justify-center w-11 h-8">
+      <span className="relative inline-flex items-center justify-center w-11 h-7">
         {CustomIcon ? (
-          <CustomIcon active={active} className="w-[22px] h-[22px]" />
+          <CustomIcon active={active} className="w-[25px] h-[25px]" />
         ) : (
           <Icon
-            className="w-[22px] h-[22px]"
-            strokeWidth={active ? 2 : 1.75}
-            fill={!weddingMode && active ? 'currentColor' : 'none'}
+            className="w-[25px] h-[25px]"
+            strokeWidth={active ? 2.15 : 1.7}
+            fill="none"
             aria-hidden="true"
           />
         )}
@@ -414,7 +433,7 @@ function TabButton({ item, active, selected = active, onClick, weddingMode = fal
         ) : null}
       </span>
 
-      <span className={`wani-tab-label text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
+      <span className={`wani-tab-label text-[11px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
         {label}
       </span>
     </button>
@@ -454,6 +473,35 @@ export function AppNavbar() {
   const [previewIndex, setPreviewIndex] = useState(null);
   const hideBar = isChatThreadRoute(location.pathname);
   const tabs = [...left, ...(center ? [center] : []), ...right];
+  const [tabPhotoUrl, setTabPhotoUrl] = useState(() => {
+    try {
+      return sessionStorage.getItem('wani.tabPhoto') || '';
+    } catch {
+      return '';
+    }
+  });
+
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let cancelled = false;
+    getMyProfile()
+      .then((profile) => {
+        if (cancelled) return;
+        const ownProfile = !profile?.candidateUserId || profile.candidateUserId === user.id || role === 'CANDIDATE';
+        const url = ownProfile ? primaryProfilePhotoUrl(profile) : '';
+        setTabPhotoUrl(url);
+        try {
+          if (url) sessionStorage.setItem('wani.tabPhoto', url);
+          else sessionStorage.removeItem('wani.tabPhoto');
+        } catch {
+          // Ignore storage failures; the tab can still show the photo for this session.
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, role]);
 
   const publishLens = useCallback((next) => {
     lensRef.current = next;
@@ -627,7 +675,7 @@ export function AppNavbar() {
   return (
     <nav
       className="wani-liquid-dock lg:hidden shrink-0 z-40"
-      style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom, 0px))' }}
+      style={{ paddingBottom: 'max(0.7rem, env(safe-area-inset-bottom, 0px))' }}
       aria-label="Primary"
       data-wani-pwa-tabbar
       data-compact={compact ? 'true' : 'false'}
@@ -635,7 +683,7 @@ export function AppNavbar() {
       <div
         ref={pillRef}
         className={`wani-liquid-tabbar${compact ? ' is-compact' : ''}${weddingMode ? ' is-wedding' : ''}`}
-        style={{ height: compact ? '3.15rem' : PROFILE_PWA_TAB_NAV_HEIGHT }}
+        style={{ height: compact ? '3.35rem' : PROFILE_PWA_TAB_NAV_HEIGHT }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={finishDrag}
@@ -670,6 +718,7 @@ export function AppNavbar() {
                 onClick={onClick}
                 user={user}
                 role={role}
+                photoUrl={tabPhotoUrl}
                 weddingMode={weddingMode}
               />
             );

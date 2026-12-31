@@ -43,7 +43,7 @@ export function clearTabLensMemory() {
 }
 
 export function measureTabLens(pillBox, tabBox) {
-  const inset = 3;
+  const inset = 4;
   return {
     x: tabBox.left - pillBox.left + inset,
     w: Math.max(36, tabBox.width - inset * 2),

@@ -1,5 +1,5 @@
 /** Bottom tab nav height (matches AppNavbar mobile). Kept for shared consumers. */
-export const PROFILE_PWA_TAB_NAV_HEIGHT = '3.75rem';
+export const PROFILE_PWA_TAB_NAV_HEIGHT = '4.15rem';
 
 /** Fixed action dock height above the home indicator. */
 export const PROFILE_PWA_DOCK_HEIGHT = '4.25rem';

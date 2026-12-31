@@ -183,7 +183,7 @@ html[data-keyboard-open] [data-chat-composer] {
  * page scrollers keep their height; only the capsule is restyled.
  */
 .wani-liquid-dock {
-  padding: 0.4rem 0.7rem 0;
+  padding: 0.55rem 0.85rem 0;
   background: transparent;
 }
 
@@ -194,19 +194,18 @@ html[data-keyboard-open] [data-chat-composer] {
   width: 100%;
   max-width: 32rem;
   margin: 0 auto;
-  padding: 0 0.28rem;
+  padding: 0 0.22rem;
   overflow: hidden;
   border-radius: 999px;
-  border: 0.5px solid rgba(255, 255, 255, 0.78);
+  border: 0.5px solid rgba(255, 255, 255, 0.7);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.18)),
-    rgba(246, 246, 248, 0.42);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.16)),
+    rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.86),
-    inset 0 -0.5px 0 rgba(0, 0, 0, 0.06);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  backdrop-filter: blur(28px) saturate(1.8);
+    0 8px 24px rgba(0, 0, 0, 0.1),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(36px) saturate(1.9);
+  backdrop-filter: blur(36px) saturate(1.9);
   touch-action: none;
   transition:
     width 340ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -226,14 +225,13 @@ html[data-keyboard-open] [data-chat-composer] {
 }
 
 .dark .wani-liquid-tabbar {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.18);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)),
-    rgba(44, 44, 46, 0.55);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(28, 28, 30, 0.38);
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -0.5px 0 rgba(0, 0, 0, 0.4);
+    0 10px 28px rgba(0, 0, 0, 0.35),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
 .dark .wani-liquid-tabbar.is-wedding {
@@ -249,8 +247,8 @@ html[data-keyboard-open] [data-chat-composer] {
   pointer-events: none;
   opacity: 0;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.28)),
-    rgba(120, 120, 128, 0.16);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.22)),
+    rgba(120, 120, 128, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.78),
     inset 0 -1px 0 rgba(0, 0, 0, 0.04),
@@ -298,11 +296,10 @@ html[data-keyboard-open] [data-chat-composer] {
 
 .dark .wani-liquid-lens {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08)),
-    rgba(120, 120, 128, 0.28);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08)),
+    rgba(142, 142, 147, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
 }
 
 .dark .wani-liquid-lens.is-moving,
@@ -336,7 +333,7 @@ html[data-keyboard-open] [data-chat-composer] {
   }
 
   .dark .wani-liquid-tabbar {
-    background: rgba(44, 44, 46, 0.96);
+    background: rgba(28, 28, 30, 0.94);
   }
 }
 

@@ -59,7 +59,7 @@ export function DiscoverTabIcon({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`${dim} shrink-0 transition-colors duration-200 ${
-        active ? 'text-transparent' : 'text-[#606060] dark:text-[#AAAAAA]'
+        active ? 'text-transparent' : 'text-[#8E8E93] dark:text-[#8E8E93]'
       } ${className}`}
       aria-hidden="true"
       {...props}

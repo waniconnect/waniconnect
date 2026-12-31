@@ -267,7 +267,7 @@ export function CommunityPipelineScreen() {
         )}
 
         {bulkCrmEnabled && bulkMode && selectedIds.size > 0 && (
-          <div className="fixed inset-x-0 z-30 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] lg:bottom-6 px-3 pointer-events-none">
+          <div className="fixed inset-x-0 z-30 bottom-[calc(4.15rem+env(safe-area-inset-bottom))] lg:bottom-6 px-3 pointer-events-none">
             <div className="pointer-events-auto mx-auto max-w-lg rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-lg px-3 py-2 flex items-center gap-2">
               <p className="text-sm font-semibold shrink-0">{selectedIds.size} selected</p>
               <Select value={bulkStatus} onValueChange={setBulkStatus}>
