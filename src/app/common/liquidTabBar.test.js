@@ -1,6 +1,7 @@
 import {
   clearTabLensMemory,
   clampLensX,
+  enlargedLensWidth,
   lensFollowingPointer,
   nearestTabIndex,
   nextTabBarCompact,
@@ -43,7 +44,12 @@ describe('liquid tab bar selection bubble', () => {
     const next = stepLiquidLens({ x: 220, w: 60 }, { x: 40, w: 60 });
     expect(next.x).toBeLessThan(220);
     expect(next.x).toBeGreaterThan(40);
-    expect(next.w).toBeGreaterThan(60);
+    expect(next.w).toBeGreaterThan(72);
+  });
+
+  test('grows the bubble while the finger slides between tabs', () => {
+    expect(enlargedLensWidth(64, 360)).toBe(110);
+    expect(enlargedLensWidth(64, 80)).toBe(72);
   });
 
   test('settles on the destination tab', () => {

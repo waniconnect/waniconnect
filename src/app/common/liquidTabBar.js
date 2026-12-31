@@ -7,6 +7,9 @@ export const TAB_BAR_TOP_RESET = 10;
 /** Finger travel before a press becomes a tab-bar drag. */
 export const TAB_BAR_DRAG_THRESHOLD = 7;
 
+/** Resting bubble grows by this factor while the finger is sliding. */
+export const TAB_LENS_DRAG_SCALE = 1.72;
+
 let tabLensMemory = null;
 
 /**
@@ -57,6 +60,13 @@ export function clampLensX(x, pillWidth, lensWidth) {
   return Math.min(max, Math.max(min, x));
 }
 
+/** Grow the resting bubble so it spans toward the neighbouring tab while sliding. */
+export function enlargedLensWidth(restWidth, pillWidth) {
+  const rest = Math.max(36, Number(restWidth) || 0);
+  const cap = Math.max(rest, (Number(pillWidth) || rest) - 8);
+  return Math.min(cap, Math.round(rest * TAB_LENS_DRAG_SCALE));
+}
+
 /** Place the bubble under the finger while dragging. */
 export function lensFollowingPointer(pillBox, clientX, lensWidth) {
   const width = Math.max(36, lensWidth || 0);
@@ -87,9 +97,9 @@ export function stepLiquidLens(current, target) {
   const fromW = Number(current?.w) || target.w;
   const dx = target.x - fromX;
   const distance = Math.abs(dx);
-  const stretch = Math.min(34, distance * 0.46);
-  const nextX = fromX + dx * 0.32;
-  const nextW = fromW + (target.w + stretch - fromW) * 0.32;
+  const stretch = Math.min(Math.max(42, target.w * 0.95), distance * 0.88);
+  const nextX = fromX + dx * 0.24;
+  const nextW = fromW + (target.w + stretch - fromW) * 0.28;
   const settled = distance < 0.45 && Math.abs(target.w - nextW) < 0.45;
   if (settled) return { x: target.x, w: target.w, ready: true, done: true };
   return { x: nextX, w: nextW, ready: true, done: false };

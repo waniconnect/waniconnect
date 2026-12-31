@@ -13,6 +13,7 @@ import { navigateAppTab } from './navigateAppTab';
 import { DiscoverTabIcon, DISCOVER_IG_LABEL_CLASS } from './DiscoverTabIcon';
 import {
   TAB_BAR_DRAG_THRESHOLD,
+  enlargedLensWidth,
   lensFollowingPointer,
   measureTabLens,
   nearestTabIndex,
@@ -503,11 +504,32 @@ export function AppNavbar() {
     };
   }, [user?.id, role]);
 
-  const publishLens = useCallback((next) => {
+  const magnifyTabsUnderLens = useCallback((next, active) => {
+    const pill = pillRef.current;
+    if (!pill) return;
+    const tabs = pill.querySelectorAll('[data-wani-tab]');
+    if (!active || !next?.ready) {
+      tabs.forEach((tab) => {
+        tab.style.transform = '';
+      });
+      return;
+    }
+    const pillBox = pill.getBoundingClientRect();
+    const left = next.x - 4;
+    const right = next.x + next.w + 4;
+    tabs.forEach((tab) => {
+      const box = tab.getBoundingClientRect();
+      const center = box.left - pillBox.left + box.width / 2;
+      tab.style.transform = center >= left && center <= right ? 'scale(1.16)' : '';
+    });
+  }, []);
+
+  const publishLens = useCallback((next, magnify = false) => {
     lensRef.current = next;
     setLens(next);
     writeTabLensMemory(next);
-  }, []);
+    magnifyTabsUnderLens(next, magnify);
+  }, [magnifyTabsUnderLens]);
 
   const stopSpring = useCallback(() => {
     if (rafRef.current) {
@@ -529,7 +551,7 @@ export function AppNavbar() {
       const goal = targetRef.current;
       if (!goal) return;
       const next = stepLiquidLens(lensRef.current, goal);
-      publishLens({ x: next.x, w: next.w, ready: true });
+      publishLens({ x: next.x, w: next.w, ready: true }, !next.done);
       if (next.done) {
         rafRef.current = 0;
         setLensMoving(false);
@@ -596,8 +618,9 @@ export function AppNavbar() {
       window.removeEventListener('resize', settleToActive);
       writeTabLensMemory(lensRef.current);
       stopSpring();
+      magnifyTabsUnderLens(lensRef.current, false);
     };
-  }, [hideBar, location.pathname, compact, role, weddingMode, measureActiveLens, publishLens, springTo, stopSpring]);
+  }, [hideBar, location.pathname, compact, role, weddingMode, magnifyTabsUnderLens, measureActiveLens, publishLens, springTo, stopSpring]);
 
   const tabCenters = () => {
     const pill = pillRef.current;
@@ -628,6 +651,7 @@ export function AppNavbar() {
     if (!drag.dragging) {
       if (Math.abs(dx) < TAB_BAR_DRAG_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return;
       drag.dragging = true;
+      drag.restW = measureActiveLens()?.w || 56;
       suppressClickRef.current = true;
       setDragging(true);
       stopSpring();
@@ -638,8 +662,10 @@ export function AppNavbar() {
       }
     }
     event.preventDefault();
-    const width = lensRef.current.w || measureActiveLens()?.w || 56;
-    publishLens(lensFollowingPointer(pill.getBoundingClientRect(), event.clientX, width));
+    const pillBox = pill.getBoundingClientRect();
+    const restW = drag.restW || lensRef.current.w || measureActiveLens()?.w || 56;
+    const width = enlargedLensWidth(restW, pillBox.width);
+    publishLens(lensFollowingPointer(pillBox, event.clientX, width), true);
     setPreviewIndex(nearestTabIndex(tabCenters(), event.clientX));
     setLensMoving(true);
   };
@@ -659,6 +685,7 @@ export function AppNavbar() {
       return;
     }
     if (measured) springTo(measured);
+    else magnifyTabsUnderLens(lensRef.current, false);
     setPreviewIndex(null);
   };
 
@@ -682,7 +709,7 @@ export function AppNavbar() {
     >
       <div
         ref={pillRef}
-        className={`wani-liquid-tabbar${compact ? ' is-compact' : ''}${weddingMode ? ' is-wedding' : ''}`}
+        className={`wani-liquid-tabbar${compact ? ' is-compact' : ''}${weddingMode ? ' is-wedding' : ''}${lensMoving || dragging ? ' is-lens-live' : ''}`}
         style={{ height: compact ? '3.35rem' : PROFILE_PWA_TAB_NAV_HEIGHT }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
