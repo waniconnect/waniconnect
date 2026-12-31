@@ -3,10 +3,12 @@ import {
   clampLensX,
   enlargedLensWidth,
   lensFollowingPointer,
+  measureTabElement,
   nearestTabIndex,
   nextTabBarCompact,
   readTabLensMemory,
   stepLiquidLens,
+  tabBubbleTint,
   writeTabLensMemory,
 } from './liquidTabBar';
 
@@ -41,10 +43,20 @@ describe('liquid tab bar selection bubble', () => {
   });
 
   test('springs from the current bubble toward the new tab', () => {
-    const next = stepLiquidLens({ x: 220, w: 60 }, { x: 40, w: 60 });
+    let next = { x: 220, w: 60 };
+    next = stepLiquidLens(next, { x: 40, w: 60 });
     expect(next.x).toBeLessThan(220);
+    expect(next.w).toBeGreaterThan(60);
+    for (let i = 0; i < 3; i += 1) next = stepLiquidLens(next, { x: 40, w: 60 });
     expect(next.x).toBeGreaterThan(40);
-    expect(next.w).toBeGreaterThan(72);
+    expect(next.w).toBeGreaterThan(70);
+  });
+
+  test('keeps a dropped frame from jumping the bubble', () => {
+    const short = stepLiquidLens({ x: 220, w: 60 }, { x: 40, w: 60 }, 16);
+    const dropped = stepLiquidLens({ x: 220, w: 60 }, { x: 40, w: 60 }, 32);
+    expect(dropped.x).toBeLessThan(short.x);
+    expect(dropped.x).toBeGreaterThan(40);
   });
 
   test('grows the bubble while the finger slides between tabs', () => {
@@ -53,8 +65,20 @@ describe('liquid tab bar selection bubble', () => {
   });
 
   test('settles on the destination tab', () => {
-    const next = stepLiquidLens({ x: 40.2, w: 60.1 }, { x: 40, w: 60 });
-    expect(next).toEqual({ x: 40, w: 60, ready: true, done: true });
+    const next = stepLiquidLens({ x: 40.2, w: 60.1, vx: 0, vw: 0 }, { x: 40, w: 60 });
+    expect(next).toEqual({ x: 40, w: 60, vx: 0, vw: 0, ready: true, done: true });
+  });
+
+  test('carries speed into the next tab instead of restarting at rest', () => {
+    const first = stepLiquidLens({ x: 40, w: 60 }, { x: 220, w: 60 }, 16);
+    const carried = stepLiquidLens(first, { x: 300, w: 60 }, 16);
+    const restarted = stepLiquidLens({ x: first.x, w: first.w }, { x: 300, w: 60 }, 16);
+    expect(carried.x).toBeGreaterThan(restarted.x);
+  });
+
+  test('tints the bubble from the screen background', () => {
+    expect(tabBubbleTint('rgb(0, 0, 0)', true)).toBe('#262626');
+    expect(tabBubbleTint('rgb(247, 243, 238)', false)).toBe('rgb(232, 224, 214)');
   });
 
   test('follows the finger and stays inside the bar', () => {
@@ -64,6 +88,12 @@ describe('liquid tab bar selection bubble', () => {
     expect(mid.x).toBeLessThan(180);
     expect(lensFollowingPointer(pill, 12, 64).x).toBe(3);
     expect(clampLensX(400, 360, 64)).toBe(293);
+  });
+
+  test('measures the tab layout box without the magnify scale', () => {
+    const pill = { };
+    const tab = { offsetLeft: 80, offsetWidth: 72 };
+    expect(measureTabElement(pill, tab)).toEqual({ x: 84, w: 64, ready: true });
   });
 
   test('picks the tab under the finger', () => {

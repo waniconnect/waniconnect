@@ -15,12 +15,14 @@ import {
   TAB_BAR_DRAG_THRESHOLD,
   enlargedLensWidth,
   lensFollowingPointer,
-  measureTabLens,
+  measureTabElement,
   nearestTabIndex,
   nextTabBarCompact,
   prefersReducedTabBarMotion,
   readTabLensMemory,
+  readTabLensMotion,
   stepLiquidLens,
+  tabBubbleTint,
   writeTabLensMemory,
 } from './liquidTabBar';
 
@@ -461,15 +463,21 @@ export function AppNavbar() {
   const weddingMode = resolveAppMode(location.pathname) === APP_MODE_WEDDING;
   const { left, center, right } = getMobileTabBarForRole(role, weddingMode ? APP_MODE_WEDDING : undefined);
   const pillRef = useRef(null);
+  const lensElRef = useRef(null);
   const scrollTops = useRef(new WeakMap());
-  const lensRef = useRef(readTabLensMemory() || { x: 0, w: 0, ready: false });
+  const lensRef = useRef(readTabLensMotion() || { x: 0, w: 0, vx: 0, vw: 0, traveling: false, ready: false });
   const targetRef = useRef(null);
   const rafRef = useRef(0);
+  const springAtRef = useRef(0);
+  const travelingRef = useRef(Boolean(readTabLensMotion()?.traveling));
   const dragRef = useRef(null);
   const suppressClickRef = useRef(false);
+  const pendingIndexRef = useRef(null);
+  const lensReadyRef = useRef(Boolean(readTabLensMemory()?.ready));
   const [compact, setCompact] = useState(false);
-  const [lens, setLens] = useState(() => readTabLensMemory() || { x: 0, w: 0, ready: false });
-  const [lensMoving, setLensMoving] = useState(false);
+  const [instantSize, setInstantSize] = useState(false);
+  const [lensReady, setLensReady] = useState(() => Boolean(readTabLensMemory()?.ready));
+  const [lensMoving, setLensMoving] = useState(() => Boolean(readTabLensMotion()?.traveling));
   const [dragging, setDragging] = useState(false);
   const [previewIndex, setPreviewIndex] = useState(null);
   const hideBar = isChatThreadRoute(location.pathname);
@@ -504,6 +512,28 @@ export function AppNavbar() {
     };
   }, [user?.id, role]);
 
+  const paintLens = useCallback((next) => {
+    const el = lensElRef.current;
+    if (!el || !next?.ready) return;
+    el.style.width = `${next.w}px`;
+    el.style.transform = `translate3d(${next.x}px, -50%, 0)`;
+  }, []);
+
+  const paintBarFill = useCallback(() => {
+    const pill = pillRef.current;
+    const lens = lensElRef.current;
+    const shell = pill?.closest('.wani-app-shell');
+    if (!pill || !shell) return;
+    const background = window.getComputedStyle(shell).backgroundColor;
+    const dark = document.documentElement.classList.contains('dark');
+    pill.style.background = background;
+    if (lens && !lens.classList.contains('is-moving') && !lens.classList.contains('is-dragging')) {
+      lens.style.background = tabBubbleTint(background, dark);
+    } else if (lens) {
+      lens.style.background = '';
+    }
+  }, []);
+
   const magnifyTabsUnderLens = useCallback((next, active) => {
     const pill = pillRef.current;
     if (!pill) return;
@@ -514,66 +544,121 @@ export function AppNavbar() {
       });
       return;
     }
-    const pillBox = pill.getBoundingClientRect();
     const left = next.x - 4;
     const right = next.x + next.w + 4;
     tabs.forEach((tab) => {
-      const box = tab.getBoundingClientRect();
-      const center = box.left - pillBox.left + box.width / 2;
-      tab.style.transform = center >= left && center <= right ? 'scale(1.16)' : '';
+      const center = tab.offsetLeft + tab.offsetWidth / 2;
+      tab.style.transform = center >= left && center <= right ? 'scale(1.12)' : '';
     });
   }, []);
 
   const publishLens = useCallback((next, magnify = false) => {
     lensRef.current = next;
-    setLens(next);
+    paintLens(next);
     writeTabLensMemory(next);
     magnifyTabsUnderLens(next, magnify);
-  }, [magnifyTabsUnderLens]);
+    const ready = Boolean(next?.ready);
+    if (lensReadyRef.current !== ready) {
+      lensReadyRef.current = ready;
+      setLensReady(ready);
+    }
+  }, [magnifyTabsUnderLens, paintLens]);
 
-  const stopSpring = useCallback(() => {
+  const stopSpring = useCallback((keepVelocity = false) => {
     if (rafRef.current) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     }
+    travelingRef.current = false;
+    springAtRef.current = 0;
+    if (!keepVelocity && lensRef.current?.ready) {
+      lensRef.current = { ...lensRef.current, vx: 0, vw: 0, traveling: false };
+    }
   }, []);
+
+  const setTraveling = useCallback((next) => {
+    const pill = pillRef.current;
+    const lens = lensElRef.current;
+    pill?.classList.toggle('is-lens-live', Boolean(next) || Boolean(dragRef.current?.dragging));
+    lens?.classList.toggle('is-moving', Boolean(next));
+    setLensMoving((current) => (current === Boolean(next) ? current : Boolean(next)));
+    paintBarFill();
+  }, [paintBarFill]);
 
   const springTo = useCallback((target) => {
     targetRef.current = target;
-    stopSpring();
+    const keepVelocity = travelingRef.current || Math.abs(lensRef.current?.vx || 0) > 1;
+    stopSpring(keepVelocity);
     if (!lensRef.current.ready || prefersReducedTabBarMotion()) {
-      publishLens({ ...target, ready: true });
-      setLensMoving(false);
+      publishLens({ ...target, vx: 0, vw: 0, traveling: false, ready: true });
+      setTraveling(false);
       return;
     }
-    setLensMoving(true);
-    const tick = () => {
+    travelingRef.current = true;
+    setTraveling(true);
+    springAtRef.current = performance.now();
+    const tick = (now) => {
       const goal = targetRef.current;
       if (!goal) return;
-      const next = stepLiquidLens(lensRef.current, goal);
-      publishLens({ x: next.x, w: next.w, ready: true }, !next.done);
+      const dt = springAtRef.current ? now - springAtRef.current : 16;
+      springAtRef.current = now;
+      const next = stepLiquidLens(lensRef.current, goal, dt);
+      publishLens({
+        x: next.x,
+        w: next.w,
+        vx: next.vx,
+        vw: next.vw,
+        traveling: !next.done,
+        ready: true,
+      }, !next.done);
       if (next.done) {
         rafRef.current = 0;
-        setLensMoving(false);
+        travelingRef.current = false;
+        pendingIndexRef.current = null;
+        setTraveling(false);
         return;
       }
       rafRef.current = window.requestAnimationFrame(tick);
     };
     rafRef.current = window.requestAnimationFrame(tick);
-  }, [publishLens, stopSpring]);
+  }, [publishLens, setTraveling, stopSpring]);
+
+  const measureTabAt = useCallback((index) => {
+    const pill = pillRef.current;
+    if (!pill) return null;
+    const tab = pill.querySelectorAll('[data-wani-tab]')[index];
+    return measureTabElement(pill, tab);
+  }, []);
 
   const measureActiveLens = useCallback(() => {
     const pill = pillRef.current;
     if (!pill) return null;
     const active = pill.querySelector('[aria-current="page"]');
-    if (!active) return null;
-    return measureTabLens(pill.getBoundingClientRect(), active.getBoundingClientRect());
+    return measureTabElement(pill, active);
   }, []);
+
+  const measureTravelTarget = useCallback(() => {
+    if (pendingIndexRef.current != null) {
+      return measureTabAt(pendingIndexRef.current) || measureActiveLens();
+    }
+    return measureActiveLens();
+  }, [measureActiveLens, measureTabAt]);
 
   useEffect(() => {
     setCompact(false);
     setPreviewIndex(null);
+    setInstantSize(true);
+    const frame = window.requestAnimationFrame(() => setInstantSize(false));
+    return () => window.cancelAnimationFrame(frame);
   }, [location.pathname]);
+
+  useEffect(() => {
+    paintBarFill();
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => paintBarFill());
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [location.pathname, paintBarFill]);
 
   useEffect(() => {
     if (hideBar) return undefined;
@@ -585,7 +670,7 @@ export function AppNavbar() {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
       const top = target.scrollTop;
-      const previous = scrollTops.current.has(target) ? scrollTops.current.get(target) : top;
+      const previous = scrollTops.current.has(target) ? scrollTops.current.get(target) : 0;
       scrollTops.current.set(target, top);
       setCompact((current) => nextTabBarCompact(current, top, top - previous));
     };
@@ -598,29 +683,83 @@ export function AppNavbar() {
     if (hideBar) return undefined;
     const pill = pillRef.current;
     if (!pill) return undefined;
+    if (dragRef.current?.dragging) return undefined;
 
-    const settleToActive = () => {
-      if (dragRef.current?.dragging) return;
-      const measured = measureActiveLens();
-      if (!measured) {
-        publishLens({ ...lensRef.current, ready: false });
-        return;
-      }
+    paintLens(lensRef.current);
+    paintBarFill();
+    const measured = measureActiveLens();
+    if (!measured) {
+      publishLens({ ...lensRef.current, ready: false });
+      return undefined;
+    }
+    pendingIndexRef.current = null;
+    const motion = readTabLensMotion();
+    const alreadyTraveling = travelingRef.current || motion?.traveling;
+    if (alreadyTraveling && lensRef.current.ready) {
+      lensRef.current = {
+        ...lensRef.current,
+        vx: motion?.vx ?? lensRef.current.vx ?? 0,
+        vw: motion?.vw ?? lensRef.current.vw ?? 0,
+        traveling: true,
+        ready: true,
+      };
       springTo(measured);
-    };
-
-    settleToActive();
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(settleToActive) : null;
-    observer?.observe(pill);
-    window.addEventListener('resize', settleToActive);
+    } else if (
+      lensRef.current.ready
+      && Math.abs((lensRef.current.x || 0) - measured.x) < 0.6
+      && Math.abs((lensRef.current.w || 0) - measured.w) < 0.6
+    ) {
+      publishLens({ ...measured, vx: 0, vw: 0, traveling: false, ready: true });
+    } else {
+      springTo(measured);
+    }
     return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', settleToActive);
-      writeTabLensMemory(lensRef.current);
-      stopSpring();
+      writeTabLensMemory({
+        ...lensRef.current,
+        traveling: travelingRef.current,
+      });
+      stopSpring(true);
       magnifyTabsUnderLens(lensRef.current, false);
     };
-  }, [hideBar, location.pathname, compact, role, weddingMode, magnifyTabsUnderLens, measureActiveLens, publishLens, springTo, stopSpring]);
+  }, [hideBar, location.pathname, role, weddingMode, magnifyTabsUnderLens, measureActiveLens, paintBarFill, paintLens, publishLens, springTo, stopSpring]);
+
+  useLayoutEffect(() => {
+    if (hideBar) return undefined;
+    const pill = pillRef.current;
+    if (!pill) return undefined;
+
+    const followResize = () => {
+      if (dragRef.current?.dragging) return;
+      const measured = measureTravelTarget();
+      if (!measured) return;
+      if (travelingRef.current) {
+        targetRef.current = measured;
+        return;
+      }
+      setLensMoving(false);
+      publishLens({ ...measured, vx: 0, vw: 0, traveling: false }, false);
+    };
+
+    paintBarFill();
+    followResize();
+    let followRaf = 0;
+    const followUntil = performance.now() + 320;
+    const followFrame = (now) => {
+      followResize();
+      if (now < followUntil) followRaf = window.requestAnimationFrame(followFrame);
+    };
+    followRaf = window.requestAnimationFrame(followFrame);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(followResize) : null;
+    observer?.observe(pill);
+    window.addEventListener('resize', followResize);
+    pill.addEventListener('transitionend', followResize);
+    return () => {
+      if (followRaf) window.cancelAnimationFrame(followRaf);
+      observer?.disconnect();
+      window.removeEventListener('resize', followResize);
+      pill.removeEventListener('transitionend', followResize);
+    };
+  }, [hideBar, location.pathname, compact, role, weddingMode, measureTravelTarget, paintBarFill, publishLens]);
 
   const tabCenters = () => {
     const pill = pillRef.current;
@@ -665,9 +804,15 @@ export function AppNavbar() {
     const pillBox = pill.getBoundingClientRect();
     const restW = drag.restW || lensRef.current.w || measureActiveLens()?.w || 56;
     const width = enlargedLensWidth(restW, pillBox.width);
-    publishLens(lensFollowingPointer(pillBox, event.clientX, width), true);
-    setPreviewIndex(nearestTabIndex(tabCenters(), event.clientX));
-    setLensMoving(true);
+    publishLens({
+      ...lensFollowingPointer(pillBox, event.clientX, width),
+      vx: 0,
+      vw: 0,
+      traveling: false,
+    }, true);
+    const nextPreview = nearestTabIndex(tabCenters(), event.clientX);
+    setPreviewIndex((current) => (current === nextPreview ? current : nextPreview));
+    setTraveling(true);
   };
 
   const finishDrag = (event) => {
@@ -681,6 +826,7 @@ export function AppNavbar() {
     const item = tabs[index];
     const measured = measureActiveLens();
     if (item && !isMobileNavActive(location.pathname, item.path)) {
+      pendingIndexRef.current = index;
       navigateAppTab(navigate, item.path, { pathname: location.pathname });
       return;
     }
@@ -689,8 +835,11 @@ export function AppNavbar() {
     setPreviewIndex(null);
   };
 
-  const onTabClick = (path) => {
+  const onTabClick = (path, index) => {
     if (suppressClickRef.current) return;
+    pendingIndexRef.current = index;
+    const measured = measureTabAt(index);
+    if (measured) springTo(measured);
     navigateAppTab(navigate, path, { pathname: location.pathname });
   };
 
@@ -709,7 +858,7 @@ export function AppNavbar() {
     >
       <div
         ref={pillRef}
-        className={`wani-liquid-tabbar${compact ? ' is-compact' : ''}${weddingMode ? ' is-wedding' : ''}${lensMoving || dragging ? ' is-lens-live' : ''}`}
+        className={`wani-liquid-tabbar${compact ? ' is-compact' : ''}${instantSize ? ' is-instant-size' : ''}${weddingMode ? ' is-wedding' : ''}${lensMoving || dragging ? ' is-lens-live' : ''}`}
         style={{ height: compact ? '3.35rem' : PROFILE_PWA_TAB_NAV_HEIGHT }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -723,17 +872,14 @@ export function AppNavbar() {
         }}
       >
         <span
-          className={`wani-liquid-lens${lens.ready ? ' is-ready' : ''}${lensMoving ? ' is-moving' : ''}${dragging ? ' is-dragging' : ''}`}
-          style={{
-            width: lens.w,
-            transform: `translate3d(${lens.x}px, -50%, 0)`,
-          }}
+          ref={lensElRef}
+          className={`wani-liquid-lens${lensReady ? ' is-ready' : ''}${lensMoving ? ' is-moving' : ''}${dragging ? ' is-dragging' : ''}`}
           aria-hidden="true"
         />
         {tabs.map((item, index) => {
           const selected = isMobileNavActive(location.pathname, item.path);
           const active = previewIndex == null ? selected : previewIndex === index;
-          const onClick = () => onTabClick(item.path);
+          const onClick = () => onTabClick(item.path, index);
 
           if (item.profileTab) {
             return (
