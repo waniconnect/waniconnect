@@ -21,7 +21,7 @@ const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 
 const shellBorder = 'border-[#E8DDD4] dark:border-border';
-const surfaceCard = `bg-card border ${shellBorder}`;
+const surfaceCard = 'wani-settings-group';
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
 const textBody = 'text-[#5C4638] dark:text-muted-foreground';
 const textMuted = 'text-muted-foreground';
@@ -46,13 +46,13 @@ function FamilySkeleton() {
   const { t } = useTranslation();
   return (
     <div className="space-y-5" role="status" aria-busy="true" aria-label={t('settings.family.loading')}>
-      <div className={`${surfaceCard} rounded-[24px] overflow-hidden px-5 py-6 space-y-4`}>
+      <div className={`${surfaceCard} rounded-[14px] overflow-hidden px-5 py-6 space-y-4`}>
         <div className={`h-12 w-12 rounded-2xl ${bone}`} />
         <div className={`h-5 w-48 rounded-md ${bone}`} />
         <div className={`h-4 w-full rounded-md ${boneSoft}`} />
         <div className={`h-4 w-[85%] rounded-md ${boneSoft}`} />
       </div>
-      <div className={`${surfaceCard} rounded-[24px] overflow-hidden px-5 py-6 space-y-3`}>
+      <div className={`${surfaceCard} rounded-[14px] overflow-hidden px-5 py-6 space-y-3`}>
         <div className={`h-11 w-full rounded-2xl ${boneSoft}`} />
         <div className={`h-11 w-full rounded-2xl ${boneSoft}`} />
         <div className={`h-12 w-full rounded-2xl ${bone}`} />
@@ -250,7 +250,7 @@ export function FamilyAccessSection({ showToast }) {
 
     return (
       <div className="space-y-5">
-        <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+        <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
           <div className="px-5 py-6 sm:px-6 space-y-5">
             <div className="flex items-center gap-4">
               <div
@@ -329,7 +329,7 @@ export function FamilyAccessSection({ showToast }) {
   if (data?.pendingInvite) {
     return (
       <div className="space-y-5">
-        <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+        <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
           <div className="px-5 py-6 sm:px-6 space-y-4">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FEF3C7] dark:bg-[#3f2e15] text-[#92400E] dark:text-[#FCD34D]">
@@ -390,7 +390,7 @@ export function FamilyAccessSection({ showToast }) {
   if (!data?.canInvite) {
     return (
       <div className="space-y-5">
-        <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none px-5 py-6 space-y-3`}>
+        <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none px-5 py-6 space-y-3`}>
           <p className={`text-base font-bold ${textHeading}`}>{t('settings.family.unavailableTitle')}</p>
           <p className={`text-[0.9375rem] ${textBody} leading-relaxed`}>
             {t('settings.family.unavailableBody')}
@@ -402,7 +402,7 @@ export function FamilyAccessSection({ showToast }) {
 
   return (
     <div className="space-y-5">
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-6 sm:px-6 space-y-5">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl ${brandTint} flex items-center justify-center shrink-0`}>

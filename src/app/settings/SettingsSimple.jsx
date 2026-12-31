@@ -7,7 +7,6 @@ import {
   Bell,
   Check,
   ChevronLeft,
-  ChevronRight,
   HelpCircle,
   IndianRupee,
   Info,
@@ -25,6 +24,8 @@ import {
   Users,
   X,
   Download,
+  Eye,
+  FileText,
 } from 'lucide-react';
 import { navigateBack } from '../common/navigateAppTab';
 import { AppSidebar } from '../common/sidebar';
@@ -64,6 +65,21 @@ import { FamilyAccessSection } from './FamilyAccessSection';
 import { ReportProblemSection } from './ReportProblemSection';
 import { WhyWaniConnectSection } from './WhyWaniConnectSection';
 import { openLegalInBrowser } from './legalShared';
+import {
+  SettingsFootnote,
+  SettingsGroup,
+  SettingsLargeTitle,
+  SettingsProfileCard,
+  SettingsRow,
+  SettingsSearchBar,
+  SettingsSectionLabel,
+  SettingsToggle,
+} from './settingsUi';
+import {
+  filterSettingsSearch,
+  getSpeechRecognitionCtor,
+  settingsSearchHref,
+} from './settingsSearch';
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -74,35 +90,21 @@ const surfaceCard = `bg-card border ${shellBorder}`;
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
 const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
 const textMuted = 'text-muted-foreground';
-const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
-const brandTint = 'bg-[#6B142812] dark:bg-[#E8D5A325]';
-const headerSurface = 'bg-[#F7F3EE] dark:bg-background';
+const headerSurface = 'bg-[#F3EEE8] dark:bg-black';
 const focusRing =
   'focus:outline-none focus:ring-2 focus:ring-[#6B1428]/25 dark:focus:ring-[#E8D5A3]/30 focus:border-[#6B1428] dark:focus:border-[#E8D5A3]';
 const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
-const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
 
 function SettingsSectionSkeleton({ rows = 5 }) {
   const { t } = useTranslation();
   return (
-    <div
-      className={`${surfaceCard} rounded-[24px] overflow-hidden`}
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-      aria-label={t('settings.loading')}
-    >
-      <div className="divide-y divide-[#E8DDD4] dark:divide-border">
+    <div className="wani-settings-group" role="status" aria-live="polite" aria-busy="true" aria-label={t('settings.loading')}>
+      <div className="wani-settings-group-body">
         {Array.from({ length: rows }, (_, index) => (
-          <div key={index} className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
-            <div className={`w-10 h-10 rounded-2xl shrink-0 ${bone}`} />
-            <div className="flex-1 min-w-0 space-y-2">
-              <div className={`h-4 w-[42%] max-w-[160px] rounded-md ${bone}`} />
-              <div className={`h-3 w-[68%] max-w-[220px] rounded-md ${boneSoft}`} />
-            </div>
-            <div className={`w-4 h-4 rounded ${boneSoft} shrink-0`} />
+          <div key={index} className="wani-settings-row">
+            <div className={`w-[29px] h-[29px] rounded-[7px] shrink-0 ${bone}`} />
+            <div className={`h-4 w-[46%] max-w-[160px] rounded-md ${bone}`} />
           </div>
         ))}
       </div>
@@ -121,72 +123,10 @@ const defaultPreferences = {
   notifMessages: true,
   notifProfileViews: false,
   notifInterests: true,
-  notifVerification: true, // always on by default; no UI toggle
+  notifVerification: true,
   accountPaused: false,
   accountPausedUntil: null,
 };
-
-function Toggle({ enabled, onToggle, disabled = false }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={enabled}
-      onClick={onToggle}
-      disabled={disabled}
-      className={`relative w-12 h-7 rounded-full transition-colors flex-shrink-0 ${
-        disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
-      } ${enabled ? 'bg-[#6B1428] dark:bg-[#8B2540]' : 'bg-[#D1D5DB] dark:bg-elevated'}`}
-    >
-      <span
-        className={`absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-          enabled ? 'translate-x-5' : 'translate-x-0'
-        }`}
-      />
-    </button>
-  );
-}
-
-function SectionCard({ title, icon: Icon, children, danger = false }) {
-  return (
-    <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-      <div className={`px-5 py-4 border-b ${shellBorder} flex items-center gap-3`}>
-        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${danger ? 'bg-[#EF444415]' : brandTint}`}>
-          <Icon className={`w-4 h-4 ${danger ? 'text-[#EF4444]' : textBrand}`} />
-        </div>
-        <div className="min-w-0">
-          <h2 className={`text-base font-semibold ${danger ? 'text-[#EF4444]' : textHeading}`}>{title}</h2>
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function SettingRow({ icon: Icon, label, sublabel, onClick, action, danger = false }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-full flex items-center gap-4 px-5 py-4 text-left min-h-[72px] ${hoverRow} transition-colors`}
-    >
-      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${danger ? 'bg-[#EF444415]' : brandTint}`}>
-        <Icon className={`w-5 h-5 ${danger ? 'text-[#EF4444]' : textBrand}`} strokeWidth={2.25} />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className={`text-[0.975rem] sm:text-base font-bold tracking-tight ${danger ? 'text-[#EF4444]' : textHeading}`}>
-          {label}
-        </p>
-        {sublabel ? (
-          <p className={`text-sm mt-0.5 leading-snug ${danger ? 'text-[#EF4444]/80' : textBody}`}>
-            {sublabel}
-          </p>
-        ) : null}
-      </div>
-      {action || <ChevronRight className={`w-5 h-5 ${textMuted} flex-shrink-0`} strokeWidth={2.25} />}
-    </button>
-  );
-}
 
 function ModalShell({ title, onClose, children }) {
   const { t } = useTranslation();
@@ -375,6 +315,8 @@ export function SettingsScreen() {
   const [deleting, setDeleting] = useState(false);
   const [inlineToast, setInlineToast] = useState('');
   const [modal, setModal] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [listening, setListening] = useState(false);
   const [pushState, setPushState] = useState({
     supported: false,
     subscribed: false,
@@ -392,6 +334,8 @@ export function SettingsScreen() {
     unavailable: false,
   });
   const toastTimerRef = useRef(null);
+  const speechRef = useRef(null);
+  const micSupported = Boolean(getSpeechRecognitionCtor());
 
   const showToast = useCallback((message) => {
     setInlineToast(message);
@@ -435,6 +379,11 @@ export function SettingsScreen() {
 
   useEffect(() => () => {
     window.clearTimeout(toastTimerRef.current);
+    try {
+      speechRef.current?.stop?.();
+    } catch {
+      // Speech recognition may already be stopped.
+    }
   }, []);
 
   useEffect(() => {
@@ -459,6 +408,28 @@ export function SettingsScreen() {
         serverEnabled: false,
       }));
   }, []);
+
+  useEffect(() => {
+    const focus = new URLSearchParams(location.search).get('focus');
+    if (!focus || loading) return undefined;
+    let tries = 0;
+    let highlightTimer = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      const safe = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(focus) : focus.replace(/"/g, '');
+      const el = document.querySelector(`[data-settings-focus="${safe}"]`);
+      if (!el && tries < 20) return;
+      window.clearInterval(timer);
+      if (!el) return;
+      el.classList.add('is-focused');
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      highlightTimer = window.setTimeout(() => el.classList.remove('is-focused'), 1800);
+    }, 80);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(highlightTimer);
+    };
+  }, [location.search, loading, sectionKey]);
 
   const account = settingsData?.account || {
     fullName: user?.fullName || '',
@@ -552,7 +523,6 @@ export function SettingsScreen() {
     const nextValue = !preferences[key];
     await patchPreferences({ [key]: nextValue });
 
-    // Soft tip only — never block the preference toggle on push setup.
     if (
       nextValue &&
       ['notifMatches', 'notifMessages', 'notifProfileViews', 'notifInterests'].includes(key) &&
@@ -590,7 +560,6 @@ export function SettingsScreen() {
           return;
         } catch (shareErr) {
           if (shareErr?.name === 'AbortError') return;
-          // Fall through to clipboard when the native sheet fails.
         }
       }
 
@@ -726,25 +695,23 @@ export function SettingsScreen() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Your data export downloaded');
+      showToast(t('settings.toast.exportDone'));
     } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || 'Could not export data';
-      showToast(typeof msg === 'string' ? msg : 'Could not export data');
+      const msg = e?.response?.data?.message || e?.message || t('settings.toast.exportFailed');
+      showToast(typeof msg === 'string' ? msg : t('settings.toast.exportFailed'));
     }
   };
 
   const handleWithdrawConsent = async () => {
-    const ok = window.confirm(
-      'Withdraw consent? Your profile will be hidden from matching. You can delete your account afterward to erase data.',
-    );
+    const ok = window.confirm(t('settings.support.withdrawConfirm'));
     if (!ok) return;
     try {
       const res = await withdrawConsent('user-requested');
-      showToast(res?.message || 'Consent withdrawn. Profile hidden from matching.');
+      showToast(res?.message || t('settings.support.withdrawDone'));
       await loadSettings();
     } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || 'Could not withdraw consent';
-      showToast(typeof msg === 'string' ? msg : 'Could not withdraw consent');
+      const msg = e?.response?.data?.message || e?.message || t('settings.support.withdrawFailed');
+      showToast(typeof msg === 'string' ? msg : t('settings.support.withdrawFailed'));
     }
   };
 
@@ -790,6 +757,36 @@ export function SettingsScreen() {
     }
   };
 
+  const handleMicSearch = () => {
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) return;
+    try {
+      speechRef.current?.stop?.();
+    } catch {
+      // Ignore a previous session that already ended.
+    }
+    const recognition = new Ctor();
+    recognition.lang = i18n.language === 'mr' ? 'mr-IN' : 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const transcript = event?.results?.[0]?.[0]?.transcript;
+      if (transcript) setSearchQuery(transcript);
+    };
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => setListening(false);
+    speechRef.current = recognition;
+    setListening(true);
+    recognition.start();
+  };
+
+  const openSection = (key, focus) => {
+    const params = new URLSearchParams();
+    params.set('section', key);
+    if (focus) params.set('focus', focus);
+    navigate(`/settings?${params.toString()}`, { replace: true, state: location.state });
+  };
+
   const pausedUntilLabel = preferences.accountPausedUntil
     ? new Date(preferences.accountPausedUntil).toLocaleDateString(i18n.language === 'mr' ? 'mr-IN' : 'en-IN', {
       day: 'numeric',
@@ -802,15 +799,94 @@ export function SettingsScreen() {
     ? new Date(account.memberSince).toLocaleDateString(i18n.language === 'mr' ? 'mr-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
     : t('settings.recentlyJoined');
 
+  const profileSubtitle = account.email || account.phone || t('settings.memberSince', { date: memberSinceLabel });
+  const searching = showMenu && searchQuery.trim().length > 0;
+
+  const searchCatalog = useMemo(() => {
+    const items = [
+      { id: 'account', section: 'account', label: t('settings.menu.account'), sublabel: t('settings.menu.accountSub'), keywords: ['profile', 'password', 'email', 'phone'] },
+      { id: 'privacy', section: 'privacy', label: t('settings.menu.privacy'), sublabel: t('settings.menu.privacySub'), keywords: ['visibility', 'photos'] },
+      ...(isCandidate ? [{ id: 'family', section: 'family', label: t('settings.menu.family'), sublabel: t('settings.menu.familySub'), keywords: ['invite', 'parent'] }] : []),
+      { id: 'notifications', section: 'notifications', label: t('settings.menu.notifications'), sublabel: t('settings.menu.notificationsSub'), keywords: ['push', 'alerts'] },
+      { id: 'why', section: 'why', label: t('settings.menu.subscription'), sublabel: t('settings.menu.subscriptionSub'), keywords: ['plan', 'membership'] },
+      { id: 'support', section: 'support', label: t('settings.menu.support'), sublabel: t('settings.menu.supportSub'), keywords: ['help', 'legal'] },
+      { id: 'manage', section: 'manage', label: t('settings.menu.manage'), sublabel: t('settings.menu.manageSub'), keywords: ['pause', 'delete'] },
+      { id: 'feedback', section: 'feedback', label: t('settings.menu.feedback'), sublabel: t('settings.menu.feedbackSub') },
+      { id: 'about', section: 'about', label: t('settings.menu.about'), sublabel: t('settings.menu.aboutSub') },
+      { id: 'view-profile', section: 'account', focus: 'view-profile', label: t('settings.viewProfile'), sectionLabel: t('settings.menu.account') },
+      { id: 'edit-profile', section: 'account', focus: 'edit-profile', label: t('settings.editProfile'), sectionLabel: t('settings.menu.account') },
+      { id: 'email', section: 'account', focus: 'email', label: t('settings.contactUpdate.emailLabel'), sublabel: account.email || t('settings.contactUpdate.notSet'), sectionLabel: t('settings.menu.account') },
+      { id: 'phone', section: 'account', focus: 'phone', label: t('settings.contactUpdate.phoneLabel'), sublabel: account.phone || t('settings.contactUpdate.notSet'), sectionLabel: t('settings.menu.account') },
+      ...(isCandidate && isSelfieVerificationEnabled()
+        ? [{ id: 'trusted', section: 'account', focus: 'trusted', label: t('settings.account.trustedMember'), sublabel: t('settings.account.trustedMemberSub'), sectionLabel: t('settings.menu.account') }]
+        : []),
+      {
+        id: 'password',
+        section: 'account',
+        focus: 'password',
+        label: user?.hasPassword ? t('settings.account.changePassword') : t('settings.account.setPassword'),
+        sublabel: user?.hasPassword ? t('settings.account.changePasswordSub') : t('settings.account.setPasswordSub'),
+        sectionLabel: t('settings.menu.account'),
+      },
+      ...(!usernameState.unavailable
+        ? [{
+          id: 'username',
+          section: 'account',
+          focus: 'username',
+          label: usernameState.username ? t('settings.account.username') : t('settings.account.setUsername'),
+          sublabel: usernameState.username ? `@${usernameState.username}` : t('settings.account.setUsernameSub'),
+          sectionLabel: t('settings.menu.account'),
+        }]
+        : []),
+      { id: 'share', section: 'account', focus: 'share', label: t('settings.account.shareProfile'), sublabel: t('settings.account.shareProfileSub'), sectionLabel: t('settings.menu.account') },
+      { id: 'activity', section: 'privacy', focus: 'showOnlineStatus', label: t('settings.privacy.showActivity'), sublabel: t('settings.privacy.showActivitySub'), sectionLabel: t('settings.menu.privacy') },
+      ...(isCandidate
+        ? [{ id: 'who-viewed', section: 'privacy', focus: 'showWhoViewedProfile', label: t('settings.privacy.whoViewed'), sublabel: t('settings.privacy.whoViewedSub'), sectionLabel: t('settings.menu.privacy') }]
+        : []),
+      { id: 'receipts', section: 'privacy', focus: 'readReceipts', label: t('settings.privacy.readReceipts'), sublabel: t('settings.privacy.readReceiptsSub'), sectionLabel: t('settings.menu.privacy') },
+      ...(isCandidate
+        ? [{ id: 'first-message', section: 'privacy', focus: 'allowDirectFirstMessage', label: t('settings.privacy.allowFirstMessage'), sublabel: t('settings.privacy.allowFirstMessageSub'), sectionLabel: t('settings.menu.privacy') }]
+        : []),
+      ...(!usernameState.unavailable
+        ? [{ id: 'username-search', section: 'privacy', focus: 'usernameSearchable', label: t('settings.privacy.usernameSearch'), sublabel: t('settings.privacy.usernameSearchSub'), sectionLabel: t('settings.menu.privacy') }]
+        : []),
+      { id: 'photos', section: 'privacy', focus: 'photos', label: t('settings.privacy.extraPhotos'), sublabel: t('settings.privacy.extraPhotosSub'), sectionLabel: t('settings.menu.privacy') },
+      { id: 'push', section: 'notifications', focus: 'push', label: t('settings.notifications.browserPush'), sectionLabel: t('settings.menu.notifications') },
+      { id: 'notif-interests', section: 'notifications', focus: 'notifInterests', label: t('settings.notifications.interests'), sublabel: t('settings.notifications.interestsSub'), sectionLabel: t('settings.menu.notifications') },
+      { id: 'notif-matches', section: 'notifications', focus: 'notifMatches', label: t('settings.notifications.matches'), sublabel: t('settings.notifications.matchesSub'), sectionLabel: t('settings.menu.notifications') },
+      ...(isCandidate
+        ? [
+          { id: 'notif-messages', section: 'notifications', focus: 'notifMessages', label: t('settings.notifications.messages'), sublabel: t('settings.notifications.messagesSub'), sectionLabel: t('settings.menu.notifications') },
+          { id: 'notif-views', section: 'notifications', focus: 'notifProfileViews', label: t('settings.notifications.profileViews'), sublabel: t('settings.notifications.profileViewsSub'), sectionLabel: t('settings.menu.notifications') },
+        ]
+        : []),
+      { id: 'contact-support', section: 'support', focus: 'contact-support', label: t('settings.support.contactSupport'), sublabel: t('settings.support.contactSupportSub'), sectionLabel: t('settings.menu.support') },
+      { id: 'report', section: 'report', label: t('settings.support.reportProblem'), sublabel: t('settings.support.reportProblemSub'), sectionLabel: t('settings.menu.support') },
+      { id: 'privacy-policy', section: 'support', focus: 'privacy-policy', label: t('settings.support.privacyPolicy'), sublabel: t('settings.support.privacyPolicySub'), sectionLabel: t('settings.menu.support') },
+      { id: 'terms', section: 'support', focus: 'terms', label: t('settings.support.consumerTerms'), sublabel: t('settings.support.consumerTermsSub'), sectionLabel: t('settings.menu.support') },
+      { id: 'usage', section: 'support', focus: 'usage', label: t('settings.support.usagePolicy'), sublabel: t('settings.support.usagePolicySub'), sectionLabel: t('settings.menu.support') },
+      { id: 'withdraw', section: 'support', focus: 'withdraw', label: t('settings.support.withdrawConsent'), sectionLabel: t('settings.menu.support') },
+      { id: 'pause', section: 'manage', focus: 'pause', label: t('settings.manage.pauseAccount'), sublabel: t('settings.manage.pauseAccountSub'), sectionLabel: t('settings.menu.manage') },
+      { id: 'export', section: 'manage', focus: 'export', label: t('settings.manage.downloadData'), sublabel: t('settings.manage.downloadDataSub'), sectionLabel: t('settings.menu.manage') },
+      { id: 'delete', section: 'manage', focus: 'delete', label: t('settings.manage.deleteAccount'), sublabel: t('settings.manage.deleteAccountSub'), sectionLabel: t('settings.menu.manage') },
+    ];
+    return items;
+  }, [account.email, account.phone, isCandidate, t, user?.hasPassword, usernameState.unavailable, usernameState.username]);
+
+  const searchHits = useMemo(
+    () => filterSettingsSearch(searchCatalog, searchQuery),
+    [searchCatalog, searchQuery],
+  );
+
   return (
-    <div className="wani-app-shell flex overflow-hidden bg-background">
+    <div className="wani-app-shell wani-settings-screen flex overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
         <header className={`sticky top-0 z-30 ${headerSurface} shrink-0 pt-[env(safe-area-inset-top)]`}>
-          <div className="h-14 px-1 flex items-center gap-0.5">
+          <div className="h-12 px-1 flex items-center gap-0.5">
             <button
               type="button"
               onClick={() => {
@@ -832,9 +908,13 @@ export function SettingsScreen() {
             >
               <ChevronLeft className="w-7 h-7" strokeWidth={2.25} />
             </button>
-            <h1 className={`${textHeading} font-bold text-[1.35rem] leading-none tracking-tight flex-1`}>
-              {showMenu ? t('settings.title') : activeMeta?.title || t('settings.title')}
-            </h1>
+            {!showMenu ? (
+              <h1 className={`${textHeading} font-semibold text-[1.05rem] leading-none tracking-tight flex-1 truncate`}>
+                {activeMeta?.title || t('settings.title')}
+              </h1>
+            ) : (
+              <span className="flex-1" />
+            )}
             <button
               type="button"
               onClick={() => setModal('logout')}
@@ -847,11 +927,8 @@ export function SettingsScreen() {
           </div>
         </header>
 
-        <main
-          className="flex-1 overflow-y-auto overscroll-y-none px-4 pt-4 sm:px-6 sm:pt-6"
-          style={{ paddingBottom: '1rem' }}
-        >
-          <div className="mx-auto w-full max-w-3xl space-y-5">
+        <main className="flex-1 overflow-y-auto overscroll-y-none px-4 pt-2 sm:px-6">
+          <div className="mx-auto w-full max-w-3xl space-y-5 pb-4">
             <AnimatePresence>
               {inlineToast ? (
                 <motion.div
@@ -871,98 +948,95 @@ export function SettingsScreen() {
             ) : (
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
-                  key={showMenu ? 'menu' : sectionKey}
+                  key={showMenu ? (searching ? 'search' : 'menu') : sectionKey}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-5"
                 >
-                {showMenu ? (
-                  <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                    <div className="divide-y divide-[#E8DDD4] dark:divide-border">
-                      {[
-                        {
-                          key: 'account',
-                          label: t('settings.menu.account'),
-                          sublabel: t('settings.menu.accountSub'),
-                          icon: User,
-                        },
-                        {
-                          key: 'privacy',
-                          label: t('settings.menu.privacy'),
-                          sublabel: t('settings.menu.privacySub'),
-                          icon: Shield,
-                        },
-                        ...(isCandidate
-                          ? [{
-                            key: 'family',
-                            label: t('settings.menu.family'),
-                            sublabel: t('settings.menu.familySub'),
-                            icon: Users,
-                          }]
-                          : []),
-                        {
-                          key: 'notifications',
-                          label: t('settings.menu.notifications'),
-                          sublabel: t('settings.menu.notificationsSub'),
-                          icon: Bell,
-                        },
-                        {
-                          key: 'why',
-                          label: t('settings.menu.subscription'),
-                          sublabel: t('settings.menu.subscriptionSub'),
-                          icon: IndianRupee,
-                        },
-                        {
-                          key: 'support',
-                          label: t('settings.menu.support'),
-                          sublabel: t('settings.menu.supportSub'),
-                          icon: HelpCircle,
-                        },
-                        {
-                          key: 'manage',
-                          label: t('settings.menu.manage'),
-                          sublabel: t('settings.menu.manageSub'),
-                          icon: AlertTriangle,
-                          danger: true,
-                        },
-                        {
-                          key: 'feedback',
-                          label: t('settings.menu.feedback'),
-                          sublabel: t('settings.menu.feedbackSub'),
-                          icon: MessageCircleHeart,
-                        },
-                        {
-                          key: 'about',
-                          label: t('settings.menu.about'),
-                          sublabel: t('settings.menu.aboutSub'),
-                          icon: Info,
-                        },
-                      ].map((item) => (
-                        <SettingRow
-                          key={item.key}
-                          icon={item.icon}
-                          label={item.label}
-                          sublabel={item.sublabel}
-                          danger={Boolean(item.danger)}
-                          onClick={() => navigate(
-                            `/settings?section=${encodeURIComponent(item.key)}`,
-                            { replace: true, state: location.state },
-                          )}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                {showMenu && !searching ? (
+                  <>
+                    <SettingsLargeTitle>{t('settings.title')}</SettingsLargeTitle>
+                    <SettingsGroup>
+                      <SettingsProfileCard
+                        initials={avatarInitials}
+                        name={account.fullName || t('settings.yourProfile')}
+                        subtitle={profileSubtitle}
+                        onClick={() => openSection('account')}
+                      />
+                    </SettingsGroup>
+
+                    <SettingsGroup>
+                      <SettingsRow icon={User} tone="maroon" label={t('settings.menu.account')} onClick={() => openSection('account')} />
+                      <SettingsRow icon={Shield} tone="blue" label={t('settings.menu.privacy')} onClick={() => openSection('privacy')} />
+                      {isCandidate ? (
+                        <SettingsRow icon={Users} tone="teal" label={t('settings.menu.family')} onClick={() => openSection('family')} />
+                      ) : null}
+                    </SettingsGroup>
+
+                    <SettingsGroup>
+                      <SettingsRow icon={Bell} tone="rose" label={t('settings.menu.notifications')} onClick={() => openSection('notifications')} />
+                    </SettingsGroup>
+
+                    <SettingsGroup>
+                      <SettingsRow icon={IndianRupee} tone="gold" label={t('settings.menu.subscription')} onClick={() => openSection('why')} />
+                    </SettingsGroup>
+
+                    <SettingsGroup>
+                      <SettingsRow icon={HelpCircle} tone="green" label={t('settings.menu.support')} onClick={() => openSection('support')} />
+                      <SettingsRow icon={MessageCircleHeart} tone="rose" label={t('settings.menu.feedback')} onClick={() => openSection('feedback')} />
+                      <SettingsRow icon={Info} tone="slate" label={t('settings.menu.about')} onClick={() => openSection('about')} />
+                    </SettingsGroup>
+
+                    <SettingsGroup>
+                      <SettingsRow icon={AlertTriangle} tone="danger" danger label={t('settings.menu.manage')} onClick={() => openSection('manage')} />
+                    </SettingsGroup>
+
+                    <SettingsGroup>
+                      <SettingsRow
+                        icon={LogOut}
+                        tone="danger"
+                        danger
+                        label={t('settings.logOut')}
+                        onClick={() => setModal('logout')}
+                      />
+                    </SettingsGroup>
+                  </>
+                ) : null}
+
+                {searching ? (
+                  <>
+                    <SettingsLargeTitle>{t('settings.title')}</SettingsLargeTitle>
+                    {searchHits.length ? (
+                      <SettingsGroup>
+                        {searchHits.map((item) => (
+                          <SettingsRow
+                            key={item.id}
+                            icon={sectionMeta[item.section]?.icon || User}
+                            tone={item.section === 'manage' ? 'danger' : 'maroon'}
+                            danger={item.section === 'manage' && item.id === 'delete'}
+                            label={item.label}
+                            sublabel={item.sectionLabel || item.sublabel}
+                            onClick={() => {
+                              setSearchQuery('');
+                              navigate(settingsSearchHref(item), { replace: true, state: location.state });
+                            }}
+                          />
+                        ))}
+                      </SettingsGroup>
+                    ) : (
+                      <SettingsFootnote>{t('settings.search.empty')}</SettingsFootnote>
+                    )}
+                  </>
                 ) : null}
 
                 {!showMenu && sectionKey === 'account' ? (
                   <div className="space-y-5">
-                    {/* Identity card */}
-                    <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                      <div className="px-5 py-6 flex items-center gap-4">
+                    <SettingsGroup>
+                      <div className="px-4 py-5 flex items-center gap-4">
                         <div
-                          className="w-16 h-16 rounded-full flex-shrink-0 inline-flex items-center justify-center text-white text-xl font-bold ring-4 ring-[#6B142820] dark:ring-[#E8D5A320]"
+                          className="w-16 h-16 rounded-full flex-shrink-0 inline-flex items-center justify-center text-white text-xl font-bold"
                           style={{ background: PRIMARY_BTN_GRADIENT }}
                         >
                           {avatarInitials}
@@ -976,30 +1050,15 @@ export function SettingsScreen() {
                           <p className={`text-xs ${textBody} mt-1.5`}>{t('settings.memberSince', { date: memberSinceLabel })}</p>
                         </div>
                       </div>
-                      <div className={`px-5 pb-5 grid grid-cols-2 gap-3 border-t ${shellBorder} pt-4`}>
-                        <button
-                          type="button"
-                          onClick={() => navigate('/profile/me/view')}
-                          className={`min-h-[44px] rounded-2xl border ${shellBorder} text-sm font-semibold ${textBrand} ${hoverRow}`}
-                        >
-                          {t('settings.viewProfile')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => navigate('/profile/me/edit')}
-                          className="min-h-[44px] rounded-2xl text-sm font-semibold text-white"
-                          style={{ background: PRIMARY_BTN_GRADIENT }}
-                        >
-                          {t('settings.editProfile')}
-                        </button>
-                      </div>
-                    </div>
+                      <SettingsRow icon={User} tone="maroon" label={t('settings.viewProfile')} focusId="view-profile" onClick={() => navigate('/profile/me/view')} />
+                      <SettingsRow icon={User} tone="gold" label={t('settings.editProfile')} focusId="edit-profile" onClick={() => navigate('/profile/me/edit')} />
+                    </SettingsGroup>
 
-                    {/* Contact details group */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.contact')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+                      <SettingsSectionLabel>{t('settings.contact')}</SettingsSectionLabel>
+                      <SettingsGroup>
                         <ContactUpdateCard
+                          variant="settings"
                           email={account.email || ''}
                           phone={account.phone || ''}
                           phoneCountryCode={account.phoneCountryCode || '91'}
@@ -1007,74 +1066,76 @@ export function SettingsScreen() {
                           phoneVerified={Boolean(account.phoneVerified)}
                           onUpdated={handleContactUpdated}
                         />
-                      </div>
+                      </SettingsGroup>
                     </div>
 
-                    {/* Security & profile group */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.securityProfile')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
-                        {/* Trusted Member / selfie verification */}
+                      <SettingsSectionLabel>{t('settings.securityProfile')}</SettingsSectionLabel>
+                      <SettingsGroup>
                         {isCandidate && isSelfieVerificationEnabled() ? (
-                        <SettingRow
-                          icon={Shield}
-                          label={t('settings.account.trustedMember')}
-                          sublabel={t('settings.account.trustedMemberSub')}
-                          onClick={() => navigate('/profile/verification')}
-                        />
+                          <SettingsRow
+                            icon={Shield}
+                            tone="green"
+                            label={t('settings.account.trustedMember')}
+                            sublabel={t('settings.account.trustedMemberSub')}
+                            focusId="trusted"
+                            onClick={() => navigate('/profile/verification')}
+                          />
                         ) : null}
-                        <SettingRow
+                        <SettingsRow
                           icon={KeyRound}
+                          tone="amber"
                           label={user?.hasPassword ? t('settings.account.changePassword') : t('settings.account.setPassword')}
                           sublabel={user?.hasPassword
                             ? t('settings.account.changePasswordSub')
                             : t('settings.account.setPasswordSub')}
+                          focusId="password"
                           onClick={() => setModal('password')}
                         />
                         {!usernameState.unavailable ? (
-                          <SettingRow
+                          <SettingsRow
                             icon={AtSign}
+                            tone="blue"
                             label={usernameState.username
                               ? t('settings.account.username')
                               : t('settings.account.setUsername')}
-                            sublabel={usernameState.username
-                              ? `@${usernameState.username}`
-                              : t('settings.account.setUsernameSub')}
+                            value={usernameState.username ? `@${usernameState.username}` : undefined}
+                            sublabel={usernameState.username ? undefined : t('settings.account.setUsernameSub')}
+                            focusId="username"
                             onClick={() => setModal('username')}
                           />
                         ) : null}
-                      </div>
+                      </SettingsGroup>
                     </div>
 
-                    {/* Share */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.share')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                        <SettingRow
+                      <SettingsSectionLabel>{t('settings.share')}</SettingsSectionLabel>
+                      <SettingsGroup>
+                        <SettingsRow
                           icon={Share2}
+                          tone="teal"
                           label={t('settings.account.shareProfile')}
                           sublabel={t('settings.account.shareProfileSub')}
+                          focusId="share"
                           onClick={handleShareProfile}
-                          action={
-                            shareBusy
-                              ? <span className={`text-xs ${textMuted}`}>{t('settings.preparing')}</span>
-                              : <ChevronRight className={`w-4 h-4 ${textMuted} flex-shrink-0`} />
-                          }
+                          trailing={shareBusy ? <span className={`text-xs ${textMuted}`}>{t('settings.preparing')}</span> : null}
+                          chevron={!shareBusy}
                         />
-                      </div>
+                      </SettingsGroup>
                     </div>
                   </div>
                 ) : null}
 
                 {!showMenu && sectionKey === 'privacy' ? (
                   <div className="space-y-5">
-                    {/* Visibility toggles */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.visibility')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
+                      <SettingsSectionLabel>{t('settings.visibility')}</SettingsSectionLabel>
+                      <SettingsGroup>
                         {[
                           {
                             key: 'showOnlineStatus',
+                            icon: Eye,
+                            tone: 'blue',
                             label: t('settings.privacy.showActivity'),
                             sublabel: t('settings.privacy.showActivitySub'),
                             onToggle: async () => {
@@ -1086,6 +1147,8 @@ export function SettingsScreen() {
                           ...(isCandidate
                             ? [{
                               key: 'showWhoViewedProfile',
+                              icon: Eye,
+                              tone: 'teal',
                               label: t('settings.privacy.whoViewed'),
                               sublabel: t('settings.privacy.whoViewedSub'),
                               onToggle: async () => {
@@ -1105,12 +1168,16 @@ export function SettingsScreen() {
                             : []),
                           {
                             key: 'readReceipts',
+                            icon: Check,
+                            tone: 'green',
                             label: t('settings.privacy.readReceipts'),
                             sublabel: t('settings.privacy.readReceiptsSub'),
                           },
                           ...(isCandidate
                             ? [{
                               key: 'allowDirectFirstMessage',
+                              icon: MessageSquare,
+                              tone: 'maroon',
                               label: t('settings.privacy.allowFirstMessage'),
                               sublabel: t('settings.privacy.allowFirstMessageSub'),
                             }]
@@ -1118,6 +1185,8 @@ export function SettingsScreen() {
                           ...(!usernameState.unavailable
                             ? [{
                               key: 'usernameSearchable',
+                              icon: AtSign,
+                              tone: 'gold',
                               label: t('settings.privacy.usernameSearch'),
                               sublabel: usernameState.username
                                 ? t('settings.privacy.usernameSearchSub')
@@ -1127,72 +1196,67 @@ export function SettingsScreen() {
                             }]
                             : []),
                         ].map((item) => (
-                          <div key={item.key} className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
-                            <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${textHeading}`}>{item.label}</p>
-                              <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>{item.sublabel}</p>
-                            </div>
-                            <Toggle
-                              enabled={item.key === 'usernameSearchable'
-                                ? Boolean(usernameState.usernameSearchable)
-                                : Boolean(preferences[item.key])}
-                              disabled={Boolean(item.disabled)}
-                              onToggle={item.onToggle || (() => patchPreferences({ [item.key]: !preferences[item.key] }))}
-                            />
-                          </div>
+                          <SettingsRow
+                            key={item.key}
+                            icon={item.icon}
+                            tone={item.tone}
+                            label={item.label}
+                            sublabel={item.sublabel}
+                            focusId={item.key}
+                            disabled={Boolean(item.disabled)}
+                            toggle={(
+                              <SettingsToggle
+                                enabled={item.key === 'usernameSearchable'
+                                  ? Boolean(usernameState.usernameSearchable)
+                                  : Boolean(preferences[item.key])}
+                                disabled={Boolean(item.disabled)}
+                                label={item.label}
+                                onToggle={item.onToggle || (() => patchPreferences({ [item.key]: !preferences[item.key] }))}
+                              />
+                            )}
+                          />
                         ))}
-                      </div>
+                      </SettingsGroup>
                     </div>
 
-                    {/* Photo visibility */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.photos')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                        <div className="px-5 pt-4 pb-1">
+                      <SettingsSectionLabel>{t('settings.photos')}</SettingsSectionLabel>
+                      <SettingsGroup>
+                        <div className="px-4 pt-3 pb-1" data-settings-focus="photos">
                           <p className={`text-sm font-medium ${textHeading}`}>{t('settings.privacy.extraPhotos')}</p>
-                          <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 mb-4 leading-snug`}>
+                          <p className={`text-xs ${textMuted} mt-0.5 mb-2 leading-snug`}>
                             {t('settings.privacy.extraPhotosSub')}
                           </p>
-                          <div className="space-y-2 pb-4">
-                            {[
-                              {
-                                value: 'ALL',
-                                label: t('settings.privacy.everyone'),
-                                sublabel: t('settings.privacy.everyoneSub'),
-                              },
-                              {
-                                value: 'CANDIDATES',
-                                label: t('settings.privacy.candidatesOnly'),
-                                sublabel: t('settings.privacy.candidatesOnlySub'),
-                              },
-                            ].map((option) => {
-                              const active = preferences.photoVisibility === option.value;
-                              return (
-                                <button
-                                  key={option.value}
-                                  type="button"
-                                  onClick={() => patchPreferences({ photoVisibility: option.value }, t('settings.privacy.photosVisibleTo', { who: option.label }))}
-                                  className={`w-full flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
-                                    active
-                                      ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325]'
-                                      : `${shellBorder} ${hoverRow}`
-                                  }`}
-                                >
-                                  <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors ${
-                                    active ? 'border-[#6B1428] dark:border-[#E8D5A3]' : 'border-[#D1D5DB] dark:border-border'
-                                  }`}>
-                                    {active ? <span className="w-2 h-2 rounded-full bg-[#6B1428] dark:bg-[#E8D5A3]" /> : null}
-                                  </span>
-                                  <div className="min-w-0">
-                                    <p className={`text-sm font-medium ${active ? textBrand : textHeading}`}>{option.label}</p>
-                                    <p className={`text-xs ${textMuted} mt-0.5`}>{option.sublabel}</p>
-                                  </div>
-                                </button>
-                              );
-                            })}
-                          </div>
                         </div>
-                      </div>
+                        {[
+                          {
+                            value: 'ALL',
+                            label: t('settings.privacy.everyone'),
+                            sublabel: t('settings.privacy.everyoneSub'),
+                          },
+                          {
+                            value: 'CANDIDATES',
+                            label: t('settings.privacy.candidatesOnly'),
+                            sublabel: t('settings.privacy.candidatesOnlySub'),
+                          },
+                        ].map((option) => {
+                          const active = preferences.photoVisibility === option.value;
+                          return (
+                            <button
+                              key={option.value}
+                              type="button"
+                              onClick={() => patchPreferences({ photoVisibility: option.value }, t('settings.privacy.photosVisibleTo', { who: option.label }))}
+                              className={`wani-settings-choice ${active ? 'is-active' : ''}`}
+                            >
+                              <span className={`wani-settings-radio ${active ? 'is-active' : ''}`} />
+                              <span className="min-w-0 flex-1">
+                                <span className={`block text-sm font-medium ${textHeading}`}>{option.label}</span>
+                                <span className={`block text-xs ${textMuted} mt-0.5`}>{option.sublabel}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </SettingsGroup>
                     </div>
                   </div>
                 ) : null}
@@ -1203,43 +1267,43 @@ export function SettingsScreen() {
 
                 {!showMenu && sectionKey === 'notifications' ? (
                   <div className="space-y-5">
-                    {/* Push delivery */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.pushDelivery')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <div className="min-w-0 flex-1">
-                            <p className={`text-sm font-medium ${textHeading}`}>{t('settings.notifications.browserPush')}</p>
-                            <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>
-                              {pushStatusLabel(pushState.status || (pushState.subscribed ? 'subscribed' : 'default'), t)}
-                            </p>
-                          </div>
-                          {pushState.supported && pushState.status !== 'server_disabled' ? (
-                            <button
-                              type="button"
-                              onClick={pushState.subscribed ? handleDisablePush : handleEnablePush}
-                              disabled={pushBusy || pushState.status === 'denied'}
-                              className={`min-h-[44px] rounded-2xl px-5 text-sm font-semibold flex-shrink-0 disabled:opacity-50 ${
-                                pushState.subscribed
-                                  ? 'border border-[#EF4444] text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#3a1f1f]'
-                                  : 'text-white'
-                              }`}
-                              style={pushState.subscribed ? undefined : { background: PRIMARY_BTN_GRADIENT }}
-                            >
-                              {pushBusy ? t('settings.pleaseWait') : pushState.subscribed ? t('settings.disable') : t('settings.enable')}
-                            </button>
-                          ) : null}
-                        </div>
-                      </div>
+                      <SettingsSectionLabel>{t('settings.pushDelivery')}</SettingsSectionLabel>
+                      <SettingsGroup>
+                        <SettingsRow
+                          icon={Bell}
+                          tone="rose"
+                          label={t('settings.notifications.browserPush')}
+                          sublabel={pushStatusLabel(pushState.status || (pushState.subscribed ? 'subscribed' : 'default'), t)}
+                          focusId="push"
+                          trailing={
+                            pushState.supported && pushState.status !== 'server_disabled' ? (
+                              <button
+                                type="button"
+                                onClick={pushState.subscribed ? handleDisablePush : handleEnablePush}
+                                disabled={pushBusy || pushState.status === 'denied'}
+                                className={`min-h-[36px] rounded-full px-3 text-sm font-semibold flex-shrink-0 disabled:opacity-50 ${
+                                  pushState.subscribed
+                                    ? 'text-[#EF4444]'
+                                    : 'text-[#6B1428] dark:text-[#E8D5A3]'
+                                }`}
+                              >
+                                {pushBusy ? t('settings.pleaseWait') : pushState.subscribed ? t('settings.disable') : t('settings.enable')}
+                              </button>
+                            ) : null
+                          }
+                        />
+                      </SettingsGroup>
                     </div>
 
-                    {/* Notification types */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.whatToNotify')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
+                      <SettingsSectionLabel>{t('settings.whatToNotify')}</SettingsSectionLabel>
+                      <SettingsGroup>
                         {[
                           {
                             key: 'notifInterests',
+                            icon: MessageCircleHeart,
+                            tone: 'rose',
                             label: t('settings.notifications.interests'),
                             sublabel: isCreator
                               ? t('settings.notifications.interestsSubCreator')
@@ -1247,6 +1311,8 @@ export function SettingsScreen() {
                           },
                           {
                             key: 'notifMatches',
+                            icon: Check,
+                            tone: 'green',
                             label: t('settings.notifications.matches'),
                             sublabel: isCreator
                               ? t('settings.notifications.matchesSubCreator')
@@ -1256,11 +1322,15 @@ export function SettingsScreen() {
                             ? [
                               {
                                 key: 'notifMessages',
+                                icon: MessageSquare,
+                                tone: 'blue',
                                 label: t('settings.notifications.messages'),
                                 sublabel: t('settings.notifications.messagesSub'),
                               },
                               {
                                 key: 'notifProfileViews',
+                                icon: Eye,
+                                tone: 'teal',
                                 label: t('settings.notifications.profileViews'),
                                 sublabel: preferences.showWhoViewedProfile
                                   ? t('settings.notifications.profileViewsSub')
@@ -1270,19 +1340,25 @@ export function SettingsScreen() {
                             ]
                             : []),
                         ].map((item) => (
-                          <div key={item.key} className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
-                            <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${textHeading}`}>{item.label}</p>
-                              <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>{item.sublabel}</p>
-                            </div>
-                            <Toggle
-                              enabled={Boolean(preferences[item.key])}
-                              disabled={Boolean(item.disabled)}
-                              onToggle={() => void toggleNotificationPreference(item.key)}
-                            />
-                          </div>
+                          <SettingsRow
+                            key={item.key}
+                            icon={item.icon}
+                            tone={item.tone}
+                            label={item.label}
+                            sublabel={item.sublabel}
+                            focusId={item.key}
+                            disabled={Boolean(item.disabled)}
+                            toggle={(
+                              <SettingsToggle
+                                enabled={Boolean(preferences[item.key])}
+                                disabled={Boolean(item.disabled)}
+                                label={item.label}
+                                onToggle={() => void toggleNotificationPreference(item.key)}
+                              />
+                            )}
+                          />
                         ))}
-                      </div>
+                      </SettingsGroup>
                     </div>
                   </div>
                 ) : null}
@@ -1294,56 +1370,67 @@ export function SettingsScreen() {
                 {!showMenu && sectionKey === 'support' ? (
                   <div className="space-y-5">
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.contact')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
-                        <SettingRow
+                      <SettingsSectionLabel>{t('settings.contact')}</SettingsSectionLabel>
+                      <SettingsGroup>
+                        <SettingsRow
                           icon={Mail}
+                          tone="blue"
                           label={t('settings.support.contactSupport')}
                           sublabel={t('settings.support.contactSupportSub')}
+                          focusId="contact-support"
                           onClick={() => window.open('mailto:support@waniconnect.com', '_self')}
                         />
-                        <SettingRow
+                        <SettingsRow
                           icon={MessageSquare}
+                          tone="amber"
                           label={t('settings.support.reportProblem')}
                           sublabel={t('settings.support.reportProblemSub')}
                           onClick={() => navigate('/settings?section=report', { replace: true, state: location.state })}
                         />
-                      </div>
+                      </SettingsGroup>
                     </div>
 
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.legal')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
-                        <SettingRow
+                      <SettingsSectionLabel>{t('settings.legal')}</SettingsSectionLabel>
+                      <SettingsGroup>
+                        <SettingsRow
                           icon={Shield}
+                          tone="maroon"
                           label={t('settings.support.privacyPolicy')}
                           sublabel={t('settings.support.privacyPolicySub')}
+                          focusId="privacy-policy"
                           onClick={() => openLegalInBrowser('privacy')}
                         />
-                        <SettingRow
-                          icon={User}
+                        <SettingsRow
+                          icon={FileText}
+                          tone="slate"
                           label={t('settings.support.consumerTerms')}
                           sublabel={t('settings.support.consumerTermsSub')}
+                          focusId="terms"
                           onClick={() => openLegalInBrowser('terms')}
                         />
-                        <SettingRow
+                        <SettingsRow
                           icon={HelpCircle}
+                          tone="green"
                           label={t('settings.support.usagePolicy')}
                           sublabel={t('settings.support.usagePolicySub')}
+                          focusId="usage"
                           onClick={() => openLegalInBrowser('usage')}
                         />
-                        <SettingRow
+                        <SettingsRow
                           icon={Shield}
-                          label="Withdraw privacy consent"
+                          tone="danger"
+                          danger
+                          label={t('settings.support.withdrawConsent')}
                           sublabel={
                             settingsData?.consent?.active
-                              ? 'Hide your profile from matching (DPDP withdraw). Delete account to erase data.'
-                              : 'No active consent on file — profile may already be hidden.'
+                              ? t('settings.support.withdrawActive')
+                              : t('settings.support.withdrawInactive')
                           }
+                          focusId="withdraw"
                           onClick={() => void handleWithdrawConsent()}
-                          danger
                         />
-                      </div>
+                      </SettingsGroup>
                     </div>
                   </div>
                 ) : null}
@@ -1355,70 +1442,74 @@ export function SettingsScreen() {
                 {!showMenu && sectionKey === 'manage' ? (
                   <div className="space-y-5">
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.availability')}</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+                      <SettingsSectionLabel>{t('settings.availability')}</SettingsSectionLabel>
+                      <SettingsGroup>
                         {preferences.accountPaused ? (
-                          <div className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
-                            <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 bg-[#F59E0B15]">
-                              <PauseCircle className="w-4 h-4 text-[#B45309] dark:text-[#FCD34D]" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${textHeading}`}>{t('settings.manage.profileHidden')}</p>
-                              <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>
-                                {pausedUntilLabel
-                                  ? t('settings.manage.hiddenUntil', { date: pausedUntilLabel })
-                                  : t('settings.manage.hiddenUntilResume')}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => void handleResumeAccount()}
-                              className={`text-sm font-semibold ${textBrand} min-h-[44px] px-2`}
-                            >
-                              {t('settings.unhide')}
-                            </button>
-                          </div>
-                        ) : (
-                          <SettingRow
+                          <SettingsRow
                             icon={PauseCircle}
+                            tone="amber"
+                            label={t('settings.manage.profileHidden')}
+                            sublabel={
+                              pausedUntilLabel
+                                ? t('settings.manage.hiddenUntil', { date: pausedUntilLabel })
+                                : t('settings.manage.hiddenUntilResume')
+                            }
+                            focusId="pause"
+                            trailing={(
+                              <button
+                                type="button"
+                                onClick={() => void handleResumeAccount()}
+                                className="text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] min-h-[44px] px-2"
+                              >
+                                {t('settings.unhide')}
+                              </button>
+                            )}
+                          />
+                        ) : (
+                          <SettingsRow
+                            icon={PauseCircle}
+                            tone="amber"
                             label={t('settings.manage.pauseAccount')}
                             sublabel={t('settings.manage.pauseAccountSub')}
+                            focusId="pause"
                             onClick={() => { setPausing(false); setModal('pause'); }}
                           />
                         )}
-                      </div>
+                      </SettingsGroup>
                     </div>
 
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Your data</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                        <SettingRow
+                      <SettingsSectionLabel>{t('settings.manage.yourData')}</SettingsSectionLabel>
+                      <SettingsGroup>
+                        <SettingsRow
                           icon={Download}
-                          label="Download my data"
-                          sublabel="Account, profile, activity & consents (no internal IDs)"
+                          tone="blue"
+                          label={t('settings.manage.downloadData')}
+                          sublabel={t('settings.manage.downloadDataSub')}
+                          focusId="export"
                           onClick={() => void handleExportMyData()}
                         />
-                      </div>
+                      </SettingsGroup>
                     </div>
 
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider text-[#EF4444]/70 px-1 mb-2`}>{t('settings.dangerZone')}</p>
-                      <div className="rounded-[24px] border border-[#EF444430] dark:border-[#EF444425] overflow-hidden bg-card shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none">
-                        <div className="px-5 py-4">
-                          <p className={`text-xs sm:text-sm ${textMuted} leading-relaxed`}>
+                      <SettingsSectionLabel>{t('settings.dangerZone')}</SettingsSectionLabel>
+                      <SettingsGroup>
+                        <div className="px-4 py-3">
+                          <p className={`text-xs ${textMuted} leading-relaxed`}>
                             {t('settings.manage.deleteWarning')}
                           </p>
                         </div>
-                        <div className={`border-t border-[#EF444430] dark:border-[#EF444425]`}>
-                          <SettingRow
-                            icon={Trash2}
-                            label={t('settings.manage.deleteAccount')}
-                            sublabel={t('settings.manage.deleteAccountSub')}
-                            onClick={() => { setDeleting(false); setModal('delete'); }}
-                            danger
-                          />
-                        </div>
-                      </div>
+                        <SettingsRow
+                          icon={Trash2}
+                          tone="danger"
+                          danger
+                          label={t('settings.manage.deleteAccount')}
+                          sublabel={t('settings.manage.deleteAccountSub')}
+                          focusId="delete"
+                          onClick={() => { setDeleting(false); setModal('delete'); }}
+                        />
+                      </SettingsGroup>
                     </div>
                   </div>
                 ) : null}
@@ -1435,6 +1526,19 @@ export function SettingsScreen() {
             )}
           </div>
         </main>
+
+        {showMenu ? (
+          <SettingsSearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={t('settings.search.placeholder')}
+            clearLabel={t('settings.search.clear')}
+            micLabel={t('settings.search.mic')}
+            onMic={handleMicSearch}
+            micSupported={micSupported}
+            listening={listening}
+          />
+        ) : null}
 
         <AppNavbar />
       </div>
@@ -1479,7 +1583,7 @@ export function SettingsScreen() {
             key="delete-flow"
             onClose={() => { if (!deleting) setModal(null); }}
             submitting={deleting}
-            hasPassword={Boolean(user?.hasPassword ?? settings?.metadata?.hasPassword)}
+            hasPassword={Boolean(user?.hasPassword ?? settingsData?.metadata?.hasPassword)}
             userName={(account.fullName || user?.fullName || t('home.greeting.fallbackName')).split(' ')[0]}
             onConfirm={(payload) => void handleDeleteAccount(payload)}
           />

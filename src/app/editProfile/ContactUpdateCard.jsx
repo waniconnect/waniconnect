@@ -500,6 +500,7 @@ export function ContactUpdateCard({
   phoneVerified = false,
   onUpdated,
   compact = false,
+  variant = 'card',
 }) {
   const { t } = useTranslation();
   const [changeModal, setChangeModal] = useState(null); // 'email' | 'phone' | null
@@ -518,9 +519,58 @@ export function ContactUpdateCard({
 
   const canVerifyEmail = Boolean(email) && !emailVerified;
   const canVerifyPhone = Boolean(normalizePhoneDigits(phone)) && !phoneVerified;
+  const settingsVariant = variant === 'settings';
 
   return (
     <>
+      {settingsVariant ? (
+        <>
+          <div className="wani-settings-row" data-settings-focus="email">
+            <span className="wani-settings-icon" style={{ background: '#2F6FAD', color: '#fff' }} aria-hidden="true">
+              <Mail className="w-[15px] h-[15px]" strokeWidth={2.35} />
+            </span>
+            <span className="wani-settings-row-copy">
+              <span className="wani-settings-row-label">{t('settings.contactUpdate.emailLabel')}</span>
+              <span className="wani-settings-row-sub">{email || t('settings.contactUpdate.notSet')}</span>
+            </span>
+            <span className="wani-settings-row-value">
+              {emailVerified ? t('settings.contactUpdate.verified') : t('settings.contactUpdate.notVerified')}
+            </span>
+          </div>
+          <div className="px-4 pb-3 flex flex-wrap gap-2">
+            {canVerifyEmail ? (
+              <button type="button" onClick={() => setVerifyModal('email')} className={btnGhost}>
+                {t('settings.contactUpdate.verifyEmail')}
+              </button>
+            ) : null}
+            <button type="button" onClick={() => setChangeModal('email')} className={btnGhost}>
+              {t(email ? 'settings.contactUpdate.changeEmail' : 'settings.contactUpdate.addEmail')}
+            </button>
+          </div>
+          <div className="wani-settings-row" data-settings-focus="phone">
+            <span className="wani-settings-icon" style={{ background: '#2F8A4E', color: '#fff' }} aria-hidden="true">
+              <Phone className="w-[15px] h-[15px]" strokeWidth={2.35} />
+            </span>
+            <span className="wani-settings-row-copy">
+              <span className="wani-settings-row-label">{t('settings.contactUpdate.phoneLabel')}</span>
+              <span className="wani-settings-row-sub">{displayPhone || t('settings.contactUpdate.notSet')}</span>
+            </span>
+            <span className="wani-settings-row-value">
+              {phoneVerified ? t('settings.contactUpdate.whatsappVerified') : t('settings.contactUpdate.notVerified')}
+            </span>
+          </div>
+          <div className="px-4 pb-3 flex flex-wrap gap-2">
+            {canVerifyPhone ? (
+              <button type="button" onClick={() => setVerifyModal('phone')} className={btnGhost}>
+                {t('settings.contactUpdate.verifyPhone')}
+              </button>
+            ) : null}
+            <button type="button" onClick={() => setChangeModal('phone')} className={btnGhost}>
+              {t('settings.contactUpdate.changePhone')}
+            </button>
+          </div>
+        </>
+      ) : (
       <div className={`bg-card rounded-2xl ${compact ? 'p-4' : 'p-5 sm:p-6'} shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-border`}>
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
@@ -595,6 +645,7 @@ export function ContactUpdateCard({
           </div>
         </div>
       </div>
+      )}
 
       <ContactChangeModal
         open={Boolean(changeModal)}

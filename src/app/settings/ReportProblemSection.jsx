@@ -17,7 +17,7 @@ import {
 } from '../../services/bugReportService';
 
 const shellBorder = 'border-[#E8DDD4] dark:border-border';
-const surfaceCard = `bg-card border ${shellBorder}`;
+const surfaceCard = 'wani-settings-group';
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
 const textBody = 'text-[#3F2E24] dark:text-[#E8E0D6]';
 const textMuted = 'text-[#8B7355] dark:text-muted-foreground';
@@ -172,7 +172,7 @@ export function ReportProblemSection({ onSubmitted }) {
 
   if (done) {
     return (
-      <div className={`${surfaceCard} rounded-[24px] p-6 sm:p-8 text-center shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none`}>
+      <div className={`${surfaceCard} rounded-[14px] p-6 sm:p-8 text-center shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none`}>
         <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${brandTint}`}>
           <CheckCircle2 className={`h-7 w-7 ${textBrand}`} strokeWidth={2} />
         </div>
@@ -186,7 +186,7 @@ export function ReportProblemSection({ onSubmitted }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className={`${surfaceCard} rounded-[24px] p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none`}>
+      <div className={`${surfaceCard} rounded-[14px] p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none`}>
         <div className="flex items-start gap-3 mb-5">
           <div className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 ${brandTint}`}>
             <Camera className={`w-5 h-5 ${textBrand}`} />

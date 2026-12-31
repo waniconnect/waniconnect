@@ -2414,6 +2414,12 @@
   },
   "settings": {
     "title": "Settings",
+    "search": {
+      "placeholder": "Search",
+      "clear": "Clear search",
+      "mic": "Search settings by voice",
+      "empty": "No matching settings"
+    },
     "loading": "Loading settings",
     "close": "Close",
     "back": "Back",
@@ -2600,7 +2606,13 @@
       "usagePolicy": "Usage Policy",
       "usagePolicySub": "Opens in browser · community rules",
       "childSafety": "Child Safety Standards",
-      "childSafetySub": "Opens in browser · CSAE / CSAM prohibition"
+      "childSafetySub": "Opens in browser · CSAE / CSAM prohibition",
+      "withdrawConsent": "Withdraw privacy consent",
+      "withdrawActive": "Hide your profile from matching. Delete the account afterward to erase data.",
+      "withdrawInactive": "No active consent on file. The profile may already be hidden.",
+      "withdrawConfirm": "Withdraw consent? Your profile will be hidden from matching. You can delete your account afterward to erase data.",
+      "withdrawDone": "Consent withdrawn. Profile hidden from matching.",
+      "withdrawFailed": "Could not withdraw consent"
     },
     "manage": {
       "profileHidden": "Profile hidden",
@@ -2610,7 +2622,10 @@
       "pauseAccountSub": "Temporarily hide your profile for a set duration",
       "deleteWarning": "Deleting your account is permanent. Your profile will be deactivated and hidden. This action cannot be undone from the app.",
       "deleteAccount": "Delete account",
-      "deleteAccountSub": "Tell us why, then confirm with a safety timer"
+      "deleteAccountSub": "Tell us why, then confirm with a safety timer",
+      "yourData": "Your data",
+      "downloadData": "Download my data",
+      "downloadDataSub": "Account, profile, activity and consents"
     },
     "password": {
       "changeTitle": "Change Password",
@@ -2663,7 +2678,10 @@
       "resumed": "Account resumed.",
       "resumedVisible": "Account resumed. Your profile is visible again.",
       "pauseFailed": "Unable to update pause status",
-      "resumeFailed": "Unable to resume account"
+      "resumeFailed": "Unable to resume account",
+      "exportDone": "Your data export downloaded",
+      "exportFailed": "Could not export data",
+      "accountDeleted": "Account deleted"
     },
     "shareNative": {
       "title": "{{name}} profile on Wani Connect",
@@ -3066,6 +3084,9 @@
         "ctaRevealed": "No payment needed — continue",
         "ctaTeaser": "Continue to plan"
       }
+    },
+    "errors": {
+      "deleteFailed": "Unable to delete account"
     }
   }
 }

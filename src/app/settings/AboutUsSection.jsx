@@ -13,8 +13,7 @@ import {
 import { MembershipTransparencyContent } from '../plans/MembershipTransparencyContent';
 import { formatMembershipPrice, MEMBERSHIP_PRICE_INR } from '../../config/membershipTransparency';
 
-const shellBorder = 'border-[#E8DDD4] dark:border-border';
-const surfaceCard = `bg-card border ${shellBorder}`;
+const surfaceCard = 'wani-settings-group';
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
 /** Higher-contrast body copy for parent-age readability */
 const textBody = 'text-[#3F2E24] dark:text-[#E8E0D6]';
@@ -41,7 +40,7 @@ const HIGHLIGHT_DEFS = [
 
 function SectionCard({ icon: Icon, title, paragraphs }) {
   return (
-    <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+    <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
       <div className="px-5 py-6 sm:px-6 sm:py-7 space-y-4">
         <div className="flex items-start gap-3.5">
           <div className={`w-12 h-12 rounded-2xl ${brandTint} flex items-center justify-center shrink-0`}>
@@ -67,7 +66,7 @@ export function AboutUsSection() {
 
   return (
     <div className="space-y-6">
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-8 sm:px-6 sm:py-10 space-y-5 text-center">
           <div className="mx-auto w-20 h-20 rounded-full overflow-hidden ring-4 ring-[#6B142820] dark:ring-[#E8D5A320] bg-[#FDF8F3] dark:bg-muted flex items-center justify-center">
             <img
@@ -90,7 +89,7 @@ export function AboutUsSection() {
         </div>
       </section>
 
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-6 sm:px-6 sm:py-7 space-y-4">
           <p className={bodyClass}>{t('settings.about.introP1')}</p>
           <p className={bodyClass}>{t('settings.about.introP2')}</p>
@@ -111,7 +110,7 @@ export function AboutUsSection() {
             return (
               <div
                 key={item.id}
-                className={`${surfaceCard} rounded-[20px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none px-5 py-5 flex items-start gap-4`}
+                className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none px-5 py-5 flex items-start gap-4`}
               >
                 <div className={`w-12 h-12 rounded-2xl ${brandTint} inline-flex items-center justify-center shrink-0`}>
                   <Icon className={`w-6 h-6 ${textBrand}`} strokeWidth={2.25} />
@@ -131,7 +130,7 @@ export function AboutUsSection() {
       </div>
 
       <section className="space-y-4">
-        <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+        <div className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
           <div className="px-5 py-6 sm:px-6 sm:py-7 space-y-3">
             <p className={`text-sm font-semibold uppercase tracking-wider ${textBrand}`}>
               {t('settings.about.transparency.eyebrow')}
@@ -162,7 +161,7 @@ export function AboutUsSection() {
         />
       ))}
 
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-6 sm:px-6 sm:py-7 space-y-4">
           <div className="flex items-start gap-3.5">
             <div className={`w-12 h-12 rounded-2xl ${brandTint} flex items-center justify-center shrink-0`}>

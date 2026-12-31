@@ -19,8 +19,7 @@ const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 
-const shellBorder = 'border-[#E8DDD4] dark:border-border';
-const surfaceCard = `bg-card border ${shellBorder}`;
+const surfaceCard = 'wani-settings-group';
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
 const textBody = 'text-[#3F2E24] dark:text-[#E8E0D6]';
 const textMuted = 'text-muted-foreground';
@@ -48,7 +47,7 @@ export function WhyWaniConnectSection() {
 
   return (
     <div className="space-y-6">
-      <section className={`${surfaceCard} rounded-[28px] overflow-hidden shadow-[0px_10px_32px_rgba(107,20,40,0.12)] dark:shadow-none relative ring-2 ring-[#6B142830] dark:ring-[#E8D5A340]`}>
+      <section className={`${surfaceCard} rounded-[14px] overflow-hidden shadow-[0px_10px_32px_rgba(107,20,40,0.12)] dark:shadow-none relative ring-2 ring-[#6B142830] dark:ring-[#E8D5A340]`}>
         <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: PRIMARY_BTN_GRADIENT }} aria-hidden="true" />
 
         <div className="px-5 pt-7 pb-3 sm:px-7 text-center space-y-2 bg-gradient-to-b from-[#FDF8F3] to-transparent dark:from-[#E8D5A312] dark:to-transparent">
@@ -177,7 +176,7 @@ export function WhyWaniConnectSection() {
         </div>
       </section>
 
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-5 sm:px-6 flex items-start gap-3.5">
           <div className={`w-11 h-11 rounded-2xl ${brandTint} flex items-center justify-center shrink-0`}>
             <Smartphone className={`w-5 h-5 ${textBrand}`} strokeWidth={2.25} />
@@ -192,7 +191,7 @@ export function WhyWaniConnectSection() {
         </div>
       </section>
 
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-6 sm:px-6 space-y-3">
           <div className="flex items-start gap-3.5">
             <div className={`w-11 h-11 rounded-2xl ${brandTint} flex items-center justify-center shrink-0`}>
@@ -211,7 +210,7 @@ export function WhyWaniConnectSection() {
         return (
           <section
             key={item.id}
-            className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}
+            className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}
           >
             <div className="px-5 py-6 sm:px-6 space-y-3">
               <div className="flex items-start gap-3.5">
@@ -232,7 +231,7 @@ export function WhyWaniConnectSection() {
         );
       })}
 
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-6 sm:px-6 space-y-4">
           <div className="flex items-start gap-3.5">
             <div className={`w-11 h-11 rounded-2xl ${brandTint} flex items-center justify-center shrink-0`}>
@@ -255,7 +254,7 @@ export function WhyWaniConnectSection() {
         </div>
       </section>
 
-      <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+      <section className={`${surfaceCard} rounded-[14px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-8 sm:px-6 sm:py-10 space-y-5 text-center">
           <div className={`mx-auto w-14 h-14 rounded-full ${brandTint} flex items-center justify-center`}>
             <Heart className={`w-7 h-7 ${textBrand}`} strokeWidth={2.25} />

@@ -308,3 +308,424 @@ html[data-keyboard-open] [data-chat-composer] {
     transition: none;
   }
 }
+
+/*
+ * Member Settings: iOS-like grouped lists in the Wani cream / dark themes.
+ * Glass is reserved for the bottom search field.
+ */
+.wani-settings-screen {
+  background: #f3eee8;
+}
+
+.dark .wani-settings-screen {
+  background: #000000;
+}
+
+.wani-settings-large-title {
+  margin: 0.15rem 0.2rem 0.85rem;
+  font-size: 2.05rem;
+  line-height: 1.05;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: #4a0d1c;
+}
+
+.dark .wani-settings-large-title {
+  color: #fafafa;
+}
+
+.wani-settings-section-label,
+.wani-settings-group-footer,
+.wani-settings-footnote {
+  margin: 0 0.35rem 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #7a5c20;
+}
+
+.dark .wani-settings-section-label,
+.dark .wani-settings-group-footer,
+.dark .wani-settings-footnote {
+  color: #a8a8a8;
+}
+
+.wani-settings-group {
+  background: #fffdfb;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(74, 13, 28, 0.04);
+}
+
+.dark .wani-settings-group {
+  background: #1c1c1e;
+  box-shadow: none;
+}
+
+.wani-settings-group-body > * + * {
+  position: relative;
+}
+
+.wani-settings-group-body > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0.95rem;
+  height: 0.5px;
+  background: rgba(74, 13, 28, 0.12);
+  pointer-events: none;
+}
+
+.wani-settings-group-body > .wani-settings-row + .wani-settings-row::before {
+  left: 3.15rem;
+}
+
+.dark .wani-settings-group-body > * + *::before {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.wani-settings-row,
+.wani-settings-profile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.62rem 0.9rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+
+.wani-settings-row.is-button,
+.wani-settings-profile {
+  cursor: pointer;
+}
+
+.wani-settings-row.is-button:active,
+.wani-settings-profile:active {
+  background: rgba(107, 20, 40, 0.06);
+}
+
+.dark .wani-settings-row.is-button:active,
+.dark .wani-settings-profile:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wani-settings-row.is-disabled {
+  opacity: 0.5;
+}
+
+.wani-settings-row.is-focused {
+  background: rgba(107, 20, 40, 0.08);
+}
+
+.dark .wani-settings-row.is-focused {
+  background: rgba(232, 213, 163, 0.12);
+}
+
+.wani-settings-icon {
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wani-settings-row-copy,
+.wani-settings-profile-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.wani-settings-row-label,
+.wani-settings-profile-name {
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #4a0d1c;
+}
+
+.dark .wani-settings-row-label,
+.dark .wani-settings-profile-name {
+  color: #fafafa;
+}
+
+.wani-settings-row-label.is-danger {
+  color: #ef4444;
+}
+
+.wani-settings-row-sub,
+.wani-settings-profile-sub {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #7a5c20;
+}
+
+.dark .wani-settings-row-sub,
+.dark .wani-settings-profile-sub {
+  color: #a8a8a8;
+}
+
+.wani-settings-row-value {
+  max-width: 42%;
+  font-size: 0.92rem;
+  color: #7a5c20;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dark .wani-settings-row-value {
+  color: #a8a8a8;
+}
+
+.wani-settings-chevron {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  color: #b3a79c;
+}
+
+.dark .wani-settings-chevron {
+  color: #6e6e6e;
+}
+
+.wani-settings-profile {
+  min-height: 76px;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+.wani-settings-profile-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #6b1428, #8b2540);
+  box-shadow: 0 0 0 3px rgba(232, 213, 163, 0.45);
+}
+
+.wani-settings-profile-name {
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+
+.wani-settings-toggle {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 999px;
+  border: 0;
+  flex-shrink: 0;
+  background: #d1d5db;
+  transition: background 180ms ease;
+}
+
+.wani-settings-toggle.is-on {
+  background: #6b1428;
+}
+
+.dark .wani-settings-toggle {
+  background: #39393d;
+}
+
+.dark .wani-settings-toggle.is-on {
+  background: #8b2540;
+}
+
+.wani-settings-toggle.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wani-settings-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 180ms ease;
+}
+
+.wani-settings-toggle.is-on .wani-settings-toggle-knob {
+  transform: translateX(20px);
+}
+
+.wani-settings-search-dock {
+  flex-shrink: 0;
+  padding: 0.45rem 0.9rem 0.35rem;
+  background: linear-gradient(180deg, rgba(243, 238, 232, 0), rgba(243, 238, 232, 0.92) 28%);
+}
+
+.dark .wani-settings-search-dock {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.92) 28%);
+}
+
+.wani-settings-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 42px;
+  padding: 0 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 252, 248, 0.28)),
+    rgba(253, 248, 243, 0.72);
+  box-shadow:
+    0 8px 22px rgba(74, 13, 28, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+}
+
+.dark .wani-settings-search {
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+    rgba(28, 28, 30, 0.78);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.wani-settings-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #4a0d1c;
+  font-size: 1rem;
+  outline: none;
+}
+
+.wani-settings-search input::-webkit-search-cancel-button,
+.wani-settings-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dark .wani-settings-search input {
+  color: #fafafa;
+}
+
+.wani-settings-search input::placeholder {
+  color: #8b7355;
+}
+
+.dark .wani-settings-search input::placeholder {
+  color: #8e8e8e;
+}
+
+.wani-settings-search-icon,
+.wani-settings-search-action {
+  color: #7a5c20;
+  flex-shrink: 0;
+}
+
+.dark .wani-settings-search-icon,
+.dark .wani-settings-search-action {
+  color: #a8a8a8;
+}
+
+.wani-settings-search-action {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+}
+
+.wani-settings-search-action.is-listening {
+  color: #6b1428;
+}
+
+.wani-settings-choice {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.7rem 0.95rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.wani-settings-group > .wani-settings-choice + .wani-settings-choice,
+.wani-settings-group .wani-settings-choice + .wani-settings-choice {
+  border-top: 0.5px solid rgba(74, 13, 28, 0.12);
+}
+
+.dark .wani-settings-group .wani-settings-choice + .wani-settings-choice {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.wani-settings-choice.is-active {
+  background: rgba(107, 20, 40, 0.08);
+}
+
+.dark .wani-settings-choice.is-active {
+  background: rgba(232, 213, 163, 0.12);
+}
+
+.wani-settings-radio {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 999px;
+  border: 2px solid #d1d5db;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wani-settings-radio.is-active {
+  border-color: #6b1428;
+}
+
+.dark .wani-settings-radio.is-active {
+  border-color: #e8d5a3;
+}
+
+.wani-settings-radio.is-active::after {
+  content: '';
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 999px;
+  background: #6b1428;
+}
+
+.dark .wani-settings-radio.is-active::after {
+  background: #e8d5a3;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wani-settings-search {
+    background: rgba(253, 248, 243, 0.96);
+  }
+
+  .dark .wani-settings-search {
+    background: rgba(28, 28, 30, 0.96);
+  }
+}

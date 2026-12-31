@@ -116,13 +116,13 @@ const FlowShell = forwardRef(function FlowShell(
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-[80] flex flex-col bg-[#F7F3EE] dark:bg-background"
+      className="fixed inset-0 z-[80] flex flex-col wani-settings-screen"
       initial={{ opacity: 0, x: '12%' }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: '8%' }}
       transition={sheetTransition}
     >
-      <header className="shrink-0 pt-[env(safe-area-inset-top)] bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur-sm">
+      <header className="shrink-0 pt-[env(safe-area-inset-top)] bg-[#F3EEE8]/95 dark:bg-black/95 backdrop-blur-sm">
         <div className="h-14 px-1 flex items-center gap-0.5">
           <button
             type="button"
@@ -164,10 +164,8 @@ function OptionRow({ label, selected = false, onClick, chevron = true }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 min-h-[52px] px-4 py-3 rounded-2xl border text-left transition-colors ${
-        selected
-          ? 'border-[#6B1428] bg-[#6B142808] dark:border-[#E8D5A3] dark:bg-[#E8D5A315]'
-          : `${shellBorder} bg-card hover:bg-[#FDF8F3] dark:hover:bg-muted`
+      className={`wani-settings-choice w-full flex items-center gap-3 min-h-[52px] px-4 py-3 text-left transition-colors ${
+        selected ? 'is-active' : ''
       }`}
     >
       <span className={`flex-1 text-sm font-medium ${textHeading}`}>{label}</span>
@@ -229,7 +227,7 @@ export const PauseAccountFlow = forwardRef(function PauseAccountFlow(
 
               <div className="space-y-2">
                 <p className={`text-sm font-semibold ${textHeading}`}>{t('settings.lifecycle.howLong')}</p>
-                <div className="space-y-2.5">
+                <div className="wani-settings-group">
                   {PAUSE_DURATIONS.map((option) => (
                     <OptionRow
                       key={String(option.days)}
@@ -377,7 +375,7 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.whyDelete')}</h2>
                 <p className={`text-sm ${textMuted}`}>{t('settings.lifecycle.selectReason')}</p>
               </div>
-              <div className="space-y-2.5">
+              <div className="wani-settings-group">
                 {DELETE_REASONS.map((item) => (
                   <OptionRow
                     key={item.code}
@@ -423,7 +421,7 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 </div>
                 <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.marriedViaQuestion')}</h2>
               </div>
-              <div className="space-y-2.5">
+              <div className="wani-settings-group">
                 <OptionRow
                   label={t('settings.lifecycle.marriedViaYes')}
                   selected={marriedViaApp === true}
@@ -485,7 +483,7 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.stillDelete')}</h2>
                 <p className={`text-sm ${textMuted}`}>{t('settings.lifecycle.botherPrompt')}</p>
               </div>
-              <div className="space-y-2.5">
+              <div className="wani-settings-group">
                 {BOTHER_OPTIONS.map((item) => (
                   <OptionRow
                     key={item.code}
